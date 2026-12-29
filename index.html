@@ -238,7 +238,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       width: 100%;
-      max-width: 600px;
+      max-width: 620px;
       padding: 20px;
       display: grid;
       gap: 12px;
@@ -246,6 +246,7 @@
       overflow-y: auto;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 100px; gap: 8px; }
     .modal label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
     .right-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
@@ -255,7 +256,7 @@
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
-      .row-2, .addon-row { grid-template-columns: 1fr; }
+      .row-2, .row-3, .addon-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -304,7 +305,7 @@
     </main>
   </div>
 
-  <!-- Modal RDV -->
+  <!-- Modal RDV (Solo / Passager + bouton Groupe) -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -321,22 +322,24 @@
           <input type="text" id="clientPhone" placeholder="Ex. 22123456" oninput="onPhoneInput()" />
         </label>
         <label>Client(e)
-          <input type="text" id="clientName" placeholder="Ex. Yoser (ou vide = Passager)" />
+          <input type="text" id="clientName" placeholder="Ex. Sami (ou vide = Passager)" />
         </label>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn" onclick="setPassagerClient()">Client passager</button>
+        <button type="button" class="btn btn-primary" id="openGroupFromApptBtn">Groupe</button>
         <span id="matchedClientBadge" class="tag" style="display:none;"></span>
       </div>
 
-      <div class="row-2">
-        <label>Collaboratrice<select id="staffSelect" required></select></label>
-        <label>Nombre de personnes (groupe)
-          <input type="number" min="1" max="20" id="groupCountInput" value="1" oninput="rebuildGroupBoxes()" />
-        </label>
-      </div>
+      <label>Collaboratrice<select id="staffSelect" required></select></label>
 
-      <div id="groupMembersContainer" style="display:grid; gap:10px;"></div>
+      <div class="guest-box">
+        <div class="guest-head">
+          <span>Prestation(s)</span>
+          <button type="button" class="btn" id="addSoloServiceBtn">+ Service</button>
+        </div>
+        <div id="soloServicesList" style="display:grid; gap:6px;"></div>
+      </div>
 
       <label>Options personnalisées
         <div id="addonsPickList" style="display:grid; gap:6px;"></div>
@@ -362,6 +365,49 @@
         <div class="right-actions">
           <button type="button" class="btn" id="closeApptBtn">Annuler</button>
           <button type="submit" class="btn btn-dark">Enregistrer</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal / Page dédiée Groupe -->
+  <div id="groupModal" class="backdrop">
+    <form id="groupForm" class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:16px;">Réservation groupe</h3>
+        <button type="button" class="icon-btn" id="closeGroupBtn">✕</button>
+      </div>
+
+      <div class="row-2">
+        <label>Responsable du groupe (Client principal)
+          <input type="text" id="groupOwnerName" required placeholder="Ex. Sami" />
+        </label>
+        <label>Téléphone du groupe
+          <input type="text" id="groupOwnerPhone" placeholder="Ex. 22123456" />
+        </label>
+      </div>
+
+      <div class="row-3">
+        <label>Date<input type="date" id="groupDate" required /></label>
+        <label>Heure début<input type="time" id="groupStartTime" value="10:30" required /></label>
+        <label>Statut
+          <select id="groupStatus">
+            <option value="booked">Réservé</option>
+            <option value="completed">Effectué</option>
+          </select>
+        </label>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="font-size:13px;">Membres du groupe & prestations</strong>
+        <button type="button" class="btn" onclick="addGroupMemberBox()">+ Ajouter un membre</button>
+      </div>
+      <div id="groupMembersList" style="display:grid; gap:10px;"></div>
+
+      <div class="modal-actions">
+        <div class="right-actions">
+          <button type="button" class="btn" id="cancelGroupBtn">Annuler</button>
+          <button type="submit" class="btn btn-dark">Enregistrer le groupe</button>
         </div>
       </div>
     </form>
@@ -513,7 +559,6 @@
     function saveCategories() { localStorage.setItem("ms_categories", JSON.stringify(categoriesList)); }
     function saveSrvCatMap() { localStorage.setItem("ms_srv_cat_map", JSON.stringify(serviceCategoryMap)); }
     function saveApptMeta() { localStorage.setItem("ms_appt_meta", JSON.stringify(apptMeta)); }
-
     function getServiceCategory(s) { return s.category || serviceCategoryMap[s.id] || "Autre"; }
 
     function syncCategoriesFromServices() {
@@ -542,11 +587,7 @@
           sb.from("clients").select("*").order("created_at", { ascending: false }),
           sb.from("appointments").select("*").order("start_at", { ascending: false })
         ]);
-        if (e1 || e2 || e3 || e4) {
-          stEl.textContent = "Erreur Supabase";
-          console.error(e1 || e2 || e3 || e4);
-          return;
-        }
+        if (e1 || e2 || e3 || e4) { stEl.textContent = "Erreur Supabase"; return; }
         stEl.textContent = "Supabase actif";
         staffList = st || [];
         servicesList = (sv || []).map(s => ({ ...s, category: getServiceCategory(s) }));
@@ -568,6 +609,8 @@
             services: srvMap[a.service_id] || null,
             multiServices: srvs.length ? srvs : (srvMap[a.service_id] ? [srvMap[a.service_id]] : []),
             addons,
+            groupOwnerName: meta.groupOwnerName || null,
+            memberDisplayName: meta.memberDisplayName || null,
             clients: clMap[a.client_id] || null
           };
         });
@@ -582,9 +625,8 @@
         renderServices();
         renderClients();
         renderTemplates();
-      } catch (err) {
+      } catch {
         stEl.textContent = "Hors ligne";
-        console.error(err);
       }
     }
 
@@ -597,6 +639,11 @@
       return servicesList.map(s =>
         `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`
       ).join("");
+    }
+
+    function buildStaffOptionsHtml(selectedId = "") {
+      const active = staffList.filter(s => s.is_active !== false);
+      return active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
     }
 
     window.setPassagerClient = () => {
@@ -631,50 +678,26 @@
       }
     };
 
-    function rebuildGroupBoxes(savedMembers = null) {
-      const count = Math.max(1, Math.min(20, Number(document.getElementById("groupCountInput").value || 1)));
-      const container = document.getElementById("groupMembersContainer");
-      const primaryName = document.getElementById("clientName").value.trim() || "Client(e)";
-      const existing = savedMembers || [...container.querySelectorAll(".guest-box")].map((box, idx) => ({
-        name: box.querySelector(".guest-name")?.value || (idx === 0 ? primaryName : ""),
-        serviceIds: [...box.querySelectorAll(".guest-srv-select")].map(s => s.value)
-      }));
-
-      container.innerHTML = "";
-      for (let i = 0; i < count; i++) {
-        const prev = existing[i] || { name: i === 0 ? primaryName : "", serviceIds: [servicesList[0]?.id || ""] };
-        const box = document.createElement("div");
-        box.className = "guest-box";
-        box.innerHTML = `
-          <div class="guest-head">
-            <span>${count > 1 ? `Personne ${i + 1}` : "Prestation(s)"}</span>
-            <button type="button" class="btn" onclick="addGuestServiceRow(${i})">+ Service</button>
-          </div>
-          ${count > 1 ? `<input type="text" class="guest-name" value="${String(prev.name).replace(/"/g, "&quot;")}" placeholder="Nom personne ${i + 1}" oninput="recalcTotalFromRows()" />` : ""}
-          <div class="guest-srvs" data-gidx="${i}" style="display:grid; gap:6px;"></div>
-        `;
-        container.appendChild(box);
-        const srvWrap = box.querySelector(".guest-srvs");
-        const ids = (prev.serviceIds && prev.serviceIds.length) ? prev.serviceIds : [servicesList[0]?.id || ""];
-        ids.forEach((sid, sIdx) => appendGuestServiceSelect(srvWrap, sid, sIdx > 0));
-      }
-      recalcTotalFromRows();
+    function setSoloServiceRows(ids = []) {
+      const list = ids.length ? ids : [servicesList[0]?.id || ""];
+      const wrap = document.getElementById("soloServicesList");
+      wrap.innerHTML = "";
+      list.forEach((id, idx) => addSoloServiceRow(id, idx > 0));
+      recalcSoloTotal();
     }
 
-    function appendGuestServiceSelect(srvWrap, selectedId = "", removable = true) {
+    function addSoloServiceRow(selectedId = "", removable = true) {
+      const wrap = document.getElementById("soloServicesList");
       const row = document.createElement("div");
       row.className = "srv-pick-row";
       row.innerHTML = `
-        <select class="guest-srv-select" onchange="recalcTotalFromRows()">${buildServiceOptionsHtml(selectedId)}</select>
-        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); recalcTotalFromRows();">✕</button>` : ""}
+        <select class="solo-srv-select" onchange="recalcSoloTotal()">${buildServiceOptionsHtml(selectedId)}</select>
+        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); recalcSoloTotal();">✕</button>` : ""}
       `;
-      srvWrap.appendChild(row);
+      wrap.appendChild(row);
     }
 
-    window.addGuestServiceRow = (gidx) => {
-      const srvWrap = document.querySelector(`.guest-srvs[data-gidx="${gidx}"]`);
-      if (srvWrap) { appendGuestServiceSelect(srvWrap, servicesList[0]?.id || "", true); recalcTotalFromRows(); }
-    };
+    document.getElementById("addSoloServiceBtn").onclick = () => addSoloServiceRow(servicesList[0]?.id || "", true);
 
     function setAddonRows(addons = []) {
       const wrap = document.getElementById("addonsPickList");
@@ -688,22 +711,139 @@
       row.className = "addon-row";
       row.innerHTML = `
         <input type="text" class="addon-label" value="${String(label).replace(/"/g, "&quot;")}" placeholder="Option (ex. French)" />
-        <input type="number" step="0.5" class="addon-price" value="${price}" placeholder="DT" oninput="recalcTotalFromRows()" />
-        <button type="button" class="btn" onclick="this.parentElement.remove(); recalcTotalFromRows();">✕</button>
+        <input type="number" step="0.5" class="addon-price" value="${price}" placeholder="DT" oninput="recalcSoloTotal()" />
+        <button type="button" class="btn" onclick="this.parentElement.remove(); recalcSoloTotal();">✕</button>
       `;
       wrap.appendChild(row);
-      recalcTotalFromRows();
+      recalcSoloTotal();
     };
 
-    window.recalcTotalFromRows = () => {
-      let srvSum = 0;
-      document.querySelectorAll(".guest-srv-select").forEach(sel => {
-        const srv = servicesList.find(s => s.id === sel.value);
-        if (srv) srvSum += Number(srv.price || 0);
+    window.recalcSoloTotal = () => {
+      let sum = 0;
+      document.querySelectorAll(".solo-srv-select").forEach(sel => {
+        const s = servicesList.find(x => x.id === sel.value);
+        if (s) sum += Number(s.price || 0);
       });
-      let addonSum = 0;
-      document.querySelectorAll(".addon-price").forEach(inp => { addonSum += Number(inp.value || 0); });
-      document.getElementById("priceInput").value = (srvSum + addonSum).toFixed(1);
+      document.querySelectorAll(".addon-price").forEach(inp => { sum += Number(inp.value || 0); });
+      document.getElementById("priceInput").value = sum.toFixed(1);
+    };
+
+    // Modal Groupe dédié
+    const groupModal = document.getElementById("groupModal");
+    let groupCounter = 0;
+
+    function openGroupModal() {
+      const ownerName = document.getElementById("clientName").value.trim() || "";
+      const ownerPhone = document.getElementById("clientPhone").value.trim() || "";
+      const apptDate = document.getElementById("apptDate").value || datePicker.value;
+      const startTime = document.getElementById("startTime").value || "10:30";
+
+      document.getElementById("groupOwnerName").value = ownerName;
+      document.getElementById("groupOwnerPhone").value = ownerPhone;
+      document.getElementById("groupDate").value = apptDate;
+      document.getElementById("groupStartTime").value = startTime;
+      document.getElementById("groupMembersList").innerHTML = "";
+      groupCounter = 0;
+      addGroupMemberBox(ownerName || "Membre 1");
+      addGroupMemberBox("");
+      apptModal.classList.remove("open");
+      groupModal.classList.add("open");
+    }
+
+    document.getElementById("openGroupFromApptBtn").onclick = openGroupModal;
+    document.getElementById("closeGroupBtn").onclick = () => groupModal.classList.remove("open");
+    document.getElementById("cancelGroupBtn").onclick = () => groupModal.classList.remove("open");
+
+    window.addGroupMemberBox = (defaultName = "") => {
+      const idx = groupCounter++;
+      const active = staffList.filter(s => s.is_active !== false);
+      const defaultStaffId = active[0]?.id || "";
+      const box = document.createElement("div");
+      box.className = "guest-box";
+      box.dataset.gidx = String(idx);
+      box.innerHTML = `
+        <div class="guest-head">
+          <span>Membre du groupe</span>
+          <button type="button" class="btn" onclick="this.closest('.guest-box').remove()">Retirer</button>
+        </div>
+        <div class="row-2">
+          <input type="text" class="g-member-name" value="${String(defaultName).replace(/"/g, "&quot;")}" placeholder="Nom (ex. Ahmed)" required />
+          <select class="g-member-staff">${buildStaffOptionsHtml(defaultStaffId)}</select>
+        </div>
+        <div class="g-member-srvs" style="display:grid; gap:6px;"></div>
+        <button type="button" class="btn" style="width:max-content;" onclick="addGroupMemberService(${idx})">+ Prestation</button>
+      `;
+      document.getElementById("groupMembersList").appendChild(box);
+      addGroupMemberService(idx);
+    };
+
+    window.addGroupMemberService = (idx) => {
+      const wrap = document.querySelector(`.guest-box[data-gidx="${idx}"] .g-member-srvs`);
+      if (!wrap) return;
+      const row = document.createElement("div");
+      row.className = "srv-pick-row";
+      row.innerHTML = `
+        <select class="g-member-srv">${buildServiceOptionsHtml(servicesList[0]?.id || "")}</select>
+        <button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>
+      `;
+      wrap.appendChild(row);
+    };
+
+    document.getElementById("groupForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const ownerName = document.getElementById("groupOwnerName").value.trim();
+      const ownerPhone = document.getElementById("groupOwnerPhone").value.trim() || null;
+      const gDate = document.getElementById("groupDate").value;
+      const gTime = document.getElementById("groupStartTime").value;
+      const gStatus = document.getElementById("groupStatus").value;
+
+      const boxes = [...document.querySelectorAll("#groupMembersList .guest-box")];
+      if (!boxes.length) return alert("Ajoutez au moins un membre.");
+
+      try {
+        const ownerClientId = await getOrCreateClient(ownerName, ownerPhone, false);
+        let cursor = new Date(`${gDate}T${gTime}:00`).getTime();
+
+        for (const box of boxes) {
+          const memberName = box.querySelector(".g-member-name")?.value.trim() || ownerName;
+          const staffId = box.querySelector(".g-member-staff")?.value;
+          const srvIds = [...box.querySelectorAll(".g-member-srv")].map(s => s.value).filter(Boolean);
+          const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
+          const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
+          const price = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
+
+          const startAt = new Date(cursor);
+          const endAt = new Date(cursor + dur * 60000);
+
+          const { data: inserted, error } = await sb.from("appointments").insert({
+            client_id: ownerClientId,
+            staff_id: staffId,
+            service_id: srvIds[0] || servicesList[0]?.id,
+            start_at: startAt.toISOString(),
+            end_at: endAt.toISOString(),
+            price,
+            status: gStatus
+          }).select().single();
+
+          if (error) return alert(explainDbError(error.message));
+          if (inserted?.id) {
+            apptMeta[inserted.id] = {
+              serviceIds: srvIds,
+              addons: [],
+              groupOwnerName: ownerName,
+              memberDisplayName: `${memberName} par ${ownerName}`
+            };
+          }
+          cursor = endAt.getTime();
+        }
+
+        saveApptMeta();
+        datePicker.value = gDate;
+        groupModal.classList.remove("open");
+        loadData();
+      } catch (err) {
+        alert(explainDbError(err.message));
+      }
     };
 
     function layoutOverlapClusters(items) {
@@ -726,26 +866,18 @@
         const lanes = [];
         cluster.forEach(item => {
           let laneIdx = lanes.findIndex(laneEnd => laneEnd <= item.start);
-          if (laneIdx === -1) {
-            laneIdx = lanes.length;
-            lanes.push(item.end);
-          } else {
-            lanes[laneIdx] = item.end;
-          }
+          if (laneIdx === -1) { laneIdx = lanes.length; lanes.push(item.end); }
+          else { lanes[laneIdx] = item.end; }
           item.lane = laneIdx;
         });
         const totalLanes = Math.max(1, lanes.length);
-        cluster.forEach(item => {
-          positioned.push({ ...item, totalLanes });
-        });
+        cluster.forEach(item => positioned.push({ ...item, totalLanes }));
         cluster = [];
         clusterEnd = -Infinity;
       };
 
       sorted.forEach(item => {
-        if (cluster.length && item.start >= clusterEnd) {
-          flushCluster();
-        }
+        if (cluster.length && item.start >= clusterEnd) flushCluster();
         cluster.push(item);
         if (item.end > clusterEnd) clusterEnd = item.end;
       });
@@ -779,7 +911,7 @@
           const d = new Date(a.start_at);
           const top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * PX_PER_MIN;
           const bg = a.services?.color || staff.color || "#C87D65";
-          const clientName = a.clients?.full_name || "Client passager";
+          const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager";
           const srvs = a.multiServices || [];
           const srvText = srvs.length ? srvs.map(s => s.name).join(" + ") : (a.services?.name || "Prestation");
           const optText = (a.addons || []).filter(x => x.label).map(x => `${x.label} (+${x.price} DT)`).join(", ");
@@ -790,7 +922,7 @@
             <div class="appt ${a.status === "completed" ? "done" : ""}"
                  onclick="event.stopPropagation(); openEditAppt('${a.id}')"
                  style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 52)}px; left:calc(${leftPct}% + 4px); width:calc(${widthPct}% - 8px); background:${bg};">
-              <div class="appt-title">${clientName} · ${a.price} DT</div>
+              <div class="appt-title">${displayName} · ${a.price} DT</div>
               <div class="appt-sub">${srvText} (${dur} min)</div>
               ${optText ? `<div class="appt-opt">Option: ${optText}</div>` : ""}
             </div>`;
@@ -845,13 +977,7 @@
 
       Object.keys(groups).forEach(cat => {
         const items = groups[cat];
-        html += `
-          <div class="cat-block">
-            <div class="cat-head">
-              <span>${cat} (${items.length})</span>
-              <button class="btn" onclick="openEditCat('${cat.replace(/'/g, "\\'")}')">Renommer / Supprimer</button>
-            </div>
-        `;
+        html += `<div class="cat-block"><div class="cat-head"><span>${cat} (${items.length})</span><button class="btn" onclick="openEditCat('${cat.replace(/'/g, "\\'")}')">Renommer / Supprimer</button></div>`;
         if (!items.length) {
           html += `<div class="tag" style="margin-bottom:8px;">Aucune prestation dans cette catégorie</div>`;
         } else {
@@ -909,9 +1035,7 @@
         for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
           await sb.from("services").update({ category: newName }).eq("id", s.id);
         }
-      } else if (!categoriesList.includes(newName)) {
-        categoriesList.push(newName);
-      }
+      } else if (!categoriesList.includes(newName)) { categoriesList.push(newName); }
       saveCategories();
       catModal.classList.remove("open");
       loadData();
@@ -1021,7 +1145,6 @@
       const ids = [...selectedClientIds];
       if (!ids.length) return;
       if (!confirm(`Supprimer ${ids.length} cliente(s) sélectionnée(s) ?`)) return;
-
       for (const id of ids) {
         await sb.from("appointments").delete().eq("client_id", id);
         await sb.from("clients").delete().eq("id", id);
@@ -1083,10 +1206,11 @@
         const d = new Date(h.start_at);
         const stLabel = h.status === "completed" ? "Effectué" : (h.status === "cancelled" ? "Annulé" : "Prévu");
         const srvLabel = (h.multiServices || []).map(s => s.name).join(" + ") || h.services?.name || "Soin";
+        const who = h.memberDisplayName ? ` (${h.memberDisplayName})` : "";
         return `
           <div class="history-item">
             <div>
-              <strong>${srvLabel}</strong> · ${h.staff?.name || ""}<br/>
+              <strong>${srvLabel}${who}</strong> · ${h.staff?.name || ""}<br/>
               <span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
             </div>
             <div style="text-align:right;">
@@ -1110,7 +1234,6 @@
       document.getElementById("apptForm").reset();
       document.getElementById("apptDate").value = date;
       document.getElementById("startTime").value = time;
-      document.getElementById("groupCountInput").value = "1";
       matchedClientId = null;
       document.getElementById("matchedClientBadge").style.display = "none";
       document.getElementById("apptHistoryBtn").style.display = "none";
@@ -1118,7 +1241,7 @@
       document.getElementById("deleteApptBtn").style.display = "none";
       const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
-      rebuildGroupBoxes([{ name: "", serviceIds: [servicesList[0]?.id || ""] }]);
+      setSoloServiceRows([]);
       onPhoneInput();
       apptModal.classList.add("open");
     }
@@ -1133,11 +1256,10 @@
       document.getElementById("clientPhone").value = a.clients?.phone || "";
       document.getElementById("clientName").value = a.clients?.full_name || "";
       document.getElementById("staffSelect").value = a.staff_id;
-      document.getElementById("groupCountInput").value = "1";
 
       const meta = apptMeta[a.id] || {};
       const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
-      rebuildGroupBoxes([{ name: a.clients?.full_name || "", serviceIds: srvIds }]);
+      setSoloServiceRows(srvIds);
       setAddonRows(Array.isArray(meta.addons) ? meta.addons : []);
 
       const d = new Date(a.start_at);
@@ -1158,12 +1280,10 @@
         if (cleanPhone) await sb.from("clients").update({ phone: cleanPhone }).eq("id", matchedClientId);
         return matchedClientId;
       }
-
       if (cleanPhone) {
         const byPhone = clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === cleanPhone.replace(/[^0-9]/g, ""));
         if (byPhone) return byPhone.id;
       }
-
       const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: cleanName, phone: cleanPhone }).select().single();
       if (cErr) throw new Error(cErr.message);
       return cRow.id;
@@ -1171,7 +1291,7 @@
 
     function explainDbError(msg = "") {
       if (msg.includes("no_overlapping_appointments")) {
-        return "Conflit d'horaire dans Supabase (contrainte no_overlapping_appointments). Exécutez le SQL fourni pour autoriser les RDV simultanés.";
+        return "Conflit d'horaire dans Supabase (contrainte no_overlapping_appointments). Supprimez-la dans SQL Editor.";
       }
       return msg;
     }
@@ -1186,67 +1306,41 @@
       const timeVal = document.getElementById("startTime").value;
       const status = document.getElementById("statusSelect").value;
 
+      const srvIds = [...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean);
+      const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
+      const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
+
       const addons = [...document.querySelectorAll(".addon-row")].map(row => ({
         label: row.querySelector(".addon-label")?.value.trim() || "",
         price: Number(row.querySelector(".addon-price")?.value || 0)
       })).filter(x => x.label || x.price > 0);
-      const addonSum = addons.reduce((acc, x) => acc + x.price, 0);
 
-      const guestBoxes = [...document.querySelectorAll(".guest-box")];
-      const members = guestBoxes.map((box, idx) => {
-        const gName = idx === 0 ? primaryName : (box.querySelector(".guest-name")?.value.trim() || `Client passager ${idx + 1}`);
-        const srvIds = [...box.querySelectorAll(".guest-srv-select")].map(s => s.value).filter(Boolean);
-        const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
-        const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
-        const srvPrice = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
-        return { name: gName, srvIds, srvs, dur, srvPrice };
-      });
-
+      const totalPrice = Number(document.getElementById("priceInput").value) || 0;
       const startAt = new Date(`${apptDate}T${timeVal}:00`);
+      const endAt = new Date(startAt.getTime() + dur * 60000);
 
       try {
+        const clientId = await getOrCreateClient(primaryName, phone, true);
+        const payload = {
+          client_id: clientId,
+          staff_id: staffId,
+          service_id: srvIds[0] || servicesList[0]?.id,
+          start_at: startAt.toISOString(),
+          end_at: endAt.toISOString(),
+          price: totalPrice,
+          status
+        };
+
         if (id) {
-          const m = members[0];
-          const clientId = await getOrCreateClient(primaryName, phone, true);
-          const endAt = new Date(startAt.getTime() + m.dur * 60000);
-          const totalPrice = Number(document.getElementById("priceInput").value) || (m.srvPrice + addonSum);
-          const res = await sb.from("appointments").update({
-            client_id: clientId,
-            staff_id: staffId,
-            service_id: m.srvIds[0] || servicesList[0]?.id,
-            start_at: startAt.toISOString(),
-            end_at: endAt.toISOString(),
-            price: totalPrice,
-            status
-          }).eq("id", id);
+          const res = await sb.from("appointments").update(payload).eq("id", id);
           if (res.error) return alert(explainDbError(res.error.message));
-          apptMeta[id] = { serviceIds: m.srvIds, addons };
-          saveApptMeta();
+          apptMeta[id] = { ...(apptMeta[id] || {}), serviceIds: srvIds, addons };
         } else {
-          let cursor = startAt.getTime();
-          for (let i = 0; i < members.length; i++) {
-            const m = members[i];
-            const clientId = await getOrCreateClient(m.name, i === 0 ? phone : null, i === 0);
-            const pStart = new Date(cursor);
-            const pEnd = new Date(cursor + m.dur * 60000);
-            const pPrice = m.srvPrice + (i === 0 ? addonSum : 0);
-
-            const { data: inserted, error } = await sb.from("appointments").insert({
-              client_id: clientId,
-              staff_id: staffId,
-              service_id: m.srvIds[0] || servicesList[0]?.id,
-              start_at: pStart.toISOString(),
-              end_at: pEnd.toISOString(),
-              price: pPrice,
-              status
-            }).select().single();
-            if (error) return alert(explainDbError(error.message));
-            if (inserted?.id) apptMeta[inserted.id] = { serviceIds: m.srvIds, addons: i === 0 ? addons : [] };
-            cursor = pEnd.getTime();
-          }
-          saveApptMeta();
+          const { data: inserted, error } = await sb.from("appointments").insert(payload).select().single();
+          if (error) return alert(explainDbError(error.message));
+          if (inserted?.id) apptMeta[inserted.id] = { serviceIds: srvIds, addons };
         }
-
+        saveApptMeta();
         datePicker.value = apptDate;
         apptModal.classList.remove("open");
         loadData();
