@@ -460,17 +460,28 @@
           sb.from("staff").select("*").order("name"),
           sb.from("services").select("*").eq("is_active", true).order("name"),
           sb.from("clients").select("*").order("created_at", { ascending: false }),
-          sb.from("appointments").select("*, clients(id, full_name, phone), services(name, duration_minutes, color, category), staff(name)").order("start_at", { ascending: false })
+          sb.from("appointments").select("*").order("start_at", { ascending: false })
         ]);
         if (e1 || e2 || e3 || e4) {
           stEl.textContent = "Erreur Supabase";
+          console.error(e1 || e2 || e3 || e4);
           return;
         }
         stEl.textContent = "Supabase actif";
         staffList = st || [];
         servicesList = sv || [];
         clientsList = cl || [];
-        allAppointmentsList = allAppts || [];
+
+        const staffMap = Object.fromEntries(staffList.map(s => [s.id, s]));
+        const srvMap = Object.fromEntries(servicesList.map(s => [s.id, s]));
+        const clMap = Object.fromEntries(clientsList.map(c => [c.id, c]));
+
+        allAppointmentsList = (allAppts || []).map(a => ({
+          ...a,
+          staff: staffMap[a.staff_id] || null,
+          services: srvMap[a.service_id] || null,
+          clients: clMap[a.client_id] || null
+        }));
 
         const day = datePicker.value;
         appointmentsList = allAppointmentsList.filter(a => a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day);
@@ -482,8 +493,9 @@
         renderServices();
         renderClients();
         renderTemplates();
-      } catch {
+      } catch (err) {
         stEl.textContent = "Hors ligne";
+        console.error(err);
       }
     }
 
@@ -656,7 +668,6 @@
       alert("Modèles enregistrés.");
     };
 
-    // Client fiche modal
     const clientModal = document.getElementById("clientModal");
     document.getElementById("closeClientBtn").onclick = () => clientModal.classList.remove("open");
 
@@ -724,7 +735,6 @@
       alert("Message copié.");
     };
 
-    // RDV modal
     const apptModal = document.getElementById("apptModal");
     function openNewAppt({ staffId = "", date = datePicker.value, time = "10:30" } = {}) {
       document.getElementById("apptId").value = "";
@@ -808,7 +818,6 @@
       loadData();
     };
 
-    // Staff modal
     const staffModal = document.getElementById("staffModal");
     document.getElementById("closeStaffBtn").onclick = () => staffModal.classList.remove("open");
     window.openEditStaff = (id = "") => {
@@ -835,7 +844,6 @@
       loadData();
     };
 
-    // Services modal
     const srvModal = document.getElementById("srvModal");
     document.getElementById("closeSrvBtn").onclick = () => srvModal.classList.remove("open");
     window.openEditSrv = (id = "") => {
