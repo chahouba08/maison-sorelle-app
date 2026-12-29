@@ -13,7 +13,6 @@
       --ink: #111827;
       --muted: #6B7280;
       --line: #E5E7EB;
-      --accent: #111827;
       --brand: #C87D65;
       --ok: #15803D;
       --danger: #B91C1C;
@@ -23,7 +22,6 @@
     * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; }
 
-    /* Sidebar */
     .sidebar {
       width: var(--sidebar-w);
       background: var(--surface);
@@ -46,7 +44,7 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
     }
-    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
+    .brand-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; }
     body.collapsed .brand-title, body.collapsed .nav-label, body.collapsed .sidebar-foot { display: none; }
     .icon-btn {
       border: 1px solid var(--line);
@@ -74,18 +72,16 @@
       font-size: 14px;
       font-weight: 500;
       text-align: left;
-      transition: background .15s, color .15s;
     }
     .nav-item:hover { background: var(--surface-2); color: var(--ink); }
     .nav-item.active { background: var(--ink); color: #fff; }
     .sidebar-foot { padding: 14px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
 
-    /* Main */
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
       height: 64px;
-      background: rgba(255,255,255,.88);
+      background: rgba(255,255,255,.9);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 0 20px;
@@ -98,7 +94,7 @@
       z-index: 20;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .page-title { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -.015em; }
+    .page-title { font-size: 17px; font-weight: 600; margin: 0; }
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
@@ -110,15 +106,17 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: .15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .btn:hover { background: var(--surface-2); }
     .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .btn-primary:hover { filter: brightness(.95); }
     .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
-    select, input[type="date"], input[type="text"], input[type="time"], input[type="number"], input[type="color"] {
+    select, input[type="date"], input[type="text"], input[type="time"], input[type="number"], input[type="color"], textarea {
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
@@ -126,12 +124,13 @@
       padding: 8px 11px;
       font-size: 13px;
       outline: none;
+      width: 100%;
     }
-    select:focus, input:focus { border-color: var(--ink); }
+    .topbar-right select, .topbar-right input[type="date"] { width: auto; }
+    select:focus, input:focus, textarea:focus { border-color: var(--ink); }
 
     .content { padding: 20px; max-width: 1600px; width: 100%; }
 
-    /* Calendar */
     .cal-shell {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -146,6 +145,7 @@
       position: relative;
       border-right: 1px solid var(--line);
       min-height: 780px;
+      cursor: crosshair;
       background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 59px, #F3F4F6 60px);
     }
     .hour-slot { height: 60px; padding: 6px 10px; font-size: 11px; color: var(--muted); border-bottom: 1px solid #F3F4F6; }
@@ -160,26 +160,26 @@
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(17,24,39,.12);
       overflow: hidden;
+      z-index: 2;
     }
     .appt.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), 0 4px 12px rgba(17,24,39,.12); }
 
-    /* Cards & Lists */
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 16px;
+      display: grid;
+      gap: 8px;
     }
     .cat-block { margin-bottom: 22px; }
     .cat-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       font-size: 13px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: .04em;
       color: var(--muted);
       margin-bottom: 10px;
     }
@@ -195,9 +195,9 @@
       margin-bottom: 8px;
     }
     .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; }
-    .metric { font-size: 22px; font-weight: 700; margin-top: 8px; color: var(--ink); }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
+    .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
 
-    /* Modal */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -215,22 +215,24 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       width: 100%;
-      max-width: 460px;
+      max-width: 520px;
       padding: 20px;
       display: grid;
       gap: 12px;
       max-height: 90vh;
       overflow-y: auto;
     }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
-    .right-actions { display: flex; gap: 8px; margin-left: auto; }
+    .right-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 
     .mobile-menu-btn { display: none; }
     @media (max-width: 860px) {
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
+      .row-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -238,17 +240,17 @@
   <aside class="sidebar">
     <div class="brand">
       <span class="brand-title">Maison Sorelle</span>
-      <button class="icon-btn" id="collapseBtn" title="Toggle sidebar">☰</button>
+      <button class="icon-btn" id="collapseBtn" title="Réduire le menu">☰</button>
     </div>
     <nav class="nav">
       <button class="nav-item active" data-view="calendar"><span>📅</span><span class="nav-label">Agenda</span></button>
       <button class="nav-item" data-view="team"><span>👩‍🎨</span><span class="nav-label">Équipe</span></button>
       <button class="nav-item" data-view="services"><span>✨</span><span class="nav-label">Prestations</span></button>
       <button class="nav-item" data-view="clients"><span>💎</span><span class="nav-label">Clients</span></button>
-      <button class="nav-item" data-view="commissions"><span>💳</span><span class="nav-label">Commissions</span></button>
+      <button class="nav-item" data-view="templates"><span>💬</span><span class="nav-label">Messages types</span></button>
     </nav>
     <div class="sidebar-foot">
-      <span class="dot"></span><span id="connStatus">Connecting...</span>
+      <span class="dot"></span><span id="connStatus">Connexion...</span>
     </div>
   </aside>
 
@@ -274,8 +276,8 @@
 
       <section id="view-team" style="display:none;"></section>
       <section id="view-services" style="display:none;"></section>
-      <section id="view-clients" class="grid-cards" style="display:none;"></section>
-      <section id="view-commissions" class="grid-cards" style="display:none;"></section>
+      <section id="view-clients" style="display:none;"></section>
+      <section id="view-templates" style="display:none;"></section>
     </main>
   </div>
 
@@ -284,19 +286,24 @@
     <form id="apptForm" class="modal">
       <h3 id="apptModalTitle" style="margin:0; font-size:16px;">Nouveau rendez-vous</h3>
       <input type="hidden" id="apptId" />
-      <label>Client(e)<input type="text" id="clientName" required placeholder="Ex. Camille" /></label>
-      <label>Téléphone<input type="text" id="clientPhone" placeholder="Optionnel" /></label>
+      <label>Client(e)<input type="text" id="clientName" required placeholder="Ex. Yoser" /></label>
+      <label>Téléphone<input type="text" id="clientPhone" placeholder="Ex. 22123456" /></label>
       <label>Collaboratrice<select id="staffSelect" required></select></label>
       <label>Prestation<select id="serviceSelect" required></select></label>
-      <label>Heure de début<input type="time" id="startTime" value="10:30" required /></label>
-      <label>Tarif (DT)<input type="number" step="0.5" id="priceInput" required /></label>
-      <label>Statut
-        <select id="statusSelect">
-          <option value="booked">Réservé</option>
-          <option value="completed">Terminé</option>
-          <option value="cancelled">Annulé</option>
-        </select>
-      </label>
+      <div class="row-2">
+        <label>Date<input type="date" id="apptDate" required /></label>
+        <label>Heure de début<input type="time" id="startTime" value="10:30" required /></label>
+      </div>
+      <div class="row-2">
+        <label>Tarif (DT)<input type="number" step="0.5" id="priceInput" required /></label>
+        <label>Statut
+          <select id="statusSelect">
+            <option value="booked">Réservé</option>
+            <option value="completed">Effectué</option>
+            <option value="cancelled">Annulé</option>
+          </select>
+        </label>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-danger" id="deleteApptBtn" style="display:none;">Supprimer</button>
         <div class="right-actions">
@@ -307,19 +314,41 @@
     </form>
   </div>
 
+  <!-- Modal Historique & Message Client -->
+  <div id="clientModal" class="backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="clientModalTitle" style="margin:0; font-size:16px;">Fiche cliente</h3>
+        <button type="button" class="icon-btn" id="closeClientBtn">✕</button>
+      </div>
+      <div id="clientContactBar" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      <label>Modèle de message
+        <select id="msgTemplateSelect"></select>
+      </label>
+      <label>Message personnalisé (avant envoi)
+        <textarea id="customMsgText" rows="4"></textarea>
+      </label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" id="copyMsgBtn">Copier</button>
+        <a class="btn btn-primary" id="waSendLink" target="_blank" rel="noopener">Envoyer WhatsApp</a>
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:4px;">Historique des prestations</div>
+      <div id="clientHistoryList" style="display:grid; gap:8px;"></div>
+    </div>
+  </div>
+
   <!-- Modal Collaboratrice -->
   <div id="staffModal" class="backdrop">
     <form id="staffForm" class="modal">
       <h3 style="margin:0; font-size:16px;">Collaboratrice</h3>
       <input type="hidden" id="staffId" />
-      <label>Nom<input type="text" id="staffName" required placeholder="Ex. Inès" /></label>
+      <label>Nom<input type="text" id="staffName" required /></label>
       <label>Rôle
         <select id="staffRole">
           <option value="stylist">Praticienne</option>
           <option value="admin">Manager</option>
         </select>
       </label>
-      <label>Commission (%)<input type="number" step="0.5" id="staffRate" value="30" required /></label>
       <label>Couleur colonne<input type="color" id="staffColor" value="#C87D65" /></label>
       <label style="display:flex; align-items:center; gap:8px; color:var(--ink);">
         <input type="checkbox" id="staffActive" checked /> Active
@@ -338,7 +367,7 @@
     <form id="srvForm" class="modal">
       <h3 style="margin:0; font-size:16px;">Prestation</h3>
       <input type="hidden" id="srvId" />
-      <label>Intitulé<input type="text" id="srvName" required placeholder="Ex. Brow Lift" /></label>
+      <label>Intitulé<input type="text" id="srvName" required /></label>
       <label>Catégorie
         <select id="srvCategory">
           <option value="Onglerie">Onglerie</option>
@@ -348,8 +377,10 @@
           <option value="Autre">Autre</option>
         </select>
       </label>
-      <label>Tarif (DT)<input type="number" step="0.5" id="srvPrice" required /></label>
-      <label>Durée (minutes)<input type="number" id="srvDuration" value="60" required /></label>
+      <div class="row-2">
+        <label>Tarif (DT)<input type="number" step="0.5" id="srvPrice" required /></label>
+        <label>Durée (min)<input type="number" id="srvDuration" value="60" required /></label>
+      </div>
       <label>Couleur<input type="color" id="srvColor" value="#6B7280" /></label>
       <div class="modal-actions">
         <div class="right-actions">
@@ -370,18 +401,26 @@
       team: "Équipe",
       services: "Prestations",
       clients: "Clients",
-      commissions: "Commissions"
+      templates: "Messages types"
     };
+
+    const DEFAULT_TEMPLATES = [
+      { id: "rappel", label: "Rappel RDV", text: "Bonjour {name}, rappel de votre rendez-vous {service} chez Maison Sorelle le {date} à {time}. À très vite !" },
+      { id: "confirmation", label: "Confirmation", text: "Bonjour {name}, votre rendez-vous {service} est confirmé pour le {date} à {time} avec {staff}." },
+      { id: "suivi", label: "Suivi post-soin", text: "Bonjour {name}, merci pour votre visite chez Maison Sorelle. Comment se passe le résultat de votre {service} ?" }
+    ];
 
     const START_HOUR = 8;
     const END_HOUR = 21;
     const PX_PER_MIN = 1;
 
-    let currentView = "calendar";
     let staffList = [];
     let servicesList = [];
     let appointmentsList = [];
+    let allAppointmentsList = [];
     let clientsList = [];
+    let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
+    let activeClientForModal = null;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -391,15 +430,15 @@
 
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.onclick = () => {
-        currentView = btn.dataset.view;
+        const v = btn.dataset.view;
         document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById("pageTitle").textContent = TITLES[currentView];
-        document.getElementById("view-calendar").style.display = currentView === "calendar" ? "block" : "none";
-        document.getElementById("view-team").style.display = currentView === "team" ? "block" : "none";
-        document.getElementById("view-services").style.display = currentView === "services" ? "block" : "none";
-        document.getElementById("view-clients").style.display = currentView === "clients" ? "grid" : "none";
-        document.getElementById("view-commissions").style.display = currentView === "commissions" ? "grid" : "none";
+        document.getElementById("pageTitle").textContent = TITLES[v];
+        document.getElementById("view-calendar").style.display = v === "calendar" ? "block" : "none";
+        document.getElementById("view-team").style.display = v === "team" ? "block" : "none";
+        document.getElementById("view-services").style.display = v === "services" ? "block" : "none";
+        document.getElementById("view-clients").style.display = v === "clients" ? "block" : "none";
+        document.getElementById("view-templates").style.display = v === "templates" ? "block" : "none";
         document.body.classList.remove("mobile-open");
       };
     });
@@ -412,21 +451,18 @@
         active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
       sel.value = active.some(s => s.id === current) ? current : "all";
     }
-
-    document.getElementById("staffFilter").onchange = () => {
-      renderCalendar();
-      renderCommissions();
-    };
+    document.getElementById("staffFilter").onchange = renderCalendar;
 
     async function loadData() {
       const stEl = document.getElementById("connStatus");
       try {
-        const [{ data: st, error: e1 }, { data: sv, error: e2 }, { data: cl, error: e3 }] = await Promise.all([
+        const [{ data: st, error: e1 }, { data: sv, error: e2 }, { data: cl, error: e3 }, { data: allAppts, error: e4 }] = await Promise.all([
           sb.from("staff").select("*").order("name"),
           sb.from("services").select("*").eq("is_active", true).order("name"),
-          sb.from("clients").select("*").order("created_at", { ascending: false })
+          sb.from("clients").select("*").order("created_at", { ascending: false }),
+          sb.from("appointments").select("*, clients(id, full_name, phone), services(name, duration_minutes, color, category), staff(name)").order("start_at", { ascending: false })
         ]);
-        if (e1 || e2 || e3) {
+        if (e1 || e2 || e3 || e4) {
           stEl.textContent = "Erreur Supabase";
           return;
         }
@@ -434,23 +470,18 @@
         staffList = st || [];
         servicesList = sv || [];
         clientsList = cl || [];
+        allAppointmentsList = allAppts || [];
 
         const day = datePicker.value;
-        const { data: appts } = await sb
-          .from("appointments")
-          .select("*, clients(full_name, phone), services(name, duration_minutes, color, category)")
-          .gte("start_at", `${day}T00:00:00`)
-          .lte("start_at", `${day}T23:59:59`)
-          .neq("status", "cancelled");
+        appointmentsList = allAppointmentsList.filter(a => a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day);
 
-        appointmentsList = appts || [];
         populateSelects();
         renderStaffFilter();
         renderCalendar();
         renderTeam();
         renderServices();
         renderClients();
-        renderCommissions();
+        renderTemplates();
       } catch {
         stEl.textContent = "Hors ligne";
       }
@@ -491,17 +522,27 @@
             const dur = a.services?.duration_minutes || 60;
             const bg = a.services?.color || staff.color || "#C87D65";
             return `
-              <div class="appt ${a.status === "completed" ? "done" : ""}" onclick="openEditAppt('${a.id}')"
+              <div class="appt ${a.status === "completed" ? "done" : ""}"
+                   onclick="event.stopPropagation(); openEditAppt('${a.id}')"
                    style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 30)}px; background:${bg};">
                 <div style="font-weight:700;">${a.clients?.full_name || "Client"} · ${a.price} DT</div>
                 <div style="opacity:.92;">${a.services?.name || ""} (${dur} min)</div>
               </div>`;
           }).join("");
-        return `<div class="staff-col">${cards}</div>`;
+        return `<div class="staff-col" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
       }).join("");
 
       body.innerHTML = `<div>${hours}</div>` + colsHtml;
     }
+
+    window.openSlotAppt = (staffId, e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const offsetY = Math.max(0, e.clientY - rect.top);
+      const totalMins = START_HOUR * 60 + Math.floor(offsetY / 30) * 30;
+      const hh = String(Math.min(20, Math.floor(totalMins / 60))).padStart(2, "0");
+      const mm = String(totalMins % 60).padStart(2, "0");
+      openNewAppt({ staffId, date: datePicker.value, time: `${hh}:${mm}` });
+    };
 
     function renderTeam() {
       const el = document.getElementById("view-team");
@@ -513,22 +554,16 @@
               <strong>${s.name}</strong>
               <span class="pill" style="background:${s.is_active === false ? "#9CA3AF" : (s.color || "#111827")}">${s.is_active === false ? "Inactive" : s.role}</span>
             </div>
-            <div style="color:var(--muted); font-size:13px; margin-top:8px;">Commission : ${s.commission_rate}%</div>
-            <button class="btn" style="margin-top:12px;" onclick="openEditStaff('${s.id}')">Modifier</button>
+            <button class="btn" onclick="openEditStaff('${s.id}')">Modifier</button>
           </div>`;
       });
-      html += `</div>`;
-      el.innerHTML = html;
+      el.innerHTML = html + `</div>`;
     }
 
     function renderServices() {
       const el = document.getElementById("view-services");
       const groups = {};
-      servicesList.forEach(s => {
-        const cat = s.category || "Autre";
-        (groups[cat] = groups[cat] || []).push(s);
-      });
-
+      servicesList.forEach(s => { (groups[s.category || "Autre"] = groups[s.category || "Autre"] || []).push(s); });
       let html = `<div style="margin-bottom:14px;"><button class="btn btn-primary" onclick="openEditSrv()">+ Nouvelle prestation</button></div>`;
       Object.keys(groups).forEach(cat => {
         html += `<div class="cat-block"><div class="cat-head"><span>${cat}</span><span>${groups[cat].length}</span></div>`;
@@ -538,7 +573,7 @@
               <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
                 <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
-                <strong style="font-size:14px;">${s.price} DT</strong>
+                <strong>${s.price} DT</strong>
               </div>
               <button class="btn" onclick="openEditSrv('${s.id}')">Modifier</button>
             </div>`;
@@ -550,47 +585,164 @@
 
     function renderClients() {
       const el = document.getElementById("view-clients");
-      el.innerHTML = clientsList.map(c => `
-        <div class="card">
-          <strong>${c.full_name}</strong>
-          <div style="color:var(--muted); font-size:13px; margin-top:6px;">${c.phone || "Non renseigné"}</div>
-        </div>
-      `).join("") || `<div class="card">Aucun client enregistré.</div>`;
+      if (!document.getElementById("clientsCards")) {
+        el.innerHTML = `
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+            <input type="text" id="clientSearch" placeholder="Rechercher une cliente ou téléphone..." oninput="renderClientsList()" style="max-width:340px;" />
+            <select id="clientRdvFilter" onchange="renderClientsList()" style="width:auto;">
+              <option value="all">Toutes les clientes</option>
+              <option value="today">RDV aujourd'hui</option>
+              <option value="tomorrow">RDV demain</option>
+            </select>
+          </div>
+          <div id="clientsCards" class="grid-cards"></div>
+        `;
+      }
+      renderClientsList();
     }
 
-    async function renderCommissions() {
-      const el = document.getElementById("view-commissions");
-      const filterId = document.getElementById("staffFilter").value;
-      const { data: comms } = await sb.from("commissions").select("staff_id, amount");
-      const totals = {};
-      (comms || []).forEach(r => { totals[r.staff_id] = (totals[r.staff_id] || 0) + Number(r.amount); });
+    window.renderClientsList = () => {
+      const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim();
+      const filter = document.getElementById("clientRdvFilter")?.value || "all";
 
-      const active = staffList.filter(s => s.is_active !== false);
-      const list = (filterId && filterId !== "all") ? active.filter(s => s.id === filterId) : active;
-      el.innerHTML = list.map(s => `
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const tmr = new Date();
+      tmr.setDate(tmr.getDate() + 1);
+      const tomorrowStr = tmr.toISOString().slice(0, 10);
+
+      const filtered = clientsList.filter(c => {
+        const matchText = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
+        if (!matchText) return false;
+        if (filter === "all") return true;
+
+        const targetDate = filter === "today" ? todayStr : tomorrowStr;
+        return allAppointmentsList.some(a =>
+          a.client_id === c.id &&
+          a.status !== "cancelled" &&
+          String(a.start_at).slice(0, 10) === targetDate
+        );
+      });
+
+      document.getElementById("clientsCards").innerHTML = filtered.map(c => {
+        const count = allAppointmentsList.filter(a => a.client_id === c.id && a.status === "completed").length;
+        const cleanPhone = (c.phone || "").replace(/[^0-9]/g, "");
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${c.full_name}</strong>
+              <span class="tag">${count} effectuée(s)</span>
+            </div>
+            <div style="color:var(--muted); font-size:13px;">${c.phone || "Sans numéro"}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              ${cleanPhone ? `<a class="btn" href="tel:${cleanPhone}">Appeler</a>` : ""}
+              <button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique & Message</button>
+            </div>
+          </div>`;
+      }).join("") || `<div class="card">Aucune cliente trouvée.</div>`;
+    };
+
+    function renderTemplates() {
+      const el = document.getElementById("view-templates");
+      el.innerHTML = `<div class="grid-cards">` + templates.map((t, idx) => `
         <div class="card">
-          <div style="color:var(--muted); font-size:13px;">${s.name} · ${s.commission_rate}%</div>
-          <div class="metric">${(totals[s.id] || 0).toFixed(2)} DT</div>
+          <strong>${t.label}</strong>
+          <textarea id="tpl_${idx}" rows="4" oninput="templates[${idx}].text = this.value">${t.text}</textarea>
+          <button class="btn btn-dark" onclick="saveTemplates()">Enregistrer les modèles</button>
         </div>
-      `).join("");
+      `).join("") + `</div>`;
     }
+    window.saveTemplates = () => {
+      localStorage.setItem("ms_templates", JSON.stringify(templates));
+      alert("Modèles enregistrés.");
+    };
+
+    // Client fiche modal
+    const clientModal = document.getElementById("clientModal");
+    document.getElementById("closeClientBtn").onclick = () => clientModal.classList.remove("open");
+
+    window.openClientFiche = (clientId) => {
+      const client = clientsList.find(c => c.id === clientId);
+      if (!client) return;
+      activeClientForModal = client;
+      document.getElementById("clientModalTitle").textContent = client.full_name;
+      const cleanPhone = (client.phone || "").replace(/[^0-9]/g, "");
+      document.getElementById("clientContactBar").innerHTML = cleanPhone
+        ? `<a class="btn" href="tel:${cleanPhone}">📞 Appeler ${client.phone}</a>`
+        : `<span class="tag">Numéro non renseigné</span>`;
+
+      const hist = allAppointmentsList.filter(a => a.client_id === clientId);
+      const sel = document.getElementById("msgTemplateSelect");
+      sel.innerHTML = templates.map((t, i) => `<option value="${i}">${t.label}</option>`).join("");
+
+      const buildMsg = () => {
+        const tpl = templates[Number(sel.value) || 0]?.text || "";
+        const nextAppt = hist[0];
+        const d = nextAppt ? new Date(nextAppt.start_at) : null;
+        const msg = tpl
+          .replaceAll("{name}", client.full_name || "")
+          .replaceAll("{service}", nextAppt?.services?.name || "votre soin")
+          .replaceAll("{date}", d ? d.toLocaleDateString("fr-FR") : "")
+          .replaceAll("{time}", d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "")
+          .replaceAll("{staff}", nextAppt?.staff?.name || "notre équipe");
+        document.getElementById("customMsgText").value = msg;
+        const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
+        document.getElementById("waSendLink").href = waPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+          : "#";
+      };
+
+      sel.onchange = buildMsg;
+      document.getElementById("customMsgText").oninput = (e) => {
+        const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
+        document.getElementById("waSendLink").href = waPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(e.target.value)}`
+          : "#";
+      };
+      buildMsg();
+
+      document.getElementById("clientHistoryList").innerHTML = hist.map(h => {
+        const d = new Date(h.start_at);
+        const stLabel = h.status === "completed" ? "Effectué" : (h.status === "cancelled" ? "Annulé" : "Prévu");
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${h.services?.name || "Soin"}</strong> · ${h.staff?.name || ""}<br/>
+              <span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
+            </div>
+            <div style="text-align:right;">
+              <span class="tag">${stLabel}</span><br/>
+              <strong>${h.price} DT</strong>
+            </div>
+          </div>`;
+      }).join("") || `<div class="tag">Aucun historique.</div>`;
+
+      clientModal.classList.add("open");
+    };
+
+    document.getElementById("copyMsgBtn").onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById("customMsgText").value);
+      alert("Message copié.");
+    };
 
     // RDV modal
     const apptModal = document.getElementById("apptModal");
-    document.getElementById("openApptBtn").onclick = () => {
+    function openNewAppt({ staffId = "", date = datePicker.value, time = "10:30" } = {}) {
       document.getElementById("apptId").value = "";
       document.getElementById("apptModalTitle").textContent = "Nouveau rendez-vous";
       document.getElementById("apptForm").reset();
+      document.getElementById("apptDate").value = date;
+      document.getElementById("startTime").value = time;
       document.getElementById("deleteApptBtn").style.display = "none";
-      const f = document.getElementById("staffFilter").value;
+      const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
       if (servicesList[0]) document.getElementById("priceInput").value = servicesList[0].price;
       apptModal.classList.add("open");
-    };
+    }
+    document.getElementById("openApptBtn").onclick = () => openNewAppt();
     document.getElementById("closeApptBtn").onclick = () => apptModal.classList.remove("open");
 
     window.openEditAppt = (id) => {
-      const a = appointmentsList.find(x => x.id === id);
+      const a = allAppointmentsList.find(x => x.id === id);
       if (!a) return;
       document.getElementById("apptId").value = a.id;
       document.getElementById("apptModalTitle").textContent = "Modifier le rendez-vous";
@@ -599,6 +751,7 @@
       document.getElementById("staffSelect").value = a.staff_id;
       document.getElementById("serviceSelect").value = a.service_id;
       const d = new Date(a.start_at);
+      document.getElementById("apptDate").value = d.toISOString().slice(0, 10);
       document.getElementById("startTime").value = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
       document.getElementById("priceInput").value = a.price;
       document.getElementById("statusSelect").value = a.status;
@@ -618,20 +771,31 @@
       const phone = document.getElementById("clientPhone").value.trim() || null;
       const staffId = document.getElementById("staffSelect").value;
       const serviceId = document.getElementById("serviceSelect").value;
+      const apptDate = document.getElementById("apptDate").value;
       const timeVal = document.getElementById("startTime").value;
       const price = Number(document.getElementById("priceInput").value);
       const status = document.getElementById("statusSelect").value;
       const srv = servicesList.find(s => s.id === serviceId);
 
-      const startAt = new Date(`${datePicker.value}T${timeVal}:00`);
+      const startAt = new Date(`${apptDate}T${timeVal}:00`);
       const endAt = new Date(startAt.getTime() + (srv?.duration_minutes || 60) * 60000);
 
-      const { data: clientRow, error: cErr } = await sb.from("clients").insert({ full_name: fullName, phone }).select().single();
-      if (cErr) return alert(cErr.message);
+      let clientId;
+      const existing = clientsList.find(c => c.full_name.toLowerCase() === fullName.toLowerCase() && (!phone || c.phone === phone));
+      if (existing) {
+        clientId = existing.id;
+        if (phone && !existing.phone) await sb.from("clients").update({ phone }).eq("id", clientId);
+      } else {
+        const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: fullName, phone }).select().single();
+        if (cErr) return alert(cErr.message);
+        clientId = cRow.id;
+      }
 
-      const payload = { client_id: clientRow.id, staff_id: staffId, service_id: serviceId, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price, status };
+      const payload = { client_id: clientId, staff_id: staffId, service_id: serviceId, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price, status };
       const res = id ? await sb.from("appointments").update(payload).eq("id", id) : await sb.from("appointments").insert(payload);
       if (res.error) return alert(res.error.message);
+
+      datePicker.value = apptDate;
       apptModal.classList.remove("open");
       loadData();
     };
@@ -652,7 +816,6 @@
       const s = staffList.find(x => x.id === id);
       document.getElementById("staffName").value = s?.name || "";
       document.getElementById("staffRole").value = s?.role || "stylist";
-      document.getElementById("staffRate").value = s?.commission_rate ?? 30;
       document.getElementById("staffColor").value = s?.color || "#C87D65";
       document.getElementById("staffActive").checked = s ? s.is_active !== false : true;
       staffModal.classList.add("open");
@@ -663,7 +826,6 @@
       const payload = {
         name: document.getElementById("staffName").value.trim(),
         role: document.getElementById("staffRole").value,
-        commission_rate: Number(document.getElementById("staffRate").value),
         color: document.getElementById("staffColor").value,
         is_active: document.getElementById("staffActive").checked
       };
