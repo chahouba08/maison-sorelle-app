@@ -151,13 +151,11 @@
     .hour-slot { height: 60px; padding: 6px 10px; font-size: 11px; color: var(--muted); border-bottom: 1px solid #F3F4F6; }
     .appt {
       position: absolute;
-      left: 6px;
-      right: 6px;
       border-radius: 10px;
-      padding: 6px 9px;
+      padding: 6px 8px;
       color: #fff;
-      font-size: 11.5px;
-      line-height: 1.3;
+      font-size: 11px;
+      line-height: 1.25;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(17,24,39,.14);
       overflow: hidden;
@@ -166,11 +164,12 @@
       flex-direction: column;
       justify-content: flex-start;
       gap: 2px;
+      border: 1px solid rgba(255,255,255,.25);
     }
     .appt.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 4px 12px rgba(17,24,39,.14); }
     .appt-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .appt-sub { opacity: .96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .appt-opt { font-size: 10.5px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .appt-opt { font-size: 10px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
     .card {
@@ -707,6 +706,53 @@
       document.getElementById("priceInput").value = (srvSum + addonSum).toFixed(1);
     };
 
+    function layoutOverlapClusters(items) {
+      const sorted = items
+        .map(a => {
+          const start = new Date(a.start_at).getTime();
+          const srvs = a.multiServices || [];
+          const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
+          const end = a.end_at ? Math.max(new Date(a.end_at).getTime(), start + dur * 60000) : start + dur * 60000;
+          return { appt: a, start, end, dur };
+        })
+        .sort((x, y) => x.start - y.start || x.end - y.end);
+
+      const positioned = [];
+      let cluster = [];
+      let clusterEnd = -Infinity;
+
+      const flushCluster = () => {
+        if (!cluster.length) return;
+        const lanes = [];
+        cluster.forEach(item => {
+          let laneIdx = lanes.findIndex(laneEnd => laneEnd <= item.start);
+          if (laneIdx === -1) {
+            laneIdx = lanes.length;
+            lanes.push(item.end);
+          } else {
+            lanes[laneIdx] = item.end;
+          }
+          item.lane = laneIdx;
+        });
+        const totalLanes = Math.max(1, lanes.length);
+        cluster.forEach(item => {
+          positioned.push({ ...item, totalLanes });
+        });
+        cluster = [];
+        clusterEnd = -Infinity;
+      };
+
+      sorted.forEach(item => {
+        if (cluster.length && item.start >= clusterEnd) {
+          flushCluster();
+        }
+        cluster.push(item);
+        if (item.end > clusterEnd) clusterEnd = item.end;
+      });
+      flushCluster();
+      return positioned;
+    }
+
     function renderCalendar() {
       const filterId = document.getElementById("staffFilter").value;
       const active = staffList.filter(s => s.is_active !== false);
@@ -715,8 +761,8 @@
 
       const head = document.getElementById("calHead");
       const body = document.getElementById("calBody");
-      head.style.gridTemplateColumns = `76px repeat(${cols}, minmax(200px, 1fr))`;
-      body.style.gridTemplateColumns = `76px repeat(${cols}, minmax(200px, 1fr))`;
+      head.style.gridTemplateColumns = `76px repeat(${cols}, minmax(220px, 1fr))`;
+      body.style.gridTemplateColumns = `76px repeat(${cols}, minmax(220px, 1fr))`;
 
       head.innerHTML = `<div class="cal-cell">Heure</div>` +
         colsStaff.map(s => `<div class="cal-cell"><span class="staff-dot" style="background:${s.color || "#C87D65"}"></span>${s.name}</div>`).join("");
@@ -726,26 +772,29 @@
       ).join("");
 
       const colsHtml = colsStaff.map(staff => {
-        const cards = appointmentsList
-          .filter(a => a.staff_id === staff.id)
-          .map(a => {
-            const d = new Date(a.start_at);
-            const top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * PX_PER_MIN;
-            const srvs = a.multiServices || [];
-            const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
-            const bg = a.services?.color || staff.color || "#C87D65";
-            const clientName = a.clients?.full_name || "Client passager";
-            const srvText = srvs.length ? srvs.map(s => s.name).join(" + ") : (a.services?.name || "Prestation");
-            const optText = (a.addons || []).filter(x => x.label).map(x => `${x.label} (+${x.price} DT)`).join(", ");
-            return `
-              <div class="appt ${a.status === "completed" ? "done" : ""}"
-                   onclick="event.stopPropagation(); openEditAppt('${a.id}')"
-                   style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 52)}px; background:${bg};">
-                <div class="appt-title">${clientName} · ${a.price} DT</div>
-                <div class="appt-sub">${srvText} (${dur} min)</div>
-                ${optText ? `<div class="appt-opt">Option: ${optText}</div>` : ""}
-              </div>`;
-          }).join("");
+        const staffAppts = appointmentsList.filter(a => a.staff_id === staff.id);
+        const laidOut = layoutOverlapClusters(staffAppts);
+
+        const cards = laidOut.map(({ appt: a, dur, lane, totalLanes }) => {
+          const d = new Date(a.start_at);
+          const top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * PX_PER_MIN;
+          const bg = a.services?.color || staff.color || "#C87D65";
+          const clientName = a.clients?.full_name || "Client passager";
+          const srvs = a.multiServices || [];
+          const srvText = srvs.length ? srvs.map(s => s.name).join(" + ") : (a.services?.name || "Prestation");
+          const optText = (a.addons || []).filter(x => x.label).map(x => `${x.label} (+${x.price} DT)`).join(", ");
+          const widthPct = 100 / totalLanes;
+          const leftPct = lane * widthPct;
+
+          return `
+            <div class="appt ${a.status === "completed" ? "done" : ""}"
+                 onclick="event.stopPropagation(); openEditAppt('${a.id}')"
+                 style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 52)}px; left:calc(${leftPct}% + 4px); width:calc(${widthPct}% - 8px); background:${bg};">
+              <div class="appt-title">${clientName} · ${a.price} DT</div>
+              <div class="appt-sub">${srvText} (${dur} min)</div>
+              ${optText ? `<div class="appt-opt">Option: ${optText}</div>` : ""}
+            </div>`;
+        }).join("");
         return `<div class="staff-col" style="min-height:${(END_HOUR - START_HOUR) * 60 * PX_PER_MIN}px;" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
       }).join("");
 
@@ -882,20 +931,19 @@
       loadData();
     };
 
-    // Clients + Filtre par jour + Sélection multiple & suppression
     function renderClients() {
       const el = document.getElementById("view-clients");
       if (!document.getElementById("clientsCards")) {
         el.innerHTML = `
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
             <input type="text" id="clientSearch" placeholder="Rechercher nom ou téléphone..." oninput="renderClientsList()" style="max-width:260px;" />
-            <input type="date" id="clientDayFilter" onchange="renderClientsList()" style="width:auto;" />
+            <input type="date" id="clientDayFilter" onchange="this.dataset.manual='1'; renderClientsList()" style="width:auto;" />
             <select id="clientAttendanceFilter" onchange="renderClientsList()" style="width:auto;">
               <option value="all">Tous (venus & non venus)</option>
               <option value="visited">Venus le jour choisi</option>
               <option value="not_visited">Non venus le jour choisi</option>
             </select>
-            <button type="button" class="btn" onclick="document.getElementById('clientDayFilter').value=''; renderClientsList();">Tout afficher</button>
+            <button type="button" class="btn" onclick="const d=document.getElementById('clientDayFilter'); d.value=''; d.dataset.manual='1'; renderClientsList();">Tout afficher</button>
             <button type="button" class="btn" onclick="toggleSelectAllClients()">Tout sélectionner</button>
             <button type="button" class="btn btn-danger" id="deleteSelectedClientsBtn" onclick="deleteSelectedClients()">Supprimer sélection (0)</button>
           </div>
