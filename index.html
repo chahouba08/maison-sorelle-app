@@ -420,7 +420,7 @@
       try {
         const [{ data: st, error: e1 }, { data: sv, error: e2 }, { data: cl, error: e3 }] = await Promise.all([
           sb.from("staff").select("*").order("name"),
-          sb.from("services").select("*").eq("is_active", true).order("category,name"),
+          sb.from("services").select("*").eq("is_active", true).order("name"),
           sb.from("clients").select("*").order("created_at", { ascending: false })
         ]);
         if (e1 || e2 || e3) {
