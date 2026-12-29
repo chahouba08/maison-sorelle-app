@@ -184,11 +184,15 @@
     .cat-head {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
     }
     .srv-item {
       background: var(--surface);
@@ -204,7 +208,8 @@
     .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; }
     .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
     .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
-    .srv-pick-row { display: flex; gap: 8px; align-items: center; }
+    .srv-pick-row, .addon-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .addon-row { grid-template-columns: 1fr 110px auto; }
 
     .backdrop {
       position: fixed;
@@ -223,7 +228,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       padding: 20px;
       display: grid;
       gap: 12px;
@@ -240,7 +245,7 @@
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
-      .row-2 { grid-template-columns: 1fr; }
+      .row-2, .addon-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -289,7 +294,7 @@
     </main>
   </div>
 
-  <!-- Modal RDV (Multi-prestations + Groupe + Appel direct) -->
+  <!-- Modal RDV -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -317,9 +322,17 @@
         <input type="text" id="groupGuestsInput" placeholder="Ex. Sara, Nadia" />
       </label>
 
-      <label>Prestations (1 ou plusieurs)
+      <label>Prestations (sans prix ici)
         <div id="servicesPickList" style="display:grid; gap:6px;"></div>
         <button type="button" class="btn" id="addServiceRowBtn" style="width:max-content; margin-top:4px;">+ Ajouter une prestation</button>
+      </label>
+
+      <label>Suppléments / Options (ex. French +10 DT)
+        <div id="addonsPickList" style="display:grid; gap:6px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="btn" onclick="addAddonRow('French', 10)">+ French (10 DT)</button>
+          <button type="button" class="btn" onclick="addAddonRow('', 0)">+ Option personnalisée</button>
+        </div>
       </label>
 
       <div class="row-2">
@@ -340,6 +353,22 @@
         <button type="button" class="btn btn-danger" id="deleteApptBtn" style="display:none;">Supprimer</button>
         <div class="right-actions">
           <button type="button" class="btn" id="closeApptBtn">Annuler</button>
+          <button type="submit" class="btn btn-dark">Enregistrer</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Catégorie -->
+  <div id="catModal" class="backdrop">
+    <form id="catForm" class="modal" style="max-width:400px;">
+      <h3 id="catModalTitle" style="margin:0; font-size:16px;">Catégorie</h3>
+      <input type="hidden" id="catOldName" />
+      <label>Nom de la catégorie<input type="text" id="catNameInput" required placeholder="Ex. Onglerie" /></label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="deleteCatBtn" style="display:none;">Supprimer</button>
+        <div class="right-actions">
+          <button type="button" class="btn" id="closeCatBtn">Annuler</button>
           <button type="submit" class="btn btn-dark">Enregistrer</button>
         </div>
       </div>
@@ -400,15 +429,7 @@
       <h3 style="margin:0; font-size:16px;">Prestation</h3>
       <input type="hidden" id="srvId" />
       <label>Intitulé<input type="text" id="srvName" required /></label>
-      <label>Catégorie
-        <select id="srvCategory">
-          <option value="Onglerie">Onglerie</option>
-          <option value="Sourcils & Cils">Sourcils & Cils</option>
-          <option value="Soins Visage">Soins Visage</option>
-          <option value="Épilation">Épilation</option>
-          <option value="Autre">Autre</option>
-        </select>
-      </label>
+      <label>Catégorie<select id="srvCategory"></select></label>
       <div class="row-2">
         <label>Tarif (DT)<input type="number" step="0.5" id="srvPrice" required /></label>
         <label>Durée (min)<input type="number" id="srvDuration" value="60" required /></label>
@@ -436,6 +457,7 @@
       templates: "Messages types"
     };
 
+    const DEFAULT_CATEGORIES = ["Onglerie", "Sourcils & Cils", "Soins Visage", "Épilation", "Autre"];
     const DEFAULT_TEMPLATES = [
       { id: "rappel", label: "Rappel RDV", text: "Bonjour {name}, rappel de votre rendez-vous {service} chez Maison Sorelle le {date} à {time}. À très vite !" },
       { id: "confirmation", label: "Confirmation", text: "Bonjour {name}, votre rendez-vous {service} est confirmé pour le {date} à {time} avec {staff}." },
@@ -451,6 +473,7 @@
     let appointmentsList = [];
     let allAppointmentsList = [];
     let clientsList = [];
+    let categoriesList = JSON.parse(localStorage.getItem("ms_categories") || "null") || [...DEFAULT_CATEGORIES];
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
 
     const datePicker = document.getElementById("datePicker");
@@ -473,6 +496,17 @@
         document.body.classList.remove("mobile-open");
       };
     });
+
+    function saveCategories() {
+      localStorage.setItem("ms_categories", JSON.stringify(categoriesList));
+    }
+
+    function syncCategoriesFromServices() {
+      const set = new Set([...categoriesList, ...DEFAULT_CATEGORIES]);
+      servicesList.forEach(s => { if (s.category) set.add(s.category); });
+      categoriesList = [...set];
+      saveCategories();
+    }
 
     function renderStaffFilter() {
       const sel = document.getElementById("staffFilter");
@@ -502,6 +536,7 @@
         staffList = st || [];
         servicesList = sv || [];
         clientsList = cl || [];
+        syncCategoriesFromServices();
 
         const staffMap = Object.fromEntries(staffList.map(s => [s.id, s]));
         const srvMap = Object.fromEntries(servicesList.map(s => [s.id, s]));
@@ -537,7 +572,7 @@
 
     function buildServiceOptionsHtml(selectedId = "") {
       return servicesList.map(s =>
-        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.category || "Autre"} · ${s.name} (${s.duration_minutes} min · ${s.price} DT)</option>`
+        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`
       ).join("");
     }
 
@@ -560,15 +595,37 @@
       wrap.appendChild(row);
     }
 
+    window.addAddonRow = (label = "", price = 0) => {
+      const wrap = document.getElementById("addonsPickList");
+      const row = document.createElement("div");
+      row.className = "addon-row";
+      row.innerHTML = `
+        <input type="text" class="addon-label" value="${label}" placeholder="Ex. French / Strass" />
+        <input type="number" step="0.5" class="addon-price" value="${price}" placeholder="DT" oninput="recalcTotalFromRows()" />
+        <button type="button" class="btn" onclick="this.parentElement.remove(); recalcTotalFromRows();">✕</button>
+      `;
+      wrap.appendChild(row);
+      recalcTotalFromRows();
+    };
+
     window.recalcTotalFromRows = () => {
       const selects = [...document.querySelectorAll(".srv-row-select")];
+      const addonPrices = [...document.querySelectorAll(".addon-price")];
       const groupSize = Number(document.getElementById("groupSizeSelect").value || 1);
-      let sum = 0;
+
+      let srvSum = 0;
       selects.forEach(sel => {
         const srv = servicesList.find(s => s.id === sel.value);
-        if (srv) sum += Number(srv.price || 0);
+        if (srv) srvSum += Number(srv.price || 0);
       });
-      document.getElementById("priceInput").value = (sum * groupSize).toFixed(1);
+
+      let addonSum = 0;
+      addonPrices.forEach(inp => {
+        addonSum += Number(inp.value || 0);
+      });
+
+      const perPerson = srvSum + addonSum;
+      document.getElementById("priceInput").value = (perPerson * groupSize).toFixed(1);
     };
 
     window.toggleGroupGuests = () => {
@@ -649,25 +706,97 @@
     function renderServices() {
       const el = document.getElementById("view-services");
       const groups = {};
-      servicesList.forEach(s => { (groups[s.category || "Autre"] = groups[s.category || "Autre"] || []).push(s); });
-      let html = `<div style="margin-bottom:14px;"><button class="btn btn-primary" onclick="openEditSrv()">+ Nouvelle prestation</button></div>`;
+      categoriesList.forEach(c => { groups[c] = []; });
+      servicesList.forEach(s => {
+        const cat = s.category || "Autre";
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(s);
+      });
+
+      let html = `
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn btn-primary" onclick="openEditSrv()">+ Nouvelle prestation</button>
+          <button class="btn btn-dark" onclick="openEditCat()">+ Nouvelle catégorie</button>
+        </div>
+      `;
+
       Object.keys(groups).forEach(cat => {
-        html += `<div class="cat-block"><div class="cat-head"><span>${cat}</span><span>${groups[cat].length}</span></div>`;
-        groups[cat].forEach(s => {
-          html += `
-            <div class="srv-item">
-              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
-                <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
-                <strong>${s.price} DT</strong>
+        const items = groups[cat];
+        html += `
+          <div class="cat-block">
+            <div class="cat-head">
+              <span>${cat} (${items.length})</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn" onclick="openEditCat('${cat.replace(/'/g, "\\'")}')">Renommer / Supprimer</button>
               </div>
-              <button class="btn" onclick="openEditSrv('${s.id}')">Modifier</button>
-            </div>`;
-        });
+            </div>
+        `;
+        if (!items.length) {
+          html += `<div class="tag" style="margin-bottom:8px;">Aucune prestation dans cette catégorie</div>`;
+        } else {
+          items.forEach(s => {
+            html += `
+              <div class="srv-item">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
+                  <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
+                  <strong>${s.price} DT</strong>
+                </div>
+                <button class="btn" onclick="openEditSrv('${s.id}')">Modifier</button>
+              </div>`;
+          });
+        }
         html += `</div>`;
       });
       el.innerHTML = html;
     }
+
+    // Catégories modal
+    const catModal = document.getElementById("catModal");
+    document.getElementById("closeCatBtn").onclick = () => catModal.classList.remove("open");
+
+    window.openEditCat = (oldName = "") => {
+      document.getElementById("catOldName").value = oldName;
+      document.getElementById("catModalTitle").textContent = oldName ? "Modifier la catégorie" : "Nouvelle catégorie";
+      document.getElementById("catNameInput").value = oldName;
+      document.getElementById("deleteCatBtn").style.display = (oldName && oldName !== "Autre") ? "inline-flex" : "none";
+      catModal.classList.add("open");
+    };
+
+    document.getElementById("catForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const oldName = document.getElementById("catOldName").value;
+      const newName = document.getElementById("catNameInput").value.trim();
+      if (!newName) return;
+
+      if (oldName && oldName !== newName) {
+        categoriesList = categoriesList.map(c => c === oldName ? newName : c);
+        const affected = servicesList.filter(s => s.category === oldName);
+        for (const s of affected) {
+          await sb.from("services").update({ category: newName }).eq("id", s.id);
+        }
+      } else if (!categoriesList.includes(newName)) {
+        categoriesList.push(newName);
+      }
+
+      saveCategories();
+      catModal.classList.remove("open");
+      loadData();
+    };
+
+    document.getElementById("deleteCatBtn").onclick = async () => {
+      const oldName = document.getElementById("catOldName").value;
+      if (!oldName || oldName === "Autre") return;
+      categoriesList = categoriesList.filter(c => c !== oldName);
+      if (!categoriesList.includes("Autre")) categoriesList.push("Autre");
+      saveCategories();
+      const affected = servicesList.filter(s => s.category === oldName);
+      for (const s of affected) {
+        await sb.from("services").update({ category: "Autre" }).eq("id", s.id);
+      }
+      catModal.classList.remove("open");
+      loadData();
+    };
 
     function renderClients() {
       const el = document.getElementById("view-clients");
@@ -821,6 +950,7 @@
       document.getElementById("startTime").value = time;
       document.getElementById("groupSizeSelect").value = "1";
       toggleGroupGuests();
+      document.getElementById("addonsPickList").innerHTML = "";
       document.getElementById("deleteApptBtn").style.display = "none";
       const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
@@ -841,6 +971,7 @@
       document.getElementById("staffSelect").value = a.staff_id;
       document.getElementById("groupSizeSelect").value = "1";
       toggleGroupGuests();
+      document.getElementById("addonsPickList").innerHTML = "";
       setServiceRows([a.service_id]);
       const d = new Date(a.start_at);
       document.getElementById("apptDate").value = d.toISOString().slice(0, 10);
@@ -878,7 +1009,9 @@
       const selectedServiceIds = [...document.querySelectorAll(".srv-row-select")].map(s => s.value).filter(Boolean);
       const srvs = selectedServiceIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
       const totalDuration = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
-      const totalPrice = Number(document.getElementById("priceInput").value) || srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
+      const baseSrvPrice = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
+      const addonSum = [...document.querySelectorAll(".addon-price")].reduce((acc, inp) => acc + Number(inp.value || 0), 0);
+      const perPersonPrice = Number(document.getElementById("priceInput").value) / groupSize || (baseSrvPrice + addonSum);
 
       const startAt = new Date(`${apptDate}T${timeVal}:00`);
       const endAt = new Date(startAt.getTime() + totalDuration * 60000);
@@ -894,7 +1027,7 @@
             service_id: primaryServiceId,
             start_at: startAt.toISOString(),
             end_at: endAt.toISOString(),
-            price: totalPrice,
+            price: Number(document.getElementById("priceInput").value),
             status
           }).eq("id", id);
           if (res.error) return alert(res.error.message);
@@ -908,14 +1041,13 @@
             const pClientId = i === 0 ? mainClientId : await getOrCreateClient(participants[i], phone);
             const pStart = new Date(startAt.getTime() + i * totalDuration * 60000);
             const pEnd = new Date(pStart.getTime() + totalDuration * 60000);
-            const pPrice = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
             const res = await sb.from("appointments").insert({
               client_id: pClientId,
               staff_id: staffId,
               service_id: primaryServiceId,
               start_at: pStart.toISOString(),
               end_at: pEnd.toISOString(),
-              price: pPrice,
+              price: perPersonPrice,
               status
             });
             if (res.error) return alert(res.error.message);
@@ -969,8 +1101,9 @@
     window.openEditSrv = (id = "") => {
       document.getElementById("srvId").value = id;
       const s = servicesList.find(x => x.id === id);
+      document.getElementById("srvCategory").innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join("");
       document.getElementById("srvName").value = s?.name || "";
-      document.getElementById("srvCategory").value = s?.category || "Onglerie";
+      document.getElementById("srvCategory").value = s?.category || categoriesList[0] || "Autre";
       document.getElementById("srvPrice").value = s?.price ?? 30;
       document.getElementById("srvDuration").value = s?.duration_minutes ?? 60;
       document.getElementById("srvColor").value = s?.color || "#6B7280";
