@@ -209,7 +209,17 @@
     .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; }
     .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
     .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
-    .srv-pick-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+
+    .guest-box {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .guest-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+    .srv-pick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
     .addon-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; }
 
     .backdrop {
@@ -229,7 +239,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       width: 100%;
-      max-width: 560px;
+      max-width: 600px;
       padding: 20px;
       display: grid;
       gap: 12px;
@@ -298,35 +308,36 @@
   <!-- Modal RDV -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <h3 id="apptModalTitle" style="margin:0; font-size:16px;">Nouveau rendez-vous</h3>
-        <a id="apptCallLink" class="btn" href="#" style="display:none;">📞 Appeler</a>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="apptHistoryBtn" style="display:none;">Historique</button>
+          <a id="apptCallLink" class="btn" href="#" style="display:none;">📞 Appeler</a>
+        </div>
       </div>
       <input type="hidden" id="apptId" />
+
       <div class="row-2">
-        <label>Client(e) principal(e)<input type="text" id="clientName" required placeholder="Ex. Yoser" /></label>
-        <label>Téléphone<input type="text" id="clientPhone" placeholder="Ex. 22123456" oninput="updateApptCallLink()" /></label>
+        <label>Téléphone
+          <input type="text" id="clientPhone" placeholder="Ex. 22123456" oninput="onPhoneInput()" />
+        </label>
+        <label>Client(e)
+          <input type="text" id="clientName" placeholder="Ex. Yoser (ou vide = Passager)" />
+        </label>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn" onclick="setPassagerClient()">Client passager</button>
+        <span id="matchedClientBadge" class="tag" style="display:none;"></span>
       </div>
 
       <div class="row-2">
         <label>Collaboratrice<select id="staffSelect" required></select></label>
-        <label>Groupe (nombre de personnes)
-          <select id="groupSizeSelect" onchange="toggleGroupGuests()">
-            <option value="1">1 personne</option>
-            <option value="2">Groupe — 2 personnes</option>
-            <option value="3">Groupe — 3 personnes</option>
-            <option value="4">Groupe — 4 personnes</option>
-          </select>
+        <label>Nombre de personnes (groupe)
+          <input type="number" min="1" max="20" id="groupCountInput" value="1" oninput="rebuildGroupBoxes()" />
         </label>
       </div>
-      <label id="groupGuestsWrap" style="display:none;">Noms des accompagnant(e)s (séparés par virgule)
-        <input type="text" id="groupGuestsInput" placeholder="Ex. Sara, Nadia" />
-      </label>
 
-      <label>Prestations (1 ou plusieurs)
-        <div id="servicesPickList" style="display:grid; gap:6px;"></div>
-        <button type="button" class="btn" id="addServiceRowBtn" style="width:max-content; margin-top:4px;">+ Ajouter une prestation</button>
-      </label>
+      <div id="groupMembersContainer" style="display:grid; gap:10px;"></div>
 
       <label>Options personnalisées
         <div id="addonsPickList" style="display:grid; gap:6px;"></div>
@@ -473,8 +484,10 @@
     let allAppointmentsList = [];
     let clientsList = [];
     let categoriesList = JSON.parse(localStorage.getItem("ms_categories") || "null") || [...DEFAULT_CATEGORIES];
+    let serviceCategoryMap = JSON.parse(localStorage.getItem("ms_srv_cat_map") || "{}");
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
     let apptMeta = JSON.parse(localStorage.getItem("ms_appt_meta") || "{}");
+    let matchedClientId = null;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -497,16 +510,17 @@
       };
     });
 
-    function saveCategories() {
-      localStorage.setItem("ms_categories", JSON.stringify(categoriesList));
-    }
-    function saveApptMeta() {
-      localStorage.setItem("ms_appt_meta", JSON.stringify(apptMeta));
+    function saveCategories() { localStorage.setItem("ms_categories", JSON.stringify(categoriesList)); }
+    function saveSrvCatMap() { localStorage.setItem("ms_srv_cat_map", JSON.stringify(serviceCategoryMap)); }
+    function saveApptMeta() { localStorage.setItem("ms_appt_meta", JSON.stringify(apptMeta)); }
+
+    function getServiceCategory(s) {
+      return s.category || serviceCategoryMap[s.id] || "Autre";
     }
 
     function syncCategoriesFromServices() {
       const set = new Set([...categoriesList, ...DEFAULT_CATEGORIES]);
-      servicesList.forEach(s => { if (s.category) set.add(s.category); });
+      servicesList.forEach(s => set.add(getServiceCategory(s)));
       categoriesList = [...set];
       saveCategories();
     }
@@ -537,7 +551,7 @@
         }
         stEl.textContent = "Supabase actif";
         staffList = st || [];
-        servicesList = sv || [];
+        servicesList = (sv || []).map(s => ({ ...s, category: getServiceCategory(s) }));
         clientsList = cl || [];
         syncCategoriesFromServices();
 
@@ -587,24 +601,90 @@
       ).join("");
     }
 
-    function setServiceRows(ids = []) {
-      const list = ids.length ? ids : [servicesList[0]?.id || ""];
-      const wrap = document.getElementById("servicesPickList");
-      wrap.innerHTML = "";
-      list.forEach((id, idx) => addServiceRow(id, idx > 0));
+    window.setPassagerClient = () => {
+      const nameInp = document.getElementById("clientName");
+      if (!nameInp.value.trim()) nameInp.value = "Client passager";
+      matchedClientId = null;
+      document.getElementById("matchedClientBadge").style.display = "none";
+      document.getElementById("apptHistoryBtn").style.display = "none";
+    };
+
+    window.onPhoneInput = () => {
+      const raw = document.getElementById("clientPhone").value.trim();
+      const clean = raw.replace(/[^0-9]/g, "");
+      const callLink = document.getElementById("apptCallLink");
+      if (clean) {
+        callLink.href = `tel:${clean}`;
+        callLink.style.display = "inline-flex";
+      } else {
+        callLink.style.display = "none";
+      }
+
+      const found = clean ? clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === clean) : null;
+      const badge = document.getElementById("matchedClientBadge");
+      const histBtn = document.getElementById("apptHistoryBtn");
+      if (found) {
+        matchedClientId = found.id;
+        document.getElementById("clientName").value = found.full_name;
+        badge.textContent = `Cliente existante : ${found.full_name}`;
+        badge.style.display = "inline-flex";
+        histBtn.style.display = "inline-flex";
+        histBtn.onclick = () => openClientFiche(found.id);
+      } else {
+        matchedClientId = null;
+        badge.style.display = "none";
+        histBtn.style.display = "none";
+      }
+    };
+
+    function rebuildGroupBoxes(savedMembers = null) {
+      const count = Math.max(1, Math.min(20, Number(document.getElementById("groupCountInput").value || 1)));
+      const container = document.getElementById("groupMembersContainer");
+      const primaryName = document.getElementById("clientName").value.trim() || "Client(e)";
+
+      const existing = savedMembers || [...container.querySelectorAll(".guest-box")].map((box, idx) => ({
+        name: box.querySelector(".guest-name")?.value || (idx === 0 ? primaryName : ""),
+        serviceIds: [...box.querySelectorAll(".guest-srv-select")].map(s => s.value)
+      }));
+
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const prev = existing[i] || { name: i === 0 ? primaryName : "", serviceIds: [servicesList[0]?.id || ""] };
+        const box = document.createElement("div");
+        box.className = "guest-box";
+        box.innerHTML = `
+          <div class="guest-head">
+            <span>${count > 1 ? `Personne ${i + 1}` : "Prestation(s)"}</span>
+            <button type="button" class="btn" onclick="addGuestServiceRow(${i})">+ Service</button>
+          </div>
+          ${count > 1 ? `<input type="text" class="guest-name" value="${String(prev.name).replace(/"/g, "&quot;")}" placeholder="Nom personne ${i + 1}" oninput="recalcTotalFromRows()" />` : ""}
+          <div class="guest-srvs" data-gidx="${i}" style="display:grid; gap:6px;"></div>
+        `;
+        container.appendChild(box);
+        const srvWrap = box.querySelector(".guest-srvs");
+        const ids = (prev.serviceIds && prev.serviceIds.length) ? prev.serviceIds : [servicesList[0]?.id || ""];
+        ids.forEach((sid, sIdx) => appendGuestServiceSelect(srvWrap, sid, sIdx > 0));
+      }
       recalcTotalFromRows();
     }
 
-    function addServiceRow(selectedId = "", removable = true) {
-      const wrap = document.getElementById("servicesPickList");
+    function appendGuestServiceSelect(srvWrap, selectedId = "", removable = true) {
       const row = document.createElement("div");
       row.className = "srv-pick-row";
       row.innerHTML = `
-        <select class="srv-row-select" onchange="recalcTotalFromRows()">${buildServiceOptionsHtml(selectedId)}</select>
+        <select class="guest-srv-select" onchange="recalcTotalFromRows()">${buildServiceOptionsHtml(selectedId)}</select>
         ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); recalcTotalFromRows();">✕</button>` : ""}
       `;
-      wrap.appendChild(row);
+      srvWrap.appendChild(row);
     }
+
+    window.addGuestServiceRow = (gidx) => {
+      const srvWrap = document.querySelector(`.guest-srvs[data-gidx="${gidx}"]`);
+      if (srvWrap) {
+        appendGuestServiceSelect(srvWrap, servicesList[0]?.id || "", true);
+        recalcTotalFromRows();
+      }
+    };
 
     function setAddonRows(addons = []) {
       const wrap = document.getElementById("addonsPickList");
@@ -626,31 +706,17 @@
     };
 
     window.recalcTotalFromRows = () => {
-      const selects = [...document.querySelectorAll(".srv-row-select")];
-      const addonPrices = [...document.querySelectorAll(".addon-price")];
-      const groupSize = Number(document.getElementById("groupSizeSelect").value || 1);
-
       let srvSum = 0;
-      selects.forEach(sel => {
+      document.querySelectorAll(".guest-srv-select").forEach(sel => {
         const srv = servicesList.find(s => s.id === sel.value);
         if (srv) srvSum += Number(srv.price || 0);
       });
-
       let addonSum = 0;
-      addonPrices.forEach(inp => {
+      document.querySelectorAll(".addon-price").forEach(inp => {
         addonSum += Number(inp.value || 0);
       });
-
-      document.getElementById("priceInput").value = ((srvSum + addonSum) * groupSize).toFixed(1);
+      document.getElementById("priceInput").value = (srvSum + addonSum).toFixed(1);
     };
-
-    window.toggleGroupGuests = () => {
-      const sz = Number(document.getElementById("groupSizeSelect").value || 1);
-      document.getElementById("groupGuestsWrap").style.display = sz > 1 ? "grid" : "none";
-      recalcTotalFromRows();
-    };
-
-    document.getElementById("addServiceRowBtn").onclick = () => addServiceRow(servicesList[0]?.id || "", true);
 
     function renderCalendar() {
       const filterId = document.getElementById("staffFilter").value;
@@ -679,7 +745,7 @@
             const srvs = a.multiServices || [];
             const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
             const bg = a.services?.color || staff.color || "#C87D65";
-            const clientName = a.clients?.full_name || "Client";
+            const clientName = a.clients?.full_name || "Client passager";
             const srvText = srvs.length ? srvs.map(s => s.name).join(" + ") : (a.services?.name || "Prestation");
             const optText = (a.addons || []).filter(x => x.label).map(x => `${x.label} (+${x.price} DT)`).join(", ");
             return `
@@ -727,7 +793,7 @@
       const groups = {};
       categoriesList.forEach(c => { groups[c] = []; });
       servicesList.forEach(s => {
-        const cat = s.category || "Autre";
+        const cat = getServiceCategory(s);
         if (!groups[cat]) groups[cat] = [];
         groups[cat].push(s);
       });
@@ -778,13 +844,14 @@
         const fallback = await sb.from("services").update({ is_active: false }).eq("id", id);
         if (fallback.error) return alert(fallback.error.message);
       }
+      delete serviceCategoryMap[id];
+      saveSrvCatMap();
       srvModal.classList.remove("open");
       loadData();
     };
 
     const catModal = document.getElementById("catModal");
     document.getElementById("closeCatBtn").onclick = () => catModal.classList.remove("open");
-
     window.openEditCat = (oldName = "") => {
       document.getElementById("catOldName").value = oldName;
       document.getElementById("catModalTitle").textContent = oldName ? "Modifier la catégorie" : "Nouvelle catégorie";
@@ -792,36 +859,38 @@
       document.getElementById("deleteCatBtn").style.display = (oldName && oldName !== "Autre") ? "inline-flex" : "none";
       catModal.classList.add("open");
     };
-
     document.getElementById("catForm").onsubmit = async (e) => {
       e.preventDefault();
       const oldName = document.getElementById("catOldName").value;
       const newName = document.getElementById("catNameInput").value.trim();
       if (!newName) return;
-
       if (oldName && oldName !== newName) {
         categoriesList = categoriesList.map(c => c === oldName ? newName : c);
-        const affected = servicesList.filter(s => s.category === oldName);
-        for (const s of affected) {
+        Object.keys(serviceCategoryMap).forEach(sid => {
+          if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = newName;
+        });
+        saveSrvCatMap();
+        for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
           await sb.from("services").update({ category: newName }).eq("id", s.id);
         }
       } else if (!categoriesList.includes(newName)) {
         categoriesList.push(newName);
       }
-
       saveCategories();
       catModal.classList.remove("open");
       loadData();
     };
-
     document.getElementById("deleteCatBtn").onclick = async () => {
       const oldName = document.getElementById("catOldName").value;
       if (!oldName || oldName === "Autre") return;
       categoriesList = categoriesList.filter(c => c !== oldName);
       if (!categoriesList.includes("Autre")) categoriesList.push("Autre");
       saveCategories();
-      const affected = servicesList.filter(s => s.category === oldName);
-      for (const s of affected) {
+      Object.keys(serviceCategoryMap).forEach(sid => {
+        if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = "Autre";
+      });
+      saveSrvCatMap();
+      for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
         await sb.from("services").update({ category: "Autre" }).eq("id", s.id);
       }
       catModal.classList.remove("open");
@@ -849,10 +918,8 @@
     window.renderClientsList = () => {
       const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim();
       const filter = document.getElementById("clientRdvFilter")?.value || "all";
-
       const todayStr = new Date().toISOString().slice(0, 10);
-      const tmr = new Date();
-      tmr.setDate(tmr.getDate() + 1);
+      const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
       const tomorrowStr = tmr.toISOString().slice(0, 10);
 
       const filtered = clientsList.filter(c => {
@@ -860,9 +927,7 @@
         if (!matchText) return false;
         if (filter === "all") return true;
         const targetDate = filter === "today" ? todayStr : tomorrowStr;
-        return allAppointmentsList.some(a =>
-          a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === targetDate
-        );
+        return allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === targetDate);
       });
 
       document.getElementById("clientsCards").innerHTML = filtered.map(c => {
@@ -874,7 +939,7 @@
               <strong>${c.full_name}</strong>
               <span class="tag">${count} effectuée(s)</span>
             </div>
-            <div style="color:var(--muted); font-size:13px;">${c.phone || "Sans numéro"}</div>
+            <div style="color:var(--muted); font-size:13px;">${c.phone || "Client passager / Sans numéro"}</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
               ${cleanPhone ? `<a class="btn" href="tel:${cleanPhone}">Appeler</a>` : ""}
               <button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique & Message</button>
@@ -893,10 +958,7 @@
         </div>
       `).join("") + `</div>`;
     }
-    window.saveTemplates = () => {
-      localStorage.setItem("ms_templates", JSON.stringify(templates));
-      alert("Modèles enregistrés.");
-    };
+    window.saveTemplates = () => { localStorage.setItem("ms_templates", JSON.stringify(templates)); alert("Modèles enregistrés."); };
 
     const clientModal = document.getElementById("clientModal");
     document.getElementById("closeClientBtn").onclick = () => clientModal.classList.remove("open");
@@ -928,7 +990,6 @@
         const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
         document.getElementById("waSendLink").href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#";
       };
-
       sel.onchange = buildMsg;
       document.getElementById("customMsgText").oninput = (e) => {
         const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
@@ -952,24 +1013,12 @@
             </div>
           </div>`;
       }).join("") || `<div class="tag">Aucun historique.</div>`;
-
       clientModal.classList.add("open");
     };
 
     document.getElementById("copyMsgBtn").onclick = () => {
       navigator.clipboard?.writeText(document.getElementById("customMsgText").value);
       alert("Message copié.");
-    };
-
-    window.updateApptCallLink = () => {
-      const clean = (document.getElementById("clientPhone").value || "").replace(/[^0-9]/g, "");
-      const link = document.getElementById("apptCallLink");
-      if (clean) {
-        link.href = `tel:${clean}`;
-        link.style.display = "inline-flex";
-      } else {
-        link.style.display = "none";
-      }
     };
 
     const apptModal = document.getElementById("apptModal");
@@ -979,14 +1028,16 @@
       document.getElementById("apptForm").reset();
       document.getElementById("apptDate").value = date;
       document.getElementById("startTime").value = time;
-      document.getElementById("groupSizeSelect").value = "1";
-      toggleGroupGuests();
+      document.getElementById("groupCountInput").value = "1";
+      matchedClientId = null;
+      document.getElementById("matchedClientBadge").style.display = "none";
+      document.getElementById("apptHistoryBtn").style.display = "none";
       setAddonRows([]);
       document.getElementById("deleteApptBtn").style.display = "none";
       const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
-      setServiceRows([]);
-      updateApptCallLink();
+      rebuildGroupBoxes([{ name: "", serviceIds: [servicesList[0]?.id || ""] }]);
+      onPhoneInput();
       apptModal.classList.add("open");
     }
     document.getElementById("openApptBtn").onclick = () => openNewAppt();
@@ -997,15 +1048,14 @@
       if (!a) return;
       document.getElementById("apptId").value = a.id;
       document.getElementById("apptModalTitle").textContent = "Modifier le rendez-vous";
-      document.getElementById("clientName").value = a.clients?.full_name || "";
       document.getElementById("clientPhone").value = a.clients?.phone || "";
+      document.getElementById("clientName").value = a.clients?.full_name || "";
       document.getElementById("staffSelect").value = a.staff_id;
-      document.getElementById("groupSizeSelect").value = "1";
-      toggleGroupGuests();
+      document.getElementById("groupCountInput").value = "1";
 
       const meta = apptMeta[a.id] || {};
       const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
-      setServiceRows(srvIds);
+      rebuildGroupBoxes([{ name: a.clients?.full_name || "", serviceIds: srvIds }]);
       setAddonRows(Array.isArray(meta.addons) ? meta.addons : []);
 
       const d = new Date(a.start_at);
@@ -1014,17 +1064,25 @@
       document.getElementById("priceInput").value = a.price;
       document.getElementById("statusSelect").value = a.status;
       document.getElementById("deleteApptBtn").style.display = "inline-block";
-      updateApptCallLink();
+      onPhoneInput();
       apptModal.classList.add("open");
     };
 
-    async function getOrCreateClient(fullName, phone) {
-      const existing = clientsList.find(c => c.full_name.toLowerCase() === fullName.toLowerCase() && (!phone || c.phone === phone));
-      if (existing) {
-        if (phone && !existing.phone) await sb.from("clients").update({ phone }).eq("id", existing.id);
-        return existing.id;
+    async function getOrCreateClient(fullName, phone, useMatchedId = false) {
+      const cleanName = (fullName || "").trim() || "Client passager";
+      const cleanPhone = (phone || "").trim() || null;
+
+      if (useMatchedId && matchedClientId) {
+        if (cleanPhone) await sb.from("clients").update({ phone: cleanPhone }).eq("id", matchedClientId);
+        return matchedClientId;
       }
-      const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: fullName, phone }).select().single();
+
+      if (cleanPhone) {
+        const byPhone = clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === cleanPhone.replace(/[^0-9]/g, ""));
+        if (byPhone) return byPhone.id;
+      }
+
+      const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: cleanName, phone: cleanPhone }).select().single();
       if (cErr) throw new Error(cErr.message);
       return cRow.id;
     }
@@ -1032,70 +1090,72 @@
     document.getElementById("apptForm").onsubmit = async (e) => {
       e.preventDefault();
       const id = document.getElementById("apptId").value;
-      const fullName = document.getElementById("clientName").value.trim();
       const phone = document.getElementById("clientPhone").value.trim() || null;
+      const primaryName = document.getElementById("clientName").value.trim() || "Client passager";
       const staffId = document.getElementById("staffSelect").value;
       const apptDate = document.getElementById("apptDate").value;
       const timeVal = document.getElementById("startTime").value;
       const status = document.getElementById("statusSelect").value;
-      const groupSize = Number(document.getElementById("groupSizeSelect").value || 1);
-      const guestNames = document.getElementById("groupGuestsInput").value.split(",").map(x => x.trim()).filter(Boolean);
-
-      const selectedServiceIds = [...document.querySelectorAll(".srv-row-select")].map(s => s.value).filter(Boolean);
-      const srvs = selectedServiceIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
-      const totalDuration = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
 
       const addons = [...document.querySelectorAll(".addon-row")].map(row => ({
         label: row.querySelector(".addon-label")?.value.trim() || "",
         price: Number(row.querySelector(".addon-price")?.value || 0)
       })).filter(x => x.label || x.price > 0);
+      const addonSum = addons.reduce((acc, x) => acc + x.price, 0);
 
-      const totalPrice = Number(document.getElementById("priceInput").value) || 0;
-      const perPersonPrice = totalPrice / groupSize;
+      const guestBoxes = [...document.querySelectorAll(".guest-box")];
+      const members = guestBoxes.map((box, idx) => {
+        const gName = idx === 0 ? primaryName : (box.querySelector(".guest-name")?.value.trim() || `Client passager ${idx + 1}`);
+        const srvIds = [...box.querySelectorAll(".guest-srv-select")].map(s => s.value).filter(Boolean);
+        const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
+        const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
+        const srvPrice = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
+        return { name: gName, srvIds, srvs, dur, srvPrice };
+      });
 
       const startAt = new Date(`${apptDate}T${timeVal}:00`);
-      const endAt = new Date(startAt.getTime() + totalDuration * 60000);
 
       try {
-        const mainClientId = await getOrCreateClient(fullName, phone);
-        const primaryServiceId = srvs[0]?.id;
-
         if (id) {
+          const m = members[0];
+          const clientId = await getOrCreateClient(primaryName, phone, true);
+          const endAt = new Date(startAt.getTime() + m.dur * 60000);
+          const totalPrice = Number(document.getElementById("priceInput").value) || (m.srvPrice + addonSum);
           const res = await sb.from("appointments").update({
-            client_id: mainClientId,
+            client_id: clientId,
             staff_id: staffId,
-            service_id: primaryServiceId,
+            service_id: m.srvIds[0] || servicesList[0]?.id,
             start_at: startAt.toISOString(),
             end_at: endAt.toISOString(),
             price: totalPrice,
             status
           }).eq("id", id);
           if (res.error) return alert(res.error.message);
-          apptMeta[id] = { serviceIds: selectedServiceIds, addons };
+          apptMeta[id] = { serviceIds: m.srvIds, addons };
           saveApptMeta();
         } else {
-          const participants = [fullName];
-          for (let i = 1; i < groupSize; i++) {
-            participants.push(guestNames[i - 1] || `${fullName} (Groupe ${i + 1})`);
-          }
+          let cursor = startAt.getTime();
+          for (let i = 0; i < members.length; i++) {
+            const m = members[i];
+            const clientId = await getOrCreateClient(m.name, i === 0 ? phone : null, i === 0);
+            const pStart = new Date(cursor);
+            const pEnd = new Date(cursor + m.dur * 60000);
+            const pPrice = m.srvPrice + (i === 0 ? addonSum : 0);
 
-          for (let i = 0; i < participants.length; i++) {
-            const pClientId = i === 0 ? mainClientId : await getOrCreateClient(participants[i], phone);
-            const pStart = new Date(startAt.getTime() + i * totalDuration * 60000);
-            const pEnd = new Date(pStart.getTime() + totalDuration * 60000);
             const { data: inserted, error } = await sb.from("appointments").insert({
-              client_id: pClientId,
+              client_id: clientId,
               staff_id: staffId,
-              service_id: primaryServiceId,
+              service_id: m.srvIds[0] || servicesList[0]?.id,
               start_at: pStart.toISOString(),
               end_at: pEnd.toISOString(),
-              price: perPersonPrice,
+              price: pPrice,
               status
             }).select().single();
             if (error) return alert(error.message);
             if (inserted?.id) {
-              apptMeta[inserted.id] = { serviceIds: selectedServiceIds, addons };
+              apptMeta[inserted.id] = { serviceIds: m.srvIds, addons: i === 0 ? addons : [] };
             }
+            cursor = pEnd.getTime();
           }
           saveApptMeta();
         }
@@ -1155,7 +1215,7 @@
       const s = servicesList.find(x => x.id === id);
       document.getElementById("srvCategory").innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join("");
       document.getElementById("srvName").value = s?.name || "";
-      document.getElementById("srvCategory").value = s?.category || categoriesList[0] || "Autre";
+      document.getElementById("srvCategory").value = s ? getServiceCategory(s) : (categoriesList[0] || "Autre");
       document.getElementById("srvPrice").value = s?.price ?? 30;
       document.getElementById("srvDuration").value = s?.duration_minutes ?? 60;
       document.getElementById("srvColor").value = s?.color || "#6B7280";
@@ -1165,15 +1225,41 @@
     document.getElementById("srvForm").onsubmit = async (e) => {
       e.preventDefault();
       const id = document.getElementById("srvId").value;
+      const category = document.getElementById("srvCategory").value;
       const payload = {
         name: document.getElementById("srvName").value.trim(),
-        category: document.getElementById("srvCategory").value,
+        category,
         price: Number(document.getElementById("srvPrice").value),
         duration_minutes: Number(document.getElementById("srvDuration").value),
         color: document.getElementById("srvColor").value
       };
-      const res = id ? await sb.from("services").update(payload).eq("id", id) : await sb.from("services").insert(payload);
-      if (res.error) return alert(res.error.message);
+
+      let res = id
+        ? await sb.from("services").update(payload).eq("id", id).select().single()
+        : await sb.from("services").insert(payload).select().single();
+
+      if (res.error && String(res.error.message || "").includes("category")) {
+        const fallbackPayload = {
+          name: payload.name,
+          price: payload.price,
+          duration_minutes: payload.duration_minutes,
+          color: payload.color
+        };
+        res = id
+          ? await sb.from("services").update(fallbackPayload).eq("id", id).select().single()
+          : await sb.from("services").insert(fallbackPayload).select().single();
+        if (res.error) return alert(res.error.message);
+        if (res.data?.id) {
+          serviceCategoryMap[res.data.id] = category;
+          saveSrvCatMap();
+        }
+      } else if (res.error) {
+        return alert(res.error.message);
+      } else if (res.data?.id) {
+        serviceCategoryMap[res.data.id] = category;
+        saveSrvCatMap();
+      }
+
       srvModal.classList.remove("open");
       loadData();
     };
