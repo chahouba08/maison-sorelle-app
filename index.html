@@ -154,15 +154,22 @@
       left: 6px;
       right: 6px;
       border-radius: 10px;
-      padding: 7px 9px;
+      padding: 6px 9px;
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
+      line-height: 1.3;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(17,24,39,.12);
+      box-shadow: 0 4px 12px rgba(17,24,39,.14);
       overflow: hidden;
       z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
     }
-    .appt.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), 0 4px 12px rgba(17,24,39,.12); }
+    .appt.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 4px 12px rgba(17,24,39,.14); }
+    .appt-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .appt-sub { opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
     .card {
@@ -197,6 +204,7 @@
     .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; }
     .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
     .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .srv-pick-row { display: flex; gap: 8px; align-items: center; }
 
     .backdrop {
       position: fixed;
@@ -215,7 +223,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       padding: 20px;
       display: grid;
       gap: 12px;
@@ -281,21 +289,45 @@
     </main>
   </div>
 
-  <!-- Modal RDV -->
+  <!-- Modal RDV (Multi-prestations + Groupe + Appel direct) -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
-      <h3 id="apptModalTitle" style="margin:0; font-size:16px;">Nouveau rendez-vous</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 id="apptModalTitle" style="margin:0; font-size:16px;">Nouveau rendez-vous</h3>
+        <a id="apptCallLink" class="btn" href="#" style="display:none;">📞 Appeler</a>
+      </div>
       <input type="hidden" id="apptId" />
-      <label>Client(e)<input type="text" id="clientName" required placeholder="Ex. Yoser" /></label>
-      <label>Téléphone<input type="text" id="clientPhone" placeholder="Ex. 22123456" /></label>
-      <label>Collaboratrice<select id="staffSelect" required></select></label>
-      <label>Prestation<select id="serviceSelect" required></select></label>
+      <div class="row-2">
+        <label>Client(e) principal(e)<input type="text" id="clientName" required placeholder="Ex. Yoser" /></label>
+        <label>Téléphone<input type="text" id="clientPhone" placeholder="Ex. 22123456" oninput="updateApptCallLink()" /></label>
+      </div>
+
+      <div class="row-2">
+        <label>Collaboratrice<select id="staffSelect" required></select></label>
+        <label>Groupe (nombre de personnes)
+          <select id="groupSizeSelect" onchange="toggleGroupGuests()">
+            <option value="1">1 personne</option>
+            <option value="2">Groupe — 2 personnes</option>
+            <option value="3">Groupe — 3 personnes</option>
+            <option value="4">Groupe — 4 personnes</option>
+          </select>
+        </label>
+      </div>
+      <label id="groupGuestsWrap" style="display:none;">Noms des accompagnant(e)s (séparés par virgule)
+        <input type="text" id="groupGuestsInput" placeholder="Ex. Sara, Nadia" />
+      </label>
+
+      <label>Prestations (1 ou plusieurs)
+        <div id="servicesPickList" style="display:grid; gap:6px;"></div>
+        <button type="button" class="btn" id="addServiceRowBtn" style="width:max-content; margin-top:4px;">+ Ajouter une prestation</button>
+      </label>
+
       <div class="row-2">
         <label>Date<input type="date" id="apptDate" required /></label>
         <label>Heure de début<input type="time" id="startTime" value="10:30" required /></label>
       </div>
       <div class="row-2">
-        <label>Tarif (DT)<input type="number" step="0.5" id="priceInput" required /></label>
+        <label>Tarif total (DT)<input type="number" step="0.5" id="priceInput" required /></label>
         <label>Statut
           <select id="statusSelect">
             <option value="booked">Réservé</option>
@@ -412,7 +444,7 @@
 
     const START_HOUR = 8;
     const END_HOUR = 21;
-    const PX_PER_MIN = 1;
+    const PX_PER_MIN = 1.1;
 
     let staffList = [];
     let servicesList = [];
@@ -420,7 +452,6 @@
     let allAppointmentsList = [];
     let clientsList = [];
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
-    let activeClientForModal = null;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -486,7 +517,7 @@
         const day = datePicker.value;
         appointmentsList = allAppointmentsList.filter(a => a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day);
 
-        populateSelects();
+        populateStaffSelect();
         renderStaffFilter();
         renderCalendar();
         renderTeam();
@@ -499,13 +530,54 @@
       }
     }
 
-    function populateSelects() {
+    function populateStaffSelect() {
       const active = staffList.filter(s => s.is_active !== false);
       document.getElementById("staffSelect").innerHTML = active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
-      document.getElementById("serviceSelect").innerHTML = servicesList.map(s =>
-        `<option value="${s.id}">${s.category || "Autre"} · ${s.name} (${s.duration_minutes} min · ${s.price} DT)</option>`
+    }
+
+    function buildServiceOptionsHtml(selectedId = "") {
+      return servicesList.map(s =>
+        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.category || "Autre"} · ${s.name} (${s.duration_minutes} min · ${s.price} DT)</option>`
       ).join("");
     }
+
+    function setServiceRows(ids = []) {
+      const list = ids.length ? ids : [servicesList[0]?.id || ""];
+      const wrap = document.getElementById("servicesPickList");
+      wrap.innerHTML = "";
+      list.forEach((id, idx) => addServiceRow(id, idx > 0));
+      recalcTotalFromRows();
+    }
+
+    function addServiceRow(selectedId = "", removable = true) {
+      const wrap = document.getElementById("servicesPickList");
+      const row = document.createElement("div");
+      row.className = "srv-pick-row";
+      row.innerHTML = `
+        <select class="srv-row-select" onchange="recalcTotalFromRows()">${buildServiceOptionsHtml(selectedId)}</select>
+        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); recalcTotalFromRows();">✕</button>` : ""}
+      `;
+      wrap.appendChild(row);
+    }
+
+    window.recalcTotalFromRows = () => {
+      const selects = [...document.querySelectorAll(".srv-row-select")];
+      const groupSize = Number(document.getElementById("groupSizeSelect").value || 1);
+      let sum = 0;
+      selects.forEach(sel => {
+        const srv = servicesList.find(s => s.id === sel.value);
+        if (srv) sum += Number(srv.price || 0);
+      });
+      document.getElementById("priceInput").value = (sum * groupSize).toFixed(1);
+    };
+
+    window.toggleGroupGuests = () => {
+      const sz = Number(document.getElementById("groupSizeSelect").value || 1);
+      document.getElementById("groupGuestsWrap").style.display = sz > 1 ? "grid" : "none";
+      recalcTotalFromRows();
+    };
+
+    document.getElementById("addServiceRowBtn").onclick = () => addServiceRow(servicesList[0]?.id || "", true);
 
     function renderCalendar() {
       const filterId = document.getElementById("staffFilter").value;
@@ -515,14 +587,14 @@
 
       const head = document.getElementById("calHead");
       const body = document.getElementById("calBody");
-      head.style.gridTemplateColumns = `76px repeat(${cols}, minmax(180px, 1fr))`;
-      body.style.gridTemplateColumns = `76px repeat(${cols}, minmax(180px, 1fr))`;
+      head.style.gridTemplateColumns = `76px repeat(${cols}, minmax(200px, 1fr))`;
+      body.style.gridTemplateColumns = `76px repeat(${cols}, minmax(200px, 1fr))`;
 
       head.innerHTML = `<div class="cal-cell">Heure</div>` +
         colsStaff.map(s => `<div class="cal-cell"><span class="staff-dot" style="background:${s.color || "#C87D65"}"></span>${s.name}</div>`).join("");
 
       const hours = Array.from({ length: END_HOUR - START_HOUR }, (_, i) =>
-        `<div class="hour-slot">${String(START_HOUR + i).padStart(2, "0")}:00</div>`
+        `<div class="hour-slot" style="height:${60 * PX_PER_MIN}px;">${String(START_HOUR + i).padStart(2, "0")}:00</div>`
       ).join("");
 
       const colsHtml = colsStaff.map(staff => {
@@ -533,15 +605,17 @@
             const top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * PX_PER_MIN;
             const dur = a.services?.duration_minutes || 60;
             const bg = a.services?.color || staff.color || "#C87D65";
+            const clientName = a.clients?.full_name || "Client";
+            const srvName = a.services?.name || "Prestation";
             return `
               <div class="appt ${a.status === "completed" ? "done" : ""}"
                    onclick="event.stopPropagation(); openEditAppt('${a.id}')"
-                   style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 30)}px; background:${bg};">
-                <div style="font-weight:700;">${a.clients?.full_name || "Client"} · ${a.price} DT</div>
-                <div style="opacity:.92;">${a.services?.name || ""} (${dur} min)</div>
+                   style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 46)}px; background:${bg};">
+                <div class="appt-title">${clientName} · ${a.price} DT</div>
+                <div class="appt-sub">${srvName} (${dur} min)</div>
               </div>`;
           }).join("");
-        return `<div class="staff-col" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
+        return `<div class="staff-col" style="min-height:${(END_HOUR - START_HOUR) * 60 * PX_PER_MIN}px;" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
       }).join("");
 
       body.innerHTML = `<div>${hours}</div>` + colsHtml;
@@ -549,7 +623,7 @@
 
     window.openSlotAppt = (staffId, e) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const offsetY = Math.max(0, e.clientY - rect.top);
+      const offsetY = Math.max(0, e.clientY - rect.top) / PX_PER_MIN;
       const totalMins = START_HOUR * 60 + Math.floor(offsetY / 30) * 30;
       const hh = String(Math.min(20, Math.floor(totalMins / 60))).padStart(2, "0");
       const mm = String(totalMins % 60).padStart(2, "0");
@@ -626,12 +700,9 @@
         const matchText = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
         if (!matchText) return false;
         if (filter === "all") return true;
-
         const targetDate = filter === "today" ? todayStr : tomorrowStr;
         return allAppointmentsList.some(a =>
-          a.client_id === c.id &&
-          a.status !== "cancelled" &&
-          String(a.start_at).slice(0, 10) === targetDate
+          a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === targetDate
         );
       });
 
@@ -674,7 +745,6 @@
     window.openClientFiche = (clientId) => {
       const client = clientsList.find(c => c.id === clientId);
       if (!client) return;
-      activeClientForModal = client;
       document.getElementById("clientModalTitle").textContent = client.full_name;
       const cleanPhone = (client.phone || "").replace(/[^0-9]/g, "");
       document.getElementById("clientContactBar").innerHTML = cleanPhone
@@ -697,17 +767,13 @@
           .replaceAll("{staff}", nextAppt?.staff?.name || "notre équipe");
         document.getElementById("customMsgText").value = msg;
         const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
-        document.getElementById("waSendLink").href = waPhone
-          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
-          : "#";
+        document.getElementById("waSendLink").href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#";
       };
 
       sel.onchange = buildMsg;
       document.getElementById("customMsgText").oninput = (e) => {
         const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
-        document.getElementById("waSendLink").href = waPhone
-          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(e.target.value)}`
-          : "#";
+        document.getElementById("waSendLink").href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(e.target.value)}` : "#";
       };
       buildMsg();
 
@@ -735,6 +801,17 @@
       alert("Message copié.");
     };
 
+    window.updateApptCallLink = () => {
+      const clean = (document.getElementById("clientPhone").value || "").replace(/[^0-9]/g, "");
+      const link = document.getElementById("apptCallLink");
+      if (clean) {
+        link.href = `tel:${clean}`;
+        link.style.display = "inline-flex";
+      } else {
+        link.style.display = "none";
+      }
+    };
+
     const apptModal = document.getElementById("apptModal");
     function openNewAppt({ staffId = "", date = datePicker.value, time = "10:30" } = {}) {
       document.getElementById("apptId").value = "";
@@ -742,10 +819,13 @@
       document.getElementById("apptForm").reset();
       document.getElementById("apptDate").value = date;
       document.getElementById("startTime").value = time;
+      document.getElementById("groupSizeSelect").value = "1";
+      toggleGroupGuests();
       document.getElementById("deleteApptBtn").style.display = "none";
       const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
-      if (servicesList[0]) document.getElementById("priceInput").value = servicesList[0].price;
+      setServiceRows([]);
+      updateApptCallLink();
       apptModal.classList.add("open");
     }
     document.getElementById("openApptBtn").onclick = () => openNewAppt();
@@ -759,20 +839,29 @@
       document.getElementById("clientName").value = a.clients?.full_name || "";
       document.getElementById("clientPhone").value = a.clients?.phone || "";
       document.getElementById("staffSelect").value = a.staff_id;
-      document.getElementById("serviceSelect").value = a.service_id;
+      document.getElementById("groupSizeSelect").value = "1";
+      toggleGroupGuests();
+      setServiceRows([a.service_id]);
       const d = new Date(a.start_at);
       document.getElementById("apptDate").value = d.toISOString().slice(0, 10);
       document.getElementById("startTime").value = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
       document.getElementById("priceInput").value = a.price;
       document.getElementById("statusSelect").value = a.status;
       document.getElementById("deleteApptBtn").style.display = "inline-block";
+      updateApptCallLink();
       apptModal.classList.add("open");
     };
 
-    document.getElementById("serviceSelect").onchange = (e) => {
-      const srv = servicesList.find(s => s.id === e.target.value);
-      if (srv) document.getElementById("priceInput").value = srv.price;
-    };
+    async function getOrCreateClient(fullName, phone) {
+      const existing = clientsList.find(c => c.full_name.toLowerCase() === fullName.toLowerCase() && (!phone || c.phone === phone));
+      if (existing) {
+        if (phone && !existing.phone) await sb.from("clients").update({ phone }).eq("id", existing.id);
+        return existing.id;
+      }
+      const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: fullName, phone }).select().single();
+      if (cErr) throw new Error(cErr.message);
+      return cRow.id;
+    }
 
     document.getElementById("apptForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -780,34 +869,65 @@
       const fullName = document.getElementById("clientName").value.trim();
       const phone = document.getElementById("clientPhone").value.trim() || null;
       const staffId = document.getElementById("staffSelect").value;
-      const serviceId = document.getElementById("serviceSelect").value;
       const apptDate = document.getElementById("apptDate").value;
       const timeVal = document.getElementById("startTime").value;
-      const price = Number(document.getElementById("priceInput").value);
       const status = document.getElementById("statusSelect").value;
-      const srv = servicesList.find(s => s.id === serviceId);
+      const groupSize = Number(document.getElementById("groupSizeSelect").value || 1);
+      const guestNames = document.getElementById("groupGuestsInput").value.split(",").map(x => x.trim()).filter(Boolean);
+
+      const selectedServiceIds = [...document.querySelectorAll(".srv-row-select")].map(s => s.value).filter(Boolean);
+      const srvs = selectedServiceIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
+      const totalDuration = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
+      const totalPrice = Number(document.getElementById("priceInput").value) || srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
 
       const startAt = new Date(`${apptDate}T${timeVal}:00`);
-      const endAt = new Date(startAt.getTime() + (srv?.duration_minutes || 60) * 60000);
+      const endAt = new Date(startAt.getTime() + totalDuration * 60000);
 
-      let clientId;
-      const existing = clientsList.find(c => c.full_name.toLowerCase() === fullName.toLowerCase() && (!phone || c.phone === phone));
-      if (existing) {
-        clientId = existing.id;
-        if (phone && !existing.phone) await sb.from("clients").update({ phone }).eq("id", clientId);
-      } else {
-        const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: fullName, phone }).select().single();
-        if (cErr) return alert(cErr.message);
-        clientId = cRow.id;
+      try {
+        const mainClientId = await getOrCreateClient(fullName, phone);
+        const primaryServiceId = srvs[0]?.id;
+
+        if (id) {
+          const res = await sb.from("appointments").update({
+            client_id: mainClientId,
+            staff_id: staffId,
+            service_id: primaryServiceId,
+            start_at: startAt.toISOString(),
+            end_at: endAt.toISOString(),
+            price: totalPrice,
+            status
+          }).eq("id", id);
+          if (res.error) return alert(res.error.message);
+        } else {
+          const participants = [fullName];
+          for (let i = 1; i < groupSize; i++) {
+            participants.push(guestNames[i - 1] || `${fullName} (Groupe ${i + 1})`);
+          }
+
+          for (let i = 0; i < participants.length; i++) {
+            const pClientId = i === 0 ? mainClientId : await getOrCreateClient(participants[i], phone);
+            const pStart = new Date(startAt.getTime() + i * totalDuration * 60000);
+            const pEnd = new Date(pStart.getTime() + totalDuration * 60000);
+            const pPrice = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
+            const res = await sb.from("appointments").insert({
+              client_id: pClientId,
+              staff_id: staffId,
+              service_id: primaryServiceId,
+              start_at: pStart.toISOString(),
+              end_at: pEnd.toISOString(),
+              price: pPrice,
+              status
+            });
+            if (res.error) return alert(res.error.message);
+          }
+        }
+
+        datePicker.value = apptDate;
+        apptModal.classList.remove("open");
+        loadData();
+      } catch (err) {
+        alert(err.message);
       }
-
-      const payload = { client_id: clientId, staff_id: staffId, service_id: serviceId, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price, status };
-      const res = id ? await sb.from("appointments").update(payload).eq("id", id) : await sb.from("appointments").insert(payload);
-      if (res.error) return alert(res.error.message);
-
-      datePicker.value = apptDate;
-      apptModal.classList.remove("open");
-      loadData();
     };
 
     document.getElementById("deleteApptBtn").onclick = async () => {
