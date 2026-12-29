@@ -488,6 +488,7 @@
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
     let apptMeta = JSON.parse(localStorage.getItem("ms_appt_meta") || "{}");
     let matchedClientId = null;
+    let selectedClientIds = new Set();
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -514,9 +515,7 @@
     function saveSrvCatMap() { localStorage.setItem("ms_srv_cat_map", JSON.stringify(serviceCategoryMap)); }
     function saveApptMeta() { localStorage.setItem("ms_appt_meta", JSON.stringify(apptMeta)); }
 
-    function getServiceCategory(s) {
-      return s.category || serviceCategoryMap[s.id] || "Autre";
-    }
+    function getServiceCategory(s) { return s.category || serviceCategoryMap[s.id] || "Autre"; }
 
     function syncCategoriesFromServices() {
       const set = new Set([...categoriesList, ...DEFAULT_CATEGORIES]);
@@ -613,12 +612,8 @@
       const raw = document.getElementById("clientPhone").value.trim();
       const clean = raw.replace(/[^0-9]/g, "");
       const callLink = document.getElementById("apptCallLink");
-      if (clean) {
-        callLink.href = `tel:${clean}`;
-        callLink.style.display = "inline-flex";
-      } else {
-        callLink.style.display = "none";
-      }
+      if (clean) { callLink.href = `tel:${clean}`; callLink.style.display = "inline-flex"; }
+      else { callLink.style.display = "none"; }
 
       const found = clean ? clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === clean) : null;
       const badge = document.getElementById("matchedClientBadge");
@@ -641,7 +636,6 @@
       const count = Math.max(1, Math.min(20, Number(document.getElementById("groupCountInput").value || 1)));
       const container = document.getElementById("groupMembersContainer");
       const primaryName = document.getElementById("clientName").value.trim() || "Client(e)";
-
       const existing = savedMembers || [...container.querySelectorAll(".guest-box")].map((box, idx) => ({
         name: box.querySelector(".guest-name")?.value || (idx === 0 ? primaryName : ""),
         serviceIds: [...box.querySelectorAll(".guest-srv-select")].map(s => s.value)
@@ -680,10 +674,7 @@
 
     window.addGuestServiceRow = (gidx) => {
       const srvWrap = document.querySelector(`.guest-srvs[data-gidx="${gidx}"]`);
-      if (srvWrap) {
-        appendGuestServiceSelect(srvWrap, servicesList[0]?.id || "", true);
-        recalcTotalFromRows();
-      }
+      if (srvWrap) { appendGuestServiceSelect(srvWrap, servicesList[0]?.id || "", true); recalcTotalFromRows(); }
     };
 
     function setAddonRows(addons = []) {
@@ -712,9 +703,7 @@
         if (srv) srvSum += Number(srv.price || 0);
       });
       let addonSum = 0;
-      document.querySelectorAll(".addon-price").forEach(inp => {
-        addonSum += Number(inp.value || 0);
-      });
+      document.querySelectorAll(".addon-price").forEach(inp => { addonSum += Number(inp.value || 0); });
       document.getElementById("priceInput").value = (srvSum + addonSum).toFixed(1);
     };
 
@@ -866,9 +855,7 @@
       if (!newName) return;
       if (oldName && oldName !== newName) {
         categoriesList = categoriesList.map(c => c === oldName ? newName : c);
-        Object.keys(serviceCategoryMap).forEach(sid => {
-          if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = newName;
-        });
+        Object.keys(serviceCategoryMap).forEach(sid => { if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = newName; });
         saveSrvCatMap();
         for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
           await sb.from("services").update({ category: newName }).eq("id", s.id);
@@ -886,9 +873,7 @@
       categoriesList = categoriesList.filter(c => c !== oldName);
       if (!categoriesList.includes("Autre")) categoriesList.push("Autre");
       saveCategories();
-      Object.keys(serviceCategoryMap).forEach(sid => {
-        if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = "Autre";
-      });
+      Object.keys(serviceCategoryMap).forEach(sid => { if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = "Autre"; });
       saveSrvCatMap();
       for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
         await sb.from("services").update({ category: "Autre" }).eq("id", s.id);
@@ -897,47 +882,82 @@
       loadData();
     };
 
+    // Clients + Filtre par jour + Sélection multiple & suppression
     function renderClients() {
       const el = document.getElementById("view-clients");
       if (!document.getElementById("clientsCards")) {
         el.innerHTML = `
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-            <input type="text" id="clientSearch" placeholder="Rechercher une cliente ou téléphone..." oninput="renderClientsList()" style="max-width:340px;" />
-            <select id="clientRdvFilter" onchange="renderClientsList()" style="width:auto;">
-              <option value="all">Toutes les clientes</option>
-              <option value="today">RDV aujourd'hui</option>
-              <option value="tomorrow">RDV demain</option>
+            <input type="text" id="clientSearch" placeholder="Rechercher nom ou téléphone..." oninput="renderClientsList()" style="max-width:260px;" />
+            <input type="date" id="clientDayFilter" onchange="renderClientsList()" style="width:auto;" />
+            <select id="clientAttendanceFilter" onchange="renderClientsList()" style="width:auto;">
+              <option value="all">Tous (venus & non venus)</option>
+              <option value="visited">Venus le jour choisi</option>
+              <option value="not_visited">Non venus le jour choisi</option>
             </select>
+            <button type="button" class="btn" onclick="document.getElementById('clientDayFilter').value=''; renderClientsList();">Tout afficher</button>
+            <button type="button" class="btn" onclick="toggleSelectAllClients()">Tout sélectionner</button>
+            <button type="button" class="btn btn-danger" id="deleteSelectedClientsBtn" onclick="deleteSelectedClients()">Supprimer sélection (0)</button>
           </div>
           <div id="clientsCards" class="grid-cards"></div>
         `;
+        document.getElementById("clientDayFilter").value = datePicker.value;
       }
       renderClientsList();
     }
 
-    window.renderClientsList = () => {
-      const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim();
-      const filter = document.getElementById("clientRdvFilter")?.value || "all";
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
-      const tomorrowStr = tmr.toISOString().slice(0, 10);
+    window.toggleSelectAllClients = () => {
+      const visible = getFilteredClients();
+      const allSelected = visible.length > 0 && visible.every(c => selectedClientIds.has(c.id));
+      if (allSelected) visible.forEach(c => selectedClientIds.delete(c.id));
+      else visible.forEach(c => selectedClientIds.add(c.id));
+      renderClientsList();
+    };
 
-      const filtered = clientsList.filter(c => {
+    window.toggleClientSelection = (id, checked) => {
+      if (checked) selectedClientIds.add(id);
+      else selectedClientIds.delete(id);
+      updateDeleteSelectedBtn();
+    };
+
+    function updateDeleteSelectedBtn() {
+      const btn = document.getElementById("deleteSelectedClientsBtn");
+      if (btn) btn.textContent = `Supprimer sélection (${selectedClientIds.size})`;
+    }
+
+    function getFilteredClients() {
+      const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim();
+      const day = document.getElementById("clientDayFilter")?.value || "";
+      const att = document.getElementById("clientAttendanceFilter")?.value || "all";
+
+      return clientsList.filter(c => {
         const matchText = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
         if (!matchText) return false;
-        if (filter === "all") return true;
-        const targetDate = filter === "today" ? todayStr : tomorrowStr;
-        return allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === targetDate);
+        if (!day || att === "all") return true;
+        const hasApptThatDay = allAppointmentsList.some(a =>
+          a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day
+        );
+        return att === "visited" ? hasApptThatDay : !hasApptThatDay;
       });
+    }
+
+    window.renderClientsList = () => {
+      const day = document.getElementById("clientDayFilter")?.value || "";
+      const filtered = getFilteredClients();
 
       document.getElementById("clientsCards").innerHTML = filtered.map(c => {
         const count = allAppointmentsList.filter(a => a.client_id === c.id && a.status === "completed").length;
+        const visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day) : false;
         const cleanPhone = (c.phone || "").replace(/[^0-9]/g, "");
+        const checked = selectedClientIds.has(c.id) ? "checked" : "";
         return `
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${c.full_name}</strong>
-              <span class="tag">${count} effectuée(s)</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox" ${checked} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" />
+                <strong>${c.full_name}</strong>
+              </label>
+              <span class="tag">${day ? (visitedDay ? "Venu" : "Non venu") : `${count} effectuée(s)`}</span>
             </div>
             <div style="color:var(--muted); font-size:13px;">${c.phone || "Client passager / Sans numéro"}</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
@@ -946,6 +966,20 @@
             </div>
           </div>`;
       }).join("") || `<div class="card">Aucune cliente trouvée.</div>`;
+      updateDeleteSelectedBtn();
+    };
+
+    window.deleteSelectedClients = async () => {
+      const ids = [...selectedClientIds];
+      if (!ids.length) return;
+      if (!confirm(`Supprimer ${ids.length} cliente(s) sélectionnée(s) ?`)) return;
+
+      for (const id of ids) {
+        await sb.from("appointments").delete().eq("client_id", id);
+        await sb.from("clients").delete().eq("id", id);
+        selectedClientIds.delete(id);
+      }
+      loadData();
     };
 
     function renderTemplates() {
@@ -1087,6 +1121,13 @@
       return cRow.id;
     }
 
+    function explainDbError(msg = "") {
+      if (msg.includes("no_overlapping_appointments")) {
+        return "Conflit d'horaire dans Supabase (contrainte no_overlapping_appointments). Exécutez le SQL fourni pour autoriser les RDV simultanés.";
+      }
+      return msg;
+    }
+
     document.getElementById("apptForm").onsubmit = async (e) => {
       e.preventDefault();
       const id = document.getElementById("apptId").value;
@@ -1130,7 +1171,7 @@
             price: totalPrice,
             status
           }).eq("id", id);
-          if (res.error) return alert(res.error.message);
+          if (res.error) return alert(explainDbError(res.error.message));
           apptMeta[id] = { serviceIds: m.srvIds, addons };
           saveApptMeta();
         } else {
@@ -1151,10 +1192,8 @@
               price: pPrice,
               status
             }).select().single();
-            if (error) return alert(error.message);
-            if (inserted?.id) {
-              apptMeta[inserted.id] = { serviceIds: m.srvIds, addons: i === 0 ? addons : [] };
-            }
+            if (error) return alert(explainDbError(error.message));
+            if (inserted?.id) apptMeta[inserted.id] = { serviceIds: m.srvIds, addons: i === 0 ? addons : [] };
             cursor = pEnd.getTime();
           }
           saveApptMeta();
@@ -1164,7 +1203,7 @@
         apptModal.classList.remove("open");
         loadData();
       } catch (err) {
-        alert(err.message);
+        alert(explainDbError(err.message));
       }
     };
 
@@ -1239,20 +1278,12 @@
         : await sb.from("services").insert(payload).select().single();
 
       if (res.error && String(res.error.message || "").includes("category")) {
-        const fallbackPayload = {
-          name: payload.name,
-          price: payload.price,
-          duration_minutes: payload.duration_minutes,
-          color: payload.color
-        };
+        const fallbackPayload = { name: payload.name, price: payload.price, duration_minutes: payload.duration_minutes, color: payload.color };
         res = id
           ? await sb.from("services").update(fallbackPayload).eq("id", id).select().single()
           : await sb.from("services").insert(fallbackPayload).select().single();
         if (res.error) return alert(res.error.message);
-        if (res.data?.id) {
-          serviceCategoryMap[res.data.id] = category;
-          saveSrvCatMap();
-        }
+        if (res.data?.id) { serviceCategoryMap[res.data.id] = category; saveSrvCatMap(); }
       } else if (res.error) {
         return alert(res.error.message);
       } else if (res.data?.id) {
@@ -1265,7 +1296,11 @@
     };
 
     document.getElementById("reloadBtn").onclick = loadData;
-    datePicker.onchange = loadData;
+    datePicker.onchange = () => {
+      const cDay = document.getElementById("clientDayFilter");
+      if (cDay && !cDay.dataset.manual) cDay.value = datePicker.value;
+      loadData();
+    };
     loadData();
   </script>
 </body>
