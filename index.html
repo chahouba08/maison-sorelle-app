@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Sorelle — Agenda & Caisse</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --blue-nav: #1E4E79;
+      --green-main: #778A3F;
+      --brown-ink: #6E4B2C;
+      --orange-cta: #F16619;
+      --bg-app: #F6F7F4;
+      --card-bg: #FFFFFF;
+      --border: #E2E6DC;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg-app); color: var(--brown-ink); }
+    header {
+      background: var(--blue-nav);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-blue { background: var(--blue-nav); color: #fff; }
+    .btn-green { background: var(--green-main); color: #fff; }
+    .btn-orange { background: var(--orange-cta); color: #fff; }
+    .tabs { display: flex; gap: 6px; margin-inline-start: auto; }
+    .tab.active { outline: 2px solid var(--orange-cta); }
+    .container { padding: 14px 16px; }
+    .grid-wrap {
+      overflow-x: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .cal-head {
+      display: grid;
+      background: #eef2e8;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      min-width: 720px;
+    }
+    .cal-cell { padding: 10px; border-inline-end: 1px solid var(--border); }
+    .staff-cols { display: grid; min-width: 720px; }
+    .staff-col {
+      position: relative;
+      border-inline-end: 1px solid var(--border);
+      min-height: 780px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 59px,
+        #f0f2ec 60px
+      );
+    }
+    .appt {
+      position: absolute;
+      inset-inline: 6px;
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #fff;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.12);
+      cursor: pointer;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cfd6c6;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .status-msg { font-size: 12px; opacity: .9; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Maison Sorelle — جدول المواعيد</h1>
+    <span id="connStatus" class="status-msg">جاري الاتصال...</span>
+  </header>
+
+  <div class="toolbar">
+    <input type="date" id="datePicker" style="width:auto;" />
+    <button class="btn btn-blue" id="reloadBtn">تحديث</button>
+    <button class="btn btn-orange" id="openModalBtn">+ موعد جديد</button>
+    <div class="tabs">
+      <button class="btn btn-green tab active" data-view="calendar">التقويم</button>
+      <button class="btn btn-blue tab" data-view="clients">الحرفاء</button>
+      <button class="btn btn-blue tab" data-view="commissions">العمولات</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="view-calendar" class="grid-wrap">
+      <div id="calHead" class="cal-head"></div>
+      <div id="calBody" class="staff-cols"></div>
+    </section>
+
+    <section id="view-clients" class="cards" style="display:none;"></section>
+    <section id="view-commissions" class="cards" style="display:none;"></section>
+  </main>
+
+  <div id="apptModal" class="modal-backdrop">
+    <form id="apptForm" class="modal">
+      <h3 style="margin:0;">إضافة عملية / موعد</h3>
+      <label>اسم الحريف(ة)
+        <input type="text" id="clientName" required placeholder="مثال: Yoser" />
+      </label>
+      <label>الهاتف
+        <input type="text" id="clientPhone" placeholder="اختياري" />
+      </label>
+      <label>العاملة
+        <select id="staffSelect" required></select>
+      </label>
+      <label>الخدمة
+        <select id="serviceSelect" required></select>
+      </label>
+      <label>وقت البداية
+        <input type="time" id="startTime" value="10:30" required />
+      </label>
+      <label>السعر (DT) — يُملأ تلقائياً
+        <input type="number" step="0.5" id="priceInput" required />
+      </label>
+      <label>الحالة
+        <select id="statusSelect">
+          <option value="booked">محجوز</option>
+          <option value="completed">مكتمل (يحتسب العمولة)</option>
+          <option value="cancelled">ملغى</option>
+        </select>
+      </label>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button type="button" class="btn" id="closeModalBtn">إلغاء</button>
+        <button type="submit" class="btn btn-green">حفظ</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://zswdgxsvznsfchnrllij.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_nGjC4H0ShRAoMG8EcVIEfQ_-uCGkrR6";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const START_HOUR = 8;
+    const END_HOUR = 21;
+    const PX_PER_MIN = 1;
+
+    let staffList = [];
+    let servicesList = [];
+    let appointmentsList = [];
+    let clientsList = [];
+
+    const datePicker = document.getElementById("datePicker");
+    datePicker.value = new Date().toISOString().slice(0, 10);
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const v = btn.dataset.view;
+        document.getElementById("view-calendar").style.display = v === "calendar" ? "block" : "none";
+        document.getElementById("view-clients").style.display = v === "clients" ? "grid" : "none";
+        document.getElementById("view-commissions").style.display = v === "commissions" ? "grid" : "none";
+      });
+    });
+
+    const modal = document.getElementById("apptModal");
+    document.getElementById("openModalBtn").onclick = () => modal.classList.add("open");
+    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+
+    document.getElementById("serviceSelect").addEventListener("change", (e) => {
+      const srv = servicesList.find(s => s.id === e.target.value);
+      if (srv) document.getElementById("priceInput").value = srv.price;
+    });
+
+    async function loadData() {
+      const statusEl = document.getElementById("connStatus");
+      try {
+        const [{ data: st, error: e1 }, { data: sv, error: e2 }, { data: cl, error: e3 }] = await Promise.all([
+          sb.from("staff").select("*").eq("is_active", true).order("name"),
+          sb.from("services").select("*").eq("is_active", true).order("name"),
+          sb.from("clients").select("*").order("created_at", { ascending: false })
+        ]);
+
+        if (e1 || e2 || e3) {
+          statusEl.textContent = "خطأ في الاتصال بـ Supabase";
+          console.error(e1 || e2 || e3);
+          return;
+        }
+
+        statusEl.textContent = "متصل بـ Supabase";
+        staffList = st || [];
+        servicesList = sv || [];
+        clientsList = cl || [];
+
+        const day = datePicker.value;
+        const { data: appts } = await sb
+          .from("appointments")
+          .select("*, clients(full_name, phone), services(name, duration_minutes, color)")
+          .gte("start_at", `${day}T00:00:00`)
+          .lte("start_at", `${day}T23:59:59`)
+          .neq("status", "cancelled");
+
+        appointmentsList = appts || [];
+        populateSelects();
+        renderCalendar();
+        renderClients();
+        renderCommissions();
+      } catch (err) {
+        statusEl.textContent = "تعذر الاتصال";
+        console.error(err);
+      }
+    }
+
+    function populateSelects() {
+      const sSel = document.getElementById("staffSelect");
+      const svSel = document.getElementById("serviceSelect");
+      sSel.innerHTML = staffList.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      svSel.innerHTML = servicesList.map(s =>
+        `<option value="${s.id}" data-dur="${s.duration_minutes}" data-price="${s.price}">${s.name} (${s.duration_minutes} د - ${s.price} DT)</option>`
+      ).join("");
+      if (servicesList[0]) document.getElementById("priceInput").value = servicesList[0].price;
+    }
+
+    function renderCalendar() {
+      const cols = staffList.length || 1;
+      const head = document.getElementById("calHead");
+      const body = document.getElementById("calBody");
+      head.style.gridTemplateColumns = `70px repeat(${cols}, 1fr)`;
+      body.style.gridTemplateColumns = `70px repeat(${cols}, 1fr)`;
+
+      head.innerHTML = `<div class="cal-cell">الوقت</div>` +
+        staffList.map(s => `<div class="cal-cell">${s.name}</div>`).join("");
+
+      const hoursHtml = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => {
+        const h = String(START_HOUR + i).padStart(2, "0");
+        return `<div style="height:60px; padding:4px 6px; border-bottom:1px solid #eef1ea; font-size:12px;">${h}:00</div>`;
+      }).join("");
+
+      const colsHtml = staffList.map(staff => {
+        const apptsHtml = appointmentsList
+          .filter(a => a.staff_id === staff.id)
+          .map(a => {
+            const d = new Date(a.start_at);
+            const minsFromStart = (d.getHours() - START_HOUR) * 60 + d.getMinutes();
+            const dur = a.services?.duration_minutes || 60;
+            const bg = a.services?.color || staff.color || "#778A3F";
+            return `
+              <div class="appt" style="top:${minsFromStart * PX_PER_MIN}px; height:${Math.max(dur * PX_PER_MIN - 4, 28)}px; background:${bg};">
+                <div><strong>${a.clients?.full_name || "حريف"}</strong> — ${a.price} DT</div>
+                <div>${a.services?.name || ""} (${dur} د)</div>
+              </div>`;
+          }).join("");
+        return `<div class="staff-col">${apptsHtml}</div>`;
+      }).join("");
+
+      body.innerHTML = `<div>${hoursHtml}</div>` + colsHtml;
+    }
+
+    function renderClients() {
+      const el = document.getElementById("view-clients");
+      el.innerHTML = clientsList.map(c => `
+        <div class="card">
+          <strong>${c.full_name}</strong>
+          <div style="font-size:13px; margin-top:4px;">${c.phone || "بدون رقم"}</div>
+        </div>
+      `).join("") || `<div class="card">لا يوجد حرفاء بعد.</div>`;
+    }
+
+    async function renderCommissions() {
+      const el = document.getElementById("view-commissions");
+      const { data: comms } = await sb.from("commissions").select("staff_id, amount");
+      const totals = {};
+      (comms || []).forEach(r => { totals[r.staff_id] = (totals[r.staff_id] || 0) + Number(r.amount); });
+      el.innerHTML = staffList.map(s => `
+        <div class="card">
+          <strong>${s.name}</strong>
+          <div style="font-size:13px; margin-top:4px;">نسبة العمولة: ${s.commission_rate}%</div>
+          <div style="font-size:16px; color:var(--green-main); font-weight:700; margin-top:6px;">
+            ${(totals[s.id] || 0).toFixed(2)} DT
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("apptForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("clientName").value.trim();
+      const phone = document.getElementById("clientPhone").value.trim() || null;
+      const staffId = document.getElementById("staffSelect").value;
+      const serviceId = document.getElementById("serviceSelect").value;
+      const timeVal = document.getElementById("startTime").value;
+      const price = Number(document.getElementById("priceInput").value);
+      const status = document.getElementById("statusSelect").value;
+      const srv = servicesList.find(s => s.id === serviceId);
+
+      const startAt = new Date(`${datePicker.value}T${timeVal}:00`);
+      const endAt = new Date(startAt.getTime() + (srv?.duration_minutes || 60) * 60000);
+
+      const { data: clientRow, error: cErr } = await sb
+        .from("clients")
+        .insert({ full_name: fullName, phone })
+        .select()
+        .single();
+      if (cErr) return alert("خطأ في إضافة الحريف: " + cErr.message);
+
+      const { error: aErr } = await sb.from("appointments").insert({
+        client_id: clientRow.id,
+        staff_id: staffId,
+        service_id: serviceId,
+        start_at: startAt.toISOString(),
+        end_at: endAt.toISOString(),
+        price,
+        status
+      });
+      if (aErr) return alert("تعذر الحفظ (ربما هناك تضارب في الوقت): " + aErr.message);
+
+      modal.classList.remove("open");
+      e.target.reset();
+      loadData();
+    });
+
+    document.getElementById("reloadBtn").onclick = loadData;
+    datePicker.onchange = loadData;
+    loadData();
+  </script>
+</body>
+</html>
