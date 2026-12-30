@@ -9,7 +9,7 @@
     :root {
       --bg: #F6F7F9;
       --surface: #FFFFFF;
-      --surface-2: #F1F2F5;
+      --surface-2: #F3F4F6;
       --ink: #141418;
       --muted: #6B7280;
       --line: #E5E7EB;
@@ -29,46 +29,46 @@
     .login-screen {
       position: fixed; inset: 0; z-index: 120;
       background:
-        radial-gradient(circle at 12% 15%, rgba(200, 125, 101, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 85%, rgba(198, 156, 59, 0.18), transparent 45%),
+        radial-gradient(circle at 12% 15%, rgba(200, 125, 101, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(198, 156, 59, 0.15), transparent 45%),
         var(--bg);
       display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .login-card {
-      width: 100%; max-width: 420px; background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(18px); border: 1px solid rgba(198, 156, 59, 0.35);
-      border-radius: 24px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(20, 20, 24, 0.08);
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid rgba(198, 156, 59, 0.35);
+      border-radius: 22px; padding: 28px 24px; box-shadow: 0 20px 50px rgba(20, 20, 24, 0.06);
       display: grid; gap: 16px;
     }
     .login-brand { display: flex; align-items: center; gap: 12px; }
-    .login-badge { width: 54px; height: 54px; border-radius: 14px; background: #0B0B0D; border: 1px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 2px; }
+    .login-badge { width: 54px; height: 54px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 2px; }
     .login-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .04em; }
     .login-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
     .login-field { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .login-err { color: var(--danger); font-size: 12px; font-weight: 600; min-height: 16px; }
 
-    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(20, 20, 24, .34); backdrop-filter: blur(2px); z-index: 35; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(20, 20, 24, .28); backdrop-filter: blur(2px); z-index: 35; }
     body.mobile-open .sidebar-backdrop { display: block; }
 
     .sidebar { width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .2s ease, transform .2s ease; z-index: 40; flex-shrink: 0; }
     body.collapsed .sidebar { width: var(--sidebar-collapsed-w); }
     .brand { height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
     .brand-box { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .logo-mark { width: 34px; height: 34px; border-radius: 9px; background: #0B0B0D; border: 1px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 1px; }
+    .logo-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--surface); border: 1.5px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 1px; }
     .brand-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
     .brand-title { font-weight: 700; font-size: 12.5px; letter-spacing: .08em; color: var(--ink); white-space: nowrap; overflow: hidden; }
     body.collapsed .brand-title, body.collapsed .nav-label, body.collapsed .sidebar-foot { display: none; }
     .icon-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 9px; width: 32px; height: 32px; cursor: pointer; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
-    .icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .icon-btn:hover { border-color: var(--gold); color: #8A6512; }
     .nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-    .nav-item { border: 0; background: transparent; color: var(--muted); padding: 10px 11px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; text-align: left; }
+    .nav-item { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 10px 11px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; text-align: left; }
     .nav-item:hover { background: var(--surface-2); color: var(--ink); }
-    .nav-item.active { background: #141418; color: var(--gold); font-weight: 700; }
+    .nav-item.active { background: var(--gold-soft); border-color: rgba(198, 156, 59, 0.45); color: #7A5810; font-weight: 700; }
     .sidebar-foot { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); display: grid; gap: 6px; }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
 
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .topbar { min-height: 60px; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
+    .topbar { min-height: 60px; background: rgba(255,255,255,.97); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
     .topbar-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .page-title { font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; }
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -78,13 +78,13 @@
     .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
     .btn-save { background: #15803D; color: #FFFFFF; border-color: #15803D; font-weight: 700; }
     .btn-save:hover { background: #166534; border-color: #166534; }
-    .btn-gold { background: #141418; color: var(--gold); border-color: var(--gold); }
+    .btn-gold { background: var(--gold-soft); color: #7A5810; border-color: rgba(198, 156, 59, 0.55); font-weight: 700; }
     .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-    .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-dark { background: #EEF0F3; color: var(--ink); border-color: var(--line); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
-    .opt-chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .opt-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .opt-chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .opt-chip.active { background: var(--gold-soft); color: #7A5810; border-color: rgba(198, 156, 59, 0.6); }
 
     select, input[type="date"], input[type="text"], input[type="password"], input[type="time"], input[type="number"], input[type="color"], textarea {
       border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 11px; font-size: 16px; outline: none; width: 100%; min-width: 0;
@@ -102,7 +102,6 @@
     .staff-col { position: relative; border-right: 1px solid var(--line); cursor: crosshair; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 53px, #F3F4F6 54px); }
     .hour-slot { padding: 4px 6px; font-size: 10px; color: var(--muted); border-bottom: 1px solid #F3F4F6; text-align: center; }
 
-    /* Sleek Appointment Card Status */
     .appt { position: absolute; border-radius: 10px; padding: 5px 7px; color: #fff; font-size: 10.5px; line-height: 1.22; cursor: pointer; box-shadow: 0 3px 10px rgba(17,24,39,.14); overflow: hidden; z-index: 2; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; border: 1px solid rgba(255,255,255,.22); }
     .appt.done { border-color: rgba(255,255,255,.65); box-shadow: 0 3px 10px rgba(17,24,39,.18); }
     .appt.cancelled { opacity: 0.52; }
@@ -113,14 +112,14 @@
       display: inline-flex; align-items: center; gap: 3px;
       font-size: 8.8px; font-weight: 600; letter-spacing: .01em;
       padding: 1.5px 6px; border-radius: 999px;
-      background: rgba(20, 20, 24, 0.30); backdrop-filter: blur(4px);
-      border: 1px solid rgba(255,255,255,0.28); color: #fff;
+      background: rgba(255, 255, 255, 0.22); backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.30); color: #fff;
       white-space: nowrap; flex-shrink: 0;
     }
     .st-dot { width: 5px; height: 5px; border-radius: 999px; display: inline-block; }
-    .st-dot.paid { background: #4ADE80; }
-    .st-dot.booked { background: #FBBF24; }
-    .st-dot.noshow { background: #F87171; }
+    .st-dot.paid { background: #86EFAC; }
+    .st-dot.booked { background: #FDE68A; }
+    .st-dot.noshow { background: #FCA5A5; }
     .appt-sub { opacity: .94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9.8px; }
     .appt-opt { font-size: 9.2px; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -128,7 +127,7 @@
     .team-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; cursor: pointer; transition: border-color .15s ease; }
     .team-card:hover { border-color: var(--gold); }
     .team-top { display: flex; align-items: center; gap: 12px; }
-    .team-avatar { width: 44px; height: 44px; border-radius: 999px; background: var(--gold-soft); border: 1.5px solid var(--gold); color: #8A6512; font-weight: 700; font-size: 14px; display: grid; place-items: center; flex-shrink: 0; }
+    .team-avatar { width: 44px; height: 44px; border-radius: 999px; background: var(--gold-soft); border: 1.5px solid var(--gold); color: #7A5810; font-weight: 700; font-size: 14px; display: grid; place-items: center; flex-shrink: 0; }
     .team-stats { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -165,41 +164,29 @@
     .sub-srv-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
     .pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: #fff; }
     .tag { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
-    .history-item { border: 1px solid var(--line); border-radius: 9px; padding: 9px; font-size: 11.5px; display: flex; justify-content: space-between; gap: 8px; }
+    .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); }
     .guest-box { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 9px; display: grid; gap: 7px; }
     .guest-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; }
     .srv-pick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
     .sub-edit-row { display: grid; grid-template-columns: 1fr 80px 80px auto; gap: 6px; align-items: center; }
     .check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--ink); cursor: pointer; }
 
-    .backdrop { position: fixed; inset: 0; background: rgba(20,20,24,.48); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 20px 14px; z-index: 60; overflow: hidden; }
+    .backdrop { position: fixed; inset: 0; background: rgba(20,20,24,.45); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 20px 14px; z-index: 60; overflow: hidden; }
     .backdrop.open { display: flex; }
     .modal { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 620px; padding: 18px; display: grid; gap: 10px; max-height: 82vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .modal-drawer { max-width: 900px; padding: 0; gap: 0; }
     .drawer-grid { display: grid; grid-template-columns: 280px 1fr; min-height: 430px; }
     .drawer-left { background: var(--surface-2); border-right: 1px solid var(--line); padding: 18px; display: grid; align-content: start; gap: 10px; }
     .drawer-right { padding: 18px; display: grid; align-content: start; gap: 12px; }
-    .avatar-circle { width: 54px; height: 54px; border-radius: 999px; background: var(--gold-soft); border: 1.5px solid var(--gold); color: #8A6512; display: grid; place-items: center; font-weight: 700; font-size: 17px; margin: 0 auto; }
+    .avatar-circle { width: 54px; height: 54px; border-radius: 999px; background: var(--gold-soft); border: 1.5px solid var(--gold); color: #7A5810; display: grid; place-items: center; font-weight: 700; font-size: 17px; margin: 0 auto; }
     .detail-group { display: grid; gap: 4px; }
     .detail-srv-card { border: 1px solid var(--line); border-left: 3.5px solid var(--brand); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); }
     .detail-opt-card { border: 1px dashed var(--line); border-left: 2.5px solid var(--gold); border-radius: 8px; padding: 5px 10px; margin-left: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface-2); font-size: 11px; color: var(--muted); }
     .detail-opt-card strong { color: var(--ink); }
 
     .staff-action-box { border: 1px solid rgba(198, 156, 59, 0.35); background: var(--gold-soft); border-radius: 12px; padding: 12px; display: grid; gap: 9px; }
-    .paid-locked-banner {
-      border: 1px solid rgba(21, 128, 61, 0.25);
-      background: rgba(21, 128, 61, 0.08);
-      color: #166534;
-      border-radius: 12px;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .paid-locked-banner { border: 1px solid rgba(21, 128, 61, 0.25); background: rgba(21, 128, 61, 0.08); color: #166534; border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 
-    /* Custom Confirm Modal */
     .confirm-modal { max-width: 380px; text-align: center; padding: 24px 20px; border-radius: 20px; gap: 12px; }
     .confirm-icon { width: 48px; height: 48px; border-radius: 999px; background: rgba(21, 128, 61, 0.12); color: var(--ok); display: grid; place-items: center; font-size: 22px; margin: 0 auto; font-weight: 700; }
     .confirm-icon.warn { background: rgba(185, 28, 28, 0.12); color: var(--danger); }
@@ -322,10 +309,10 @@
           </div>
           <div style="display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
             <a id="detailCallBtn" class="btn" href="#">📞 Appeler</a>
-            <a id="detailWaBtn" class="btn btn-gold" target="_blank" rel="noopener">💬 Message</a>
+            <button type="button" class="btn btn-gold" id="detailRappelBtn">🔔 Rappel</button>
           </div>
           <div style="display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
-            <button type="button" class="btn admin-only" id="detailProfileBtn">Voir le profil</button>
+            <button type="button" class="btn admin-only" id="detailProfileBtn">Historique</button>
             <button type="button" class="btn admin-only" id="detailEditBtn">Modifier</button>
           </div>
           <div style="border-top:1px solid var(--line); padding-top:9px; font-size:11.5px; color:var(--muted);">
@@ -385,26 +372,48 @@
     </div>
   </div>
 
+  <!-- Modal Rappel (Appel + Message + choix type) -->
+  <div id="rappelModal" class="backdrop" style="z-index:80;">
+    <div class="modal" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="rappelClientTitle" style="margin:0; font-size:15.5px;">Rappel client</h3>
+        <button type="button" class="icon-btn" id="closeRappelBtn">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a id="rappelCallBtn" class="btn btn-dark" href="#">📞 Appeler</a>
+        <button type="button" class="btn btn-gold" id="rappelToggleMsgBtn">💬 Message</button>
+      </div>
+      <div id="rappelMsgPanel" style="display:none; gap:8px;" class="guest-box">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="rappelTypeChips"></div>
+        <textarea id="rappelMsgText" rows="4"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="rappelCopyBtn">Copier</button>
+          <a id="rappelWaBtn" class="btn btn-save" target="_blank" rel="noopener">Envoyer WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Historique Client (Historique uniquement) -->
+  <div id="clientModal" class="backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="clientModalTitle" style="margin:0; font-size:15.5px;">Historique cliente</h3>
+        <button type="button" class="icon-btn" id="closeClientBtn">✕</button>
+      </div>
+      <div id="clientContactBar" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      <div id="clientHistoryList" style="display:grid; gap:7px;"></div>
+    </div>
+  </div>
+
   <!-- Modal Passager Rapide -->
   <div id="passagerModal" class="backdrop">
     <form id="passagerForm" class="modal" style="max-width:460px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:15.5px;">Nouveau RDV Passager</h3>
-        <button type="button" class="icon-btn" id="closePassagerBtn">✕</button>
-      </div>
-      <label style="display:flex; align-items:center; gap:8px; color:var(--ink); cursor:pointer;">
-        <input type="checkbox" id="passagerHasName" style="width:auto;" onchange="togglePassagerName()" />
-        Ajouter le nom du client
-      </label>
-      <label id="passagerNameWrap" style="display:none;">
-        Nom du client
-        <input type="text" id="passagerNameInput" placeholder="Ex. Amira" />
-      </label>
+      <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:15.5px;">Nouveau RDV Passager</h3><button type="button" class="icon-btn" id="closePassagerBtn">✕</button></div>
+      <label style="display:flex; align-items:center; gap:8px; color:var(--ink); cursor:pointer;"><input type="checkbox" id="passagerHasName" style="width:auto;" onchange="togglePassagerName()" />Ajouter le nom du client</label>
+      <label id="passagerNameWrap" style="display:none;">Nom du client<input type="text" id="passagerNameInput" placeholder="Ex. Amira" /></label>
       <label>Prestation<select id="passagerServiceSelect" required onchange="onPassagerServiceChange()"></select></label>
-      <div class="row-2">
-        <label>Heure de début<input type="time" id="passagerTime" value="10:30" required /></label>
-        <label>Tarif (DT)<input type="number" step="0.5" id="passagerPrice" required /></label>
-      </div>
+      <div class="row-2"><label>Heure de début<input type="time" id="passagerTime" value="10:30" required /></label><label>Tarif (DT)<input type="number" step="0.5" id="passagerPrice" required /></label></div>
       <div class="modal-actions"><div class="right-actions"><button type="button" class="btn" id="cancelPassagerBtn">Annuler</button><button type="submit" class="btn btn-save">Enregistrer</button></div></div>
     </form>
   </div>
@@ -478,19 +487,6 @@
     </form>
   </div>
 
-  <!-- Modal Client -->
-  <div id="clientModal" class="backdrop">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;"><h3 id="clientModalTitle" style="margin:0; font-size:15.5px;">Fiche cliente</h3><button type="button" class="icon-btn" id="closeClientBtn">✕</button></div>
-      <div id="clientContactBar" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-      <label>Modèle de message<select id="msgTemplateSelect"></select></label>
-      <label>Message personnalisé<textarea id="customMsgText" rows="4"></textarea></label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn" id="copyMsgBtn">Copier</button><a class="btn btn-primary" id="waSendLink" target="_blank" rel="noopener">Envoyer WhatsApp</a></div>
-      <div style="font-size:12px; font-weight:700; color:var(--muted);">Historique des prestations</div>
-      <div id="clientHistoryList" style="display:grid; gap:7px;"></div>
-    </div>
-  </div>
-
   <!-- Modal Collaboratrice -->
   <div id="staffModal" class="backdrop">
     <form id="staffForm" class="modal">
@@ -556,30 +552,14 @@
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
 
-    // Custom In-App Confirm Helper
     function showAppConfirm({ title, message, okLabel = "OK, confirmer", danger = false }) {
       return new Promise((resolve) => {
-        const bd = document.getElementById("appConfirmModal");
-        const icon = document.getElementById("confirmIcon");
-        const okBtn = document.getElementById("confirmOkBtn");
-        const cancelBtn = document.getElementById("confirmCancelBtn");
-        document.getElementById("confirmTitle").textContent = title;
-        document.getElementById("confirmMessage").textContent = message;
-        icon.textContent = danger ? "!" : "✓";
-        icon.className = danger ? "confirm-icon warn" : "confirm-icon";
-        okBtn.textContent = okLabel;
-        okBtn.className = danger ? "btn btn-danger" : "btn btn-save";
-        okBtn.style.flex = "1"; okBtn.style.justifyContent = "center"; okBtn.style.height = "40px";
-
-        const cleanup = (val) => {
-          closeBackdrop(bd);
-          okBtn.onclick = null;
-          cancelBtn.onclick = null;
-          resolve(val);
-        };
-        okBtn.onclick = () => cleanup(true);
-        cancelBtn.onclick = () => cleanup(false);
-        openBackdrop(bd);
+        const bd = document.getElementById("appConfirmModal"), icon = document.getElementById("confirmIcon"), okBtn = document.getElementById("confirmOkBtn"), cancelBtn = document.getElementById("confirmCancelBtn");
+        document.getElementById("confirmTitle").textContent = title; document.getElementById("confirmMessage").textContent = message;
+        icon.textContent = danger ? "!" : "✓"; icon.className = danger ? "confirm-icon warn" : "confirm-icon";
+        okBtn.textContent = okLabel; okBtn.className = danger ? "btn btn-danger" : "btn btn-save"; okBtn.style.flex = "1"; okBtn.style.justifyContent = "center"; okBtn.style.height = "40px";
+        const cleanup = (val) => { closeBackdrop(bd); okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
+        okBtn.onclick = () => cleanup(true); cancelBtn.onclick = () => cleanup(false); openBackdrop(bd);
       });
     }
 
@@ -607,28 +587,21 @@
       errEl.textContent = "";
       if (uname === (authConfig.adminUser || "admin").toLowerCase() && pass === (authConfig.adminPass || "1234")) {
         sessionUser = { id: "admin", name: authConfig.adminUser || "admin", role: "admin" };
-        sessionStorage.setItem("ms_session", JSON.stringify(sessionUser));
-        applyRolePermissions(); loadData(); return;
+        sessionStorage.setItem("ms_session", JSON.stringify(sessionUser)); applyRolePermissions(); loadData(); return;
       }
       if (!staffList.length) { const { data: st } = await sb.from("staff").select("*"); staffList = st || []; }
       const matchedStaff = staffList.find(s => (s.name || "").trim().toLowerCase() === uname && s.is_active !== false);
       const expectedPass = matchedStaff ? (authConfig.staffAccounts?.[matchedStaff.id]?.password || "1234") : null;
       if (matchedStaff && pass === expectedPass) {
         sessionUser = { id: matchedStaff.id, name: matchedStaff.name, role: "stylist" };
-        sessionStorage.setItem("ms_session", JSON.stringify(sessionUser));
-        applyRolePermissions(); loadData(); return;
+        sessionStorage.setItem("ms_session", JSON.stringify(sessionUser)); applyRolePermissions(); loadData(); return;
       }
       errEl.textContent = "Nom d'utilisateur ou mot de passe incorrect.";
     };
 
     document.getElementById("logoutBtn").onclick = () => { sessionUser = null; sessionStorage.removeItem("ms_session"); document.getElementById("loginPassword").value = ""; applyRolePermissions(); };
 
-    function getAllowedStaffIdsForSession() {
-      if (!sessionUser || isAdmin()) return null;
-      const acc = authConfig.staffAccounts?.[sessionUser.id] || {};
-      return new Set([sessionUser.id, ...(Array.isArray(acc.visibleStaffIds) ? acc.visibleStaffIds : [])]);
-    }
-
+    function getAllowedStaffIdsForSession() { if (!sessionUser || isAdmin()) return null; const acc = authConfig.staffAccounts?.[sessionUser.id] || {}; return new Set([sessionUser.id, ...(Array.isArray(acc.visibleStaffIds) ? acc.visibleStaffIds : [])]); }
     function closeMobileDrawer() { document.body.classList.remove("mobile-open"); }
     document.getElementById("sidebarBackdrop").onclick = closeMobileDrawer;
     document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
@@ -646,10 +619,7 @@
       const el = document.getElementById("pageTitle");
       el.textContent = currentView === "calendar" ? (getDayLabelFr(datePicker.value) ? `Agenda — ${getDayLabelFr(datePicker.value)}` : "Agenda") : (TITLES[currentView] || "");
       document.getElementById("agendaControls").style.display = currentView === "calendar" ? "flex" : "none";
-      if (sessionUser) {
-        document.getElementById("openApptBtn").style.display = isAdmin() ? "" : "none";
-        document.getElementById("openPassagerBtn").style.display = isAdmin() ? "none" : "";
-      }
+      if (sessionUser) { document.getElementById("openApptBtn").style.display = isAdmin() ? "" : "none"; document.getElementById("openPassagerBtn").style.display = isAdmin() ? "none" : ""; }
     }
 
     document.querySelectorAll(".backdrop").forEach(bd => bd.addEventListener("click", (e) => { if (e.target === bd && bd.id !== "appConfirmModal") closeBackdrop(bd); }));
@@ -703,106 +673,85 @@
     function buildServiceOptionsHtml(selectedId = "", includePlaceholder = true) { const ph = includePlaceholder ? `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une prestation</option>` : ""; return ph + servicesList.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`).join(""); }
     function buildStaffOptionsHtml(selectedId = "") { const active = staffList.filter(s => s.is_active !== false); return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join(""); }
 
-    window.togglePassagerName = () => {
-      const hasName = document.getElementById("passagerHasName").checked;
-      document.getElementById("passagerNameWrap").style.display = hasName ? "grid" : "none";
-      if (hasName) document.getElementById("passagerNameInput").focus();
-      else document.getElementById("passagerNameInput").value = "";
+    // Rappel Modal (Appel + Message + choix type)
+    const rappelModal = document.getElementById("rappelModal");
+    document.getElementById("closeRappelBtn").onclick = () => closeBackdrop(rappelModal);
+    window.openRappelModal = ({ name, phone, service, date, time, staff }) => {
+      const cleanPhone = (phone || "").replace(/[^0-9]/g, "");
+      const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
+      document.getElementById("rappelClientTitle").textContent = name || "Client";
+      const callBtn = document.getElementById("rappelCallBtn");
+      callBtn.href = cleanPhone ? `tel:${cleanPhone}` : "#";
+      callBtn.style.opacity = cleanPhone ? "1" : ".45";
+
+      const panel = document.getElementById("rappelMsgPanel");
+      panel.style.display = "none";
+
+      let activeIdx = 0;
+      const chipsWrap = document.getElementById("rappelTypeChips");
+      const txtEl = document.getElementById("rappelMsgText");
+      const waBtn = document.getElementById("rappelWaBtn");
+
+      const renderMsg = () => {
+        const tpl = templates[activeIdx]?.text || "";
+        const msg = tpl.replaceAll("{name}", name || "").replaceAll("{service}", service || "votre soin").replaceAll("{date}", date || "").replaceAll("{time}", time || "").replaceAll("{staff}", staff || "");
+        txtEl.value = msg;
+        waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#";
+        waBtn.style.opacity = waPhone ? "1" : ".45";
+        chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="opt-chip ${i === activeIdx ? "active" : ""}" onclick="window.__setRappelTpl(${i})">${t.label}</button>`).join("");
+      };
+      window.__setRappelTpl = (i) => { activeIdx = i; renderMsg(); };
+      txtEl.oninput = () => { waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(txtEl.value)}` : "#"; };
+      document.getElementById("rappelToggleMsgBtn").onclick = () => { panel.style.display = panel.style.display === "none" ? "grid" : "none"; renderMsg(); };
+      document.getElementById("rappelCopyBtn").onclick = () => { navigator.clipboard?.writeText(txtEl.value); alert("Copié."); };
+      renderMsg();
+      openBackdrop(rappelModal);
     };
 
-    const passagerModal = document.getElementById("passagerModal");
-    document.getElementById("closePassagerBtn").onclick = () => closeBackdrop(passagerModal);
-    document.getElementById("cancelPassagerBtn").onclick = () => closeBackdrop(passagerModal);
-    document.getElementById("openPassagerBtn").onclick = () => {
-      document.getElementById("passagerForm").reset();
-      document.getElementById("passagerHasName").checked = false;
-      document.getElementById("passagerNameWrap").style.display = "none";
-      document.getElementById("passagerTime").value = "10:30";
-      document.getElementById("passagerServiceSelect").innerHTML = buildServiceOptionsHtml("", true);
-      document.getElementById("passagerPrice").value = "";
-      openBackdrop(passagerModal);
-    };
-    window.onPassagerServiceChange = () => {
-      const s = servicesList.find(x => x.id === document.getElementById("passagerServiceSelect").value);
-      if (s) document.getElementById("passagerPrice").value = Number(s.price || 0).toFixed(1);
-    };
+    window.togglePassagerName = () => { const hasName = document.getElementById("passagerHasName").checked; document.getElementById("passagerNameWrap").style.display = hasName ? "grid" : "none"; if (hasName) document.getElementById("passagerNameInput").focus(); else document.getElementById("passagerNameInput").value = ""; };
+    const passagerModal = document.getElementById("passagerModal"); document.getElementById("closePassagerBtn").onclick = () => closeBackdrop(passagerModal); document.getElementById("cancelPassagerBtn").onclick = () => closeBackdrop(passagerModal);
+    document.getElementById("openPassagerBtn").onclick = () => { document.getElementById("passagerForm").reset(); document.getElementById("passagerHasName").checked = false; document.getElementById("passagerNameWrap").style.display = "none"; document.getElementById("passagerTime").value = "10:30"; document.getElementById("passagerServiceSelect").innerHTML = buildServiceOptionsHtml("", true); document.getElementById("passagerPrice").value = ""; openBackdrop(passagerModal); };
+    window.onPassagerServiceChange = () => { const s = servicesList.find(x => x.id === document.getElementById("passagerServiceSelect").value); if (s) document.getElementById("passagerPrice").value = Number(s.price || 0).toFixed(1); };
     document.getElementById("passagerForm").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!sessionUser || isAdmin()) return;
-      const srvId = document.getElementById("passagerServiceSelect").value;
-      const srv = servicesList.find(x => x.id === srvId);
-      if (!srv) return alert("Choisissez une prestation.");
-      const hasName = document.getElementById("passagerHasName").checked;
-      const customName = hasName ? document.getElementById("passagerNameInput").value.trim() : "";
-      const clientLabel = customName || "Client passager";
-      const day = datePicker.value, timeVal = document.getElementById("passagerTime").value || "10:30";
-      const price = Number(document.getElementById("passagerPrice").value) || Number(srv.price || 0);
+      e.preventDefault(); if (!sessionUser || isAdmin()) return;
+      const srvId = document.getElementById("passagerServiceSelect").value, srv = servicesList.find(x => x.id === srvId); if (!srv) return alert("Choisissez une prestation.");
+      const hasName = document.getElementById("passagerHasName").checked, customName = hasName ? document.getElementById("passagerNameInput").value.trim() : "", clientLabel = customName || "Client passager";
+      const day = datePicker.value, timeVal = document.getElementById("passagerTime").value || "10:30", price = Number(document.getElementById("passagerPrice").value) || Number(srv.price || 0);
       const startAt = new Date(`${day}T${timeVal}:00`), endAt = new Date(startAt.getTime() + Number(srv.duration_minutes || 60) * 60000);
-      try {
-        const clientId = await getOrCreateClient(clientLabel, null, false);
-        const { data: ins, error } = await sb.from("appointments").insert({ client_id: clientId, staff_id: sessionUser.id, service_id: srv.id, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price, status: "booked" }).select().single();
-        if (error) return alert(error.message);
-        if (ins?.id) { const mObj = { serviceIds: [srv.id], addons: [], memberDisplayName: clientLabel }; apptMeta[ins.id] = mObj; saveApptMeta(); await trySyncNotesMeta(ins.id, mObj); }
-        closeBackdrop(passagerModal); loadData();
-      } catch (err) { alert(err.message); }
+      try { const clientId = await getOrCreateClient(clientLabel, null, false); const { data: ins, error } = await sb.from("appointments").insert({ client_id: clientId, staff_id: sessionUser.id, service_id: srv.id, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price, status: "booked" }).select().single(); if (error) return alert(error.message); if (ins?.id) { const mObj = { serviceIds: [srv.id], addons: [], memberDisplayName: clientLabel }; apptMeta[ins.id] = mObj; saveApptMeta(); await trySyncNotesMeta(ins.id, mObj); } closeBackdrop(passagerModal); loadData(); } catch (err) { alert(err.message); }
     };
 
     const detailModal = document.getElementById("apptDetailModal"); document.getElementById("closeDetailBtn").onclick = () => closeBackdrop(detailModal);
     window.openApptDetail = (id) => {
       const a = allAppointmentsList.find(x => x.id === id); if (!a) return;
-      const client = a.clients, name = a.memberDisplayName || client?.full_name || "Client passager", phone = client?.phone || "", cleanPhone = phone.replace(/[^0-9]/g, ""), waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
+      const client = a.clients, name = a.memberDisplayName || client?.full_name || "Client passager", phone = client?.phone || "", cleanPhone = phone.replace(/[^0-9]/g, "");
       document.getElementById("detailAvatar").textContent = name.slice(0, 2).toUpperCase(); document.getElementById("detailClientName").textContent = name; document.getElementById("detailPhoneText").textContent = phone || "Sans numéro";
       const callBtn = document.getElementById("detailCallBtn"); callBtn.href = cleanPhone ? `tel:${cleanPhone}` : "#"; callBtn.style.opacity = cleanPhone ? "1" : ".45";
       const d = new Date(a.start_at), timeStr = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      const tplMsg = (templates[0]?.text || "").replaceAll("{name}", name).replaceAll("{service}", a.services?.name || "votre soin").replaceAll("{date}", d.toLocaleDateString("fr-FR")).replaceAll("{time}", timeStr).replaceAll("{staff}", a.staff?.name || "");
-      const waBtn = document.getElementById("detailWaBtn"); waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(tplMsg)}` : "#"; waBtn.style.opacity = waPhone ? "1" : ".45";
+      document.getElementById("detailRappelBtn").onclick = () => openRappelModal({ name, phone, service: a.services?.name || "votre soin", date: d.toLocaleDateString("fr-FR"), time: timeStr, staff: a.staff?.name || "" });
       const hist = allAppointmentsList.filter(x => x.client_id === a.client_id), prev = hist.find(x => x.id !== a.id);
       document.getElementById("detailLastVisit").textContent = prev ? new Date(prev.start_at).toLocaleDateString("fr-FR") : "Première visite";
       document.getElementById("detailDateTitle").textContent = d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
       document.getElementById("detailTimeSub").textContent = `${timeStr} · ${a.staff?.name || ""}`;
       document.getElementById("detailStatusBadge").textContent = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé");
 
-      const actionBox = document.getElementById("detailActionBox");
-      const lockedBanner = document.getElementById("detailPaidLockedBanner");
-      const priceEditor = document.getElementById("detailPriceEditor");
-      const finalPriceInp = document.getElementById("detailFinalPriceInput");
+      const actionBox = document.getElementById("detailActionBox"), lockedBanner = document.getElementById("detailPaidLockedBanner"), priceEditor = document.getElementById("detailPriceEditor"), finalPriceInp = document.getElementById("detailFinalPriceInput");
       finalPriceInp.value = Number(a.price || 0).toFixed(1);
-
-      // Lock for staff once paid; admin can always edit
       const isLockedForStaff = !isAdmin() && a.status === "completed";
-      if (isLockedForStaff) {
-        actionBox.style.display = "none";
-        lockedBanner.style.display = "flex";
-      } else {
-        actionBox.style.display = "grid";
-        lockedBanner.style.display = a.status === "completed" ? "flex" : "none";
-        priceEditor.style.display = a.status === "completed" && isAdmin() ? "flex" : "none";
-      }
+      if (isLockedForStaff) { actionBox.style.display = "none"; lockedBanner.style.display = "flex"; }
+      else { actionBox.style.display = "grid"; lockedBanner.style.display = a.status === "completed" ? "flex" : "none"; priceEditor.style.display = a.status === "completed" && isAdmin() ? "flex" : "none"; }
 
-      document.getElementById("detailMarkPaidBtn").onclick = () => {
-        priceEditor.style.display = "flex";
-        finalPriceInp.focus();
-      };
+      document.getElementById("detailMarkPaidBtn").onclick = () => { priceEditor.style.display = "flex"; finalPriceInp.focus(); };
       document.getElementById("detailSavePaidBtn").onclick = async () => {
-        const finalPrice = Number(finalPriceInp.value);
-        if (Number.isNaN(finalPrice) || finalPrice < 0) return alert("Prix invalide.");
-        const ok = await showAppConfirm({
-          title: "Confirmer le paiement",
-          message: `Valider ${name} comme Payé pour un montant de ${finalPrice.toFixed(1)} DT ?` + (isAdmin() ? "" : " Une fois confirmé, seul l'admin peut modifier."),
-          okLabel: "OK, confirmer"
-        });
+        const finalPrice = Number(finalPriceInp.value); if (Number.isNaN(finalPrice) || finalPrice < 0) return alert("Prix invalide.");
+        const ok = await showAppConfirm({ title: "Confirmer le paiement", message: `Valider ${name} comme Payé pour ${finalPrice.toFixed(1)} DT ?`, okLabel: "OK, confirmer" });
         if (!ok) return;
         const { error } = await sb.from("appointments").update({ status: "completed", price: finalPrice }).eq("id", a.id);
         if (error) return alert(error.message);
         closeBackdrop(detailModal); loadData();
       };
       document.getElementById("detailMarkNoShowBtn").onclick = async () => {
-        const ok = await showAppConfirm({
-          title: "Marquer pas venue",
-          message: `Confirmer que ${name} n'est pas venue à ce rendez-vous ?`,
-          okLabel: "Confirmer",
-          danger: true
-        });
+        const ok = await showAppConfirm({ title: "Marquer pas venue", message: `Confirmer que ${name} n'est pas venue ?`, okLabel: "Confirmer", danger: true });
         if (!ok) return;
         const { error } = await sb.from("appointments").update({ status: "cancelled" }).eq("id", a.id);
         if (error) return alert(error.message);
@@ -871,12 +820,25 @@
     window.openEditCat = (oldName = "") => { document.getElementById("catOldName").value = oldName; document.getElementById("catModalTitle").textContent = oldName ? "Modifier la catégorie" : "Nouvelle catégorie"; document.getElementById("catNameInput").value = oldName; document.getElementById("deleteCatBtn").style.display = (oldName && oldName !== "Autre") ? "inline-flex" : "none"; openBackdrop(catModal); };
     document.getElementById("catForm").onsubmit = async (e) => { e.preventDefault(); const oldName = document.getElementById("catOldName").value, newName = document.getElementById("catNameInput").value.trim(); if (!newName) return; if (oldName && oldName !== newName) { categoriesList = categoriesList.map(c => c === oldName ? newName : c); Object.keys(serviceCategoryMap).forEach(k => { if (serviceCategoryMap[k] === oldName) serviceCategoryMap[k] = newName; }); saveSrvCatMap(); for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) await sb.from("services").update({ category: newName }).eq("id", s.id); } else if (!categoriesList.includes(newName)) categoriesList.push(newName); saveCategories(); closeBackdrop(catModal); loadData(); };
     document.getElementById("deleteCatBtn").onclick = async () => { const oldName = document.getElementById("catOldName").value; if (!oldName || oldName === "Autre") return; categoriesList = categoriesList.filter(c => c !== oldName); if (!categoriesList.includes("Autre")) categoriesList.push("Autre"); saveCategories(); Object.keys(serviceCategoryMap).forEach(k => { if (serviceCategoryMap[k] === oldName) serviceCategoryMap[k] = "Autre"; }); saveSrvCatMap(); for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) await sb.from("services").update({ category: "Autre" }).eq("id", s.id); closeBackdrop(catModal); loadData(); };
+
     function renderClients() { const el = document.getElementById("view-clients"); if (!document.getElementById("clientsList")) { el.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"><input type="text" id="clientSearch" placeholder="Rechercher nom ou téléphone..." oninput="renderClientsList()" style="max-width:240px;" /><input type="date" id="clientDayFilter" onchange="this.dataset.manual='1'; renderClientsList()" style="width:auto;" /><select id="clientAttendanceFilter" onchange="renderClientsList()" style="width:auto;"><option value="all">Tous</option><option value="visited">Venus</option><option value="not_visited">Non venus</option></select><button type="button" class="btn" onclick="const d=document.getElementById('clientDayFilter'); d.value=''; d.dataset.manual='1'; renderClientsList();">Tout</button><button type="button" class="btn" onclick="toggleSelectAllClients()">Tout sélectionner</button><button type="button" class="btn btn-danger" id="deleteSelectedClientsBtn" onclick="deleteSelectedClients()">Supprimer (0)</button></div><div id="clientsList" class="clients-list"></div>`; document.getElementById("clientDayFilter").value = datePicker.value; } renderClientsList(); }
     window.toggleSelectAllClients = () => { const v = getFilteredClients(), all = v.length && v.every(c => selectedClientIds.has(c.id)); if (all) v.forEach(c => selectedClientIds.delete(c.id)); else v.forEach(c => selectedClientIds.add(c.id)); renderClientsList(); };
     window.toggleClientSelection = (id, checked) => { if (checked) selectedClientIds.add(id); else selectedClientIds.delete(id); updateDeleteSelectedBtn(); };
     function updateDeleteSelectedBtn() { const b = document.getElementById("deleteSelectedClientsBtn"); if (b) b.textContent = `Supprimer (${selectedClientIds.size})`; }
     function getFilteredClients() { const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim(), day = document.getElementById("clientDayFilter")?.value || "", att = document.getElementById("clientAttendanceFilter")?.value || "all", stats = {}; allAppointmentsList.forEach(a => { if (a.client_id && a.status !== "cancelled") stats[a.client_id] = (stats[a.client_id] || 0) + 1; }); return clientsList.filter(c => { if (!((c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q))) return false; if (!day || att === "all") return true; const has = allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day); return att === "visited" ? has : !has; }).sort((a, b) => (stats[b.id] || 0) - (stats[a.id] || 0)); }
-    window.renderClientsList = () => { const day = document.getElementById("clientDayFilter")?.value || ""; document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => { const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length, visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day) : false, phone = (c.phone || "").replace(/[^0-9]/g, ""); return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:12px;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">Appeler</a>` : ""}<button class="btn btn-gold" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`; }).join("") || `<div class="card">Aucune cliente.</div>`; updateDeleteSelectedBtn(); };
+    window.renderClientsList = () => {
+      const day = document.getElementById("clientDayFilter")?.value || "";
+      document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => {
+        const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length;
+        const visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day) : false;
+        const phone = (c.phone || "").replace(/[^0-9]/g, "");
+        const lastA = allAppointmentsList.find(a => a.client_id === c.id);
+        const ld = lastA ? new Date(lastA.start_at) : null;
+        return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:12px;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">Appeler</a>` : ""}<button type="button" class="btn btn-gold" onclick="openRappelModal({ name: '${(c.full_name || "").replace(/'/g, "\\'")}', phone: '${(c.phone || "").replace(/'/g, "\\'")}', service: '${(lastA?.services?.name || "votre soin").replace(/'/g, "\\'")}', date: '${ld ? ld.toLocaleDateString("fr-FR") : ""}', time: '${ld ? ld.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""}', staff: '${(lastA?.staff?.name || "").replace(/'/g, "\\'")}' })">Rappel</button><button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`;
+      }).join("") || `<div class="card">Aucune cliente.</div>`;
+      updateDeleteSelectedBtn();
+    };
+
     function renderDashboard() { const el = document.getElementById("view-dashboard"); if (!document.getElementById("dashPeriod")) { el.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"><select id="dashPeriod" onchange="renderDashboardList()" style="width:auto;"><option value="day">Jour</option><option value="week">7 jours</option><option value="month">Mois</option></select><input type="date" id="dashDate" onchange="renderDashboardList()" style="width:auto;" /><select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();" style="width:auto;"></select></div><div id="dashKpis" class="kpi-grid"></div><div id="dashStaffSummary" class="staff-summary-grid"></div><div id="dashRows" class="clients-list"></div>`; document.getElementById("dashDate").value = datePicker.value; } const sel = document.getElementById("dashStaffSelect"); if (sel) sel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join(""); renderDashboardList(); }
     window.setDashStatusFilter = (st) => { dashStatusFilter = dashStatusFilter === st ? "all" : st; renderDashboardList(); };
     window.renderDashboardList = () => { const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`); const periodRows = allAppointmentsList.filter(a => { if (a.status === "cancelled") return false; const dStr = String(a.start_at).slice(0, 10); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === baseDate.slice(0, 7); }); const baseFiltered = dashStaffFilter === "all" ? periodRows : periodRows.filter(a => a.staff_id === dashStaffFilter); const done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked"), rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0); const counts = {}; baseFiltered.forEach(a => (a.multiServices || [a.services]).filter(Boolean).forEach(s => counts[s.name] = (counts[s.name] || 0) + 1)); const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]; document.getElementById("dashKpis").innerHTML = `<button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')"><span class="kpi-label">Recette (Payé)</span><span class="kpi-value">${rev.toFixed(1)} DT</span><span class="kpi-sub">Prévu : ${exp.toFixed(1)} DT</span></button><button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')"><span class="kpi-label">Pas venue / RDV</span><span class="kpi-value">${booked.length} / ${baseFiltered.length}</span><span class="kpi-sub">${new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size} client(s)</span></button><button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')"><span class="kpi-label">Payés</span><span class="kpi-value">${done.length}</span><span class="kpi-sub">Tout voir</span></button><div class="kpi-card" style="cursor:default;"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:15px;">${top ? `${top[0]} (${top[1]})` : "—"}</span></div>`; document.getElementById("dashStaffSummary").innerHTML = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<div class="staff-sum-card ${dashStaffFilter === st.id ? "active" : ""}" onclick="dashStaffFilter = '${dashStaffFilter === st.id ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();"><div style="display:flex; justify-content:space-between;"><strong>${st.name}</strong><span class="tag">${stRows.filter(a => a.status === "booked").length} prévu</span></div><strong style="font-size:15px; color:var(--brand);">${stDone.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(1)} DT</strong></div>`; }).join(""); const shown = dashStatusFilter === "all" ? baseFiltered : baseFiltered.filter(a => a.status === dashStatusFilter); document.getElementById("dashRows").innerHTML = shown.map(a => { const d = new Date(a.start_at); return `<div class="dash-row" onclick="openApptDetail('${a.id}')"><div><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${(a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation"}</div><div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div><div class="dash-right"><strong>${Number(a.price || 0).toFixed(1)} DT</strong><span class="tag">${a.status === "completed" ? "Payé" : "Réservé"}</span></div></div>`; }).join("") || `<div class="card">Aucune activité.</div>`; };
@@ -885,8 +847,20 @@
     window.saveTemplates = () => { localStorage.setItem("ms_templates", JSON.stringify(templates)); alert("Enregistré."); };
 
     const clientModal = document.getElementById("clientModal"); document.getElementById("closeClientBtn").onclick = () => closeBackdrop(clientModal);
-    window.openClientFiche = (clientId) => { const client = clientsList.find(c => c.id === clientId); if (!client) return; document.getElementById("clientModalTitle").textContent = client.full_name; const phone = (client.phone || "").replace(/[^0-9]/g, ""); document.getElementById("clientContactBar").innerHTML = phone ? `<a class="btn" href="tel:${phone}">📞 ${client.phone}</a>` : `<span class="tag">Sans numéro</span>`; const hist = allAppointmentsList.filter(a => a.client_id === clientId), sel = document.getElementById("msgTemplateSelect"); sel.innerHTML = templates.map((t, i) => `<option value="${i}">${t.label}</option>`).join(""); const buildMsg = () => { const d = hist[0] ? new Date(hist[0].start_at) : null; const msg = (templates[Number(sel.value) || 0]?.text || "").replaceAll("{name}", client.full_name || "").replaceAll("{service}", hist[0]?.services?.name || "votre soin").replaceAll("{date}", d ? d.toLocaleDateString("fr-FR") : "").replaceAll("{time}", d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "").replaceAll("{staff}", hist[0]?.staff?.name || ""); document.getElementById("customMsgText").value = msg; const wa = phone.startsWith("216") ? phone : (phone ? "216" + phone : ""); document.getElementById("waSendLink").href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : "#"; }; sel.onchange = buildMsg; buildMsg(); document.getElementById("clientHistoryList").innerHTML = hist.map(h => { const d = new Date(h.start_at); return `<div class="history-item"><div><strong>${(h.multiServices || []).map(s => s.name).join(" + ") || h.services?.name || "Soin"}</strong> · ${h.staff?.name || ""}<br/><span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div style="text-align:right;"><span class="tag">${h.status === "completed" ? "Payé" : (h.status === "cancelled" ? "Pas venue" : "Réservé")}</span><br/><strong>${h.price} DT</strong></div></div>`; }).join("") || `<div class="tag">Aucun historique.</div>`; openBackdrop(clientModal); };
-    document.getElementById("copyMsgBtn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("customMsgText").value); alert("Copié."); };
+    window.openClientFiche = (clientId) => {
+      const client = clientsList.find(c => c.id === clientId); if (!client) return;
+      document.getElementById("clientModalTitle").textContent = client.full_name;
+      const phone = (client.phone || "").replace(/[^0-9]/g, "");
+      document.getElementById("clientContactBar").innerHTML = phone ? `<span class="tag">📞 ${client.phone}</span>` : `<span class="tag">Sans numéro</span>`;
+      const hist = allAppointmentsList.filter(a => a.client_id === clientId);
+      document.getElementById("clientHistoryList").innerHTML = hist.map(h => {
+        const d = new Date(h.start_at);
+        const stLabel = h.status === "completed" ? "Payé" : (h.status === "cancelled" ? "Pas venue" : "Réservé");
+        const srvLabel = (h.multiServices || []).map(s => s.name).join(" + ") || h.services?.name || "Soin";
+        return `<div class="history-item"><div><strong>${srvLabel}</strong> · ${h.staff?.name || ""}<br/><span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div style="text-align:right;"><span class="tag">${stLabel}</span><br/><strong>${Number(h.price || 0).toFixed(1)} DT</strong></div></div>`;
+      }).join("") || `<div class="tag">Aucun historique.</div>`;
+      openBackdrop(clientModal);
+    };
 
     const apptModal = document.getElementById("apptModal");
     function openNewAppt({ staffId = "", date = datePicker.value, time = "10:30" } = {}) { document.getElementById("apptId").value = ""; document.getElementById("apptModalTitle").textContent = "Nouveau rendez-vous"; document.getElementById("apptForm").reset(); document.getElementById("apptDate").value = date; document.getElementById("startTime").value = time; matchedClientId = null; activePresetSubIds = new Set(); extraQuickOptions = []; document.getElementById("matchedClientBadge").style.display = "none"; document.getElementById("apptHistoryBtn").style.display = "none"; document.getElementById("deleteApptBtn").style.display = "none"; populateStaffSelect(true); if (staffId && staffId !== "all") document.getElementById("staffSelect").value = staffId; setSoloServiceRows([""]); onPhoneInput(); openBackdrop(apptModal); }
