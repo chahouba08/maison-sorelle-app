@@ -71,6 +71,7 @@
       font-size: 14px;
       flex-shrink: 0;
     }
+    .icon-btn:hover { background: var(--surface-2); }
     .nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .nav-item {
       border: 0;
@@ -217,7 +218,7 @@
       display: grid;
       gap: 8px;
     }
-    .cat-block { margin-bottom: 22px; }
+    .cat-block { margin-bottom: 20px; }
     .cat-head {
       display: flex;
       justify-content: space-between;
@@ -239,7 +240,10 @@
       display: grid;
       gap: 8px;
       margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
     }
+    .srv-item:hover { border-color: var(--ink); background: #FAFAFA; }
     .srv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .sub-srv-list { display: grid; gap: 5px; padding-left: 12px; border-left: 2px solid var(--line); }
     .sub-srv-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
@@ -884,11 +888,8 @@
           .subscribe();
       } catch {}
 
-      // Polling léger de secours pour garantir l'affichage instantané entre PC et téléphone
       setInterval(() => {
-        if (!anyModalOpen() && document.visibilityState === "visible") {
-          loadData();
-        }
+        if (!anyModalOpen() && document.visibilityState === "visible") loadData();
       }, 4500);
     }
 
@@ -1371,12 +1372,11 @@
       let html = `<div style="margin-bottom:14px;"><button class="btn btn-primary" onclick="openEditStaff()">+ Ajouter une collaboratrice</button></div><div class="grid-cards">`;
       staffList.forEach(s => {
         html += `
-          <div class="card">
+          <div class="card" onclick="openEditStaff('${s.id}')" style="cursor:pointer;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>${s.name}</strong>
               <span class="pill" style="background:${s.is_active === false ? "#9CA3AF" : (s.color || "#111827")}">${s.is_active === false ? "Inactive" : s.role}</span>
             </div>
-            <button class="btn" onclick="openEditStaff('${s.id}')">Modifier</button>
           </div>`;
       });
       el.innerHTML = html + `</div>`;
@@ -1401,7 +1401,16 @@
 
       Object.keys(groups).forEach(cat => {
         const items = groups[cat];
-        html += `<div class="cat-block"><div class="cat-head"><span>${cat} (${items.length})</span><button class="btn" onclick="openEditCat('${cat.replace(/'/g, "\\'")}')">Renommer / Supprimer</button></div>`;
+        const safeCat = cat.replace(/'/g, "\\'");
+        html += `
+          <div class="cat-block">
+            <div class="cat-head">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span>${cat} (${items.length})</span>
+                <button type="button" class="icon-btn" title="Modifier la catégorie" onclick="openEditCat('${safeCat}')">✎</button>
+              </div>
+            </div>
+        `;
         if (!items.length) {
           html += `<div class="tag" style="margin-bottom:8px;">Aucune prestation dans cette catégorie</div>`;
         } else {
@@ -1416,16 +1425,12 @@
                 `).join("") + `</div>`
               : "";
             html += `
-              <div class="srv-item">
+              <div class="srv-item" onclick="openEditSrv('${s.id}')">
                 <div class="srv-top">
                   <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
                     <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
                     <strong>${s.price} DT</strong>
-                  </div>
-                  <div style="display:flex; gap:8px;">
-                    <button class="btn" onclick="openEditSrv('${s.id}')">Modifier</button>
-                    <button class="btn btn-danger" onclick="deleteServiceById('${s.id}')">Supprimer</button>
                   </div>
                 </div>
                 ${subsHtml}
