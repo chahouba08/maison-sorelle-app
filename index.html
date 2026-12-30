@@ -238,7 +238,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       padding: 20px;
       display: grid;
       gap: 12px;
@@ -246,7 +246,8 @@
       overflow-y: auto;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 100px; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 8px; }
+    .member-grid { display: grid; grid-template-columns: 1.2fr 1fr 130px; gap: 8px; }
     .modal label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
     .right-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
@@ -256,7 +257,7 @@
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
-      .row-2, .row-3, .addon-row { grid-template-columns: 1fr; }
+      .row-2, .row-3, .member-grid, .addon-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -305,7 +306,7 @@
     </main>
   </div>
 
-  <!-- Modal RDV (Solo / Passager + bouton Groupe) -->
+  <!-- Modal RDV -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -370,7 +371,7 @@
     </form>
   </div>
 
-  <!-- Modal / Page dédiée Groupe -->
+  <!-- Modal Groupe dédié -->
   <div id="groupModal" class="backdrop">
     <form id="groupForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -380,7 +381,7 @@
 
       <div class="row-2">
         <label>Responsable du groupe (Client principal)
-          <input type="text" id="groupOwnerName" required placeholder="Ex. Sami" />
+          <input type="text" id="groupOwnerName" required placeholder="Ex. Sami" oninput="syncFirstMemberWithOwner()" />
         </label>
         <label>Téléphone du groupe
           <input type="text" id="groupOwnerPhone" placeholder="Ex. 22123456" />
@@ -389,7 +390,7 @@
 
       <div class="row-3">
         <label>Date<input type="date" id="groupDate" required /></label>
-        <label>Heure début<input type="time" id="groupStartTime" value="10:30" required /></label>
+        <label>Heure début par défaut<input type="time" id="groupStartTime" value="10:30" required /></label>
         <label>Statut
           <select id="groupStatus">
             <option value="booked">Réservé</option>
@@ -399,8 +400,8 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong style="font-size:13px;">Membres du groupe & prestations</strong>
-        <button type="button" class="btn" onclick="addGroupMemberBox()">+ Ajouter un membre</button>
+        <strong style="font-size:13px;">Membres du groupe (heure vide = à la suite)</strong>
+        <button type="button" class="btn" onclick="addGroupMemberBox('')">+ Ajouter un membre</button>
       </div>
       <div id="groupMembersList" style="display:grid; gap:10px;"></div>
 
@@ -744,31 +745,41 @@
       document.getElementById("groupStartTime").value = startTime;
       document.getElementById("groupMembersList").innerHTML = "";
       groupCounter = 0;
-      addGroupMemberBox(ownerName || "Membre 1");
-      addGroupMemberBox("");
+      addGroupMemberBox(ownerName, startTime);
+      addGroupMemberBox("", "");
       apptModal.classList.remove("open");
       groupModal.classList.add("open");
     }
+
+    window.syncFirstMemberWithOwner = () => {
+      const ownerVal = document.getElementById("groupOwnerName").value;
+      const firstBox = document.querySelector("#groupMembersList .guest-box");
+      const firstNameInp = firstBox?.querySelector(".g-member-name");
+      if (firstNameInp && (!firstNameInp.dataset.touched || firstNameInp.value === "")) {
+        firstNameInp.value = ownerVal;
+      }
+    };
 
     document.getElementById("openGroupFromApptBtn").onclick = openGroupModal;
     document.getElementById("closeGroupBtn").onclick = () => groupModal.classList.remove("open");
     document.getElementById("cancelGroupBtn").onclick = () => groupModal.classList.remove("open");
 
-    window.addGroupMemberBox = (defaultName = "") => {
+    window.addGroupMemberBox = (defaultName = "", defaultTime = "") => {
       const idx = groupCounter++;
       const active = staffList.filter(s => s.is_active !== false);
-      const defaultStaffId = active[0]?.id || "";
+      const selectedStaff = document.getElementById("staffSelect").value || active[0]?.id || "";
       const box = document.createElement("div");
       box.className = "guest-box";
       box.dataset.gidx = String(idx);
       box.innerHTML = `
         <div class="guest-head">
-          <span>Membre du groupe</span>
+          <span>${idx === 0 ? "Responsable / Membre principal" : "Membre du groupe"}</span>
           <button type="button" class="btn" onclick="this.closest('.guest-box').remove()">Retirer</button>
         </div>
-        <div class="row-2">
-          <input type="text" class="g-member-name" value="${String(defaultName).replace(/"/g, "&quot;")}" placeholder="Nom (ex. Ahmed)" required />
-          <select class="g-member-staff">${buildStaffOptionsHtml(defaultStaffId)}</select>
+        <div class="member-grid">
+          <input type="text" class="g-member-name" value="${String(defaultName).replace(/"/g, "&quot;")}" placeholder="Nom (ex. Ahmed)" oninput="this.dataset.touched='1'" required />
+          <select class="g-member-staff">${buildStaffOptionsHtml(selectedStaff)}</select>
+          <input type="time" class="g-member-time" value="${defaultTime}" title="Heure (vide = à la suite)" />
         </div>
         <div class="g-member-srvs" style="display:grid; gap:6px;"></div>
         <button type="button" class="btn" style="width:max-content;" onclick="addGroupMemberService(${idx})">+ Prestation</button>
@@ -804,16 +815,19 @@
         const ownerClientId = await getOrCreateClient(ownerName, ownerPhone, false);
         let cursor = new Date(`${gDate}T${gTime}:00`).getTime();
 
-        for (const box of boxes) {
+        for (let i = 0; i < boxes.length; i++) {
+          const box = boxes[i];
           const memberName = box.querySelector(".g-member-name")?.value.trim() || ownerName;
           const staffId = box.querySelector(".g-member-staff")?.value;
+          const customTime = box.querySelector(".g-member-time")?.value;
           const srvIds = [...box.querySelectorAll(".g-member-srv")].map(s => s.value).filter(Boolean);
           const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
           const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
           const price = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
 
-          const startAt = new Date(cursor);
-          const endAt = new Date(cursor + dur * 60000);
+          const startMs = customTime ? new Date(`${gDate}T${customTime}:00`).getTime() : cursor;
+          const startAt = new Date(startMs);
+          const endAt = new Date(startMs + dur * 60000);
 
           const { data: inserted, error } = await sb.from("appointments").insert({
             client_id: ownerClientId,
@@ -827,14 +841,15 @@
 
           if (error) return alert(explainDbError(error.message));
           if (inserted?.id) {
+            const label = memberName === ownerName ? ownerName : `${memberName} par ${ownerName}`;
             apptMeta[inserted.id] = {
               serviceIds: srvIds,
               addons: [],
               groupOwnerName: ownerName,
-              memberDisplayName: `${memberName} par ${ownerName}`
+              memberDisplayName: label
             };
           }
-          cursor = endAt.getTime();
+          if (!customTime) cursor = endAt.getTime();
         }
 
         saveApptMeta();
