@@ -37,9 +37,9 @@
     }
     .login-card {
       width: 100%; max-width: 420px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(18px);
-      border: 1px solid rgba(198, 156, 59, 0.32);
+      border: 1px solid rgba(198, 156, 59, 0.35);
       border-radius: 24px;
       padding: 28px 24px;
       box-shadow: 0 24px 60px rgba(20, 20, 24, 0.08);
@@ -47,9 +47,9 @@
     }
     .login-brand { display: flex; align-items: center; gap: 12px; }
     .login-badge {
-      width: 46px; height: 46px; border-radius: 14px;
-      background: #141418; border: 1px solid var(--gold);
-      display: grid; place-items: center; flex-shrink: 0;
+      width: 54px; height: 54px; border-radius: 14px;
+      background: #0B0B0D; border: 1px solid var(--gold);
+      display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 2px;
     }
     .login-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .04em; }
     .login-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
@@ -67,7 +67,8 @@
     body.collapsed .sidebar { width: var(--sidebar-collapsed-w); }
     .brand { height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
     .brand-box { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .logo-mark { width: 32px; height: 32px; border-radius: 9px; background: #141418; border: 1px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; }
+    .logo-mark { width: 34px; height: 34px; border-radius: 9px; background: #0B0B0D; border: 1px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 1px; }
+    .brand-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
     .brand-title { font-weight: 700; font-size: 12.5px; letter-spacing: .08em; color: var(--ink); white-space: nowrap; overflow: hidden; }
     body.collapsed .brand-title, body.collapsed .nav-label, body.collapsed .sidebar-foot { display: none; }
     .icon-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 9px; width: 32px; height: 32px; cursor: pointer; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
@@ -137,6 +138,7 @@
     .clients-list { display: grid; gap: 7px; }
     .client-row { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .dash-row { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .dash-row:hover { border-color: var(--brand); }
     .dash-staff { font-size: 11.5px; font-weight: 700; color: var(--brand); }
     .dash-client { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 1px; }
     .dash-srv { font-size: 12px; color: var(--muted); margin-top: 1px; }
@@ -150,6 +152,7 @@
     .cat-block { margin-bottom: 16px; }
     .cat-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
     .srv-item { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; display: grid; gap: 6px; margin-bottom: 7px; cursor: pointer; }
+    .srv-item:hover { border-color: var(--brand); }
     .srv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .sub-srv-list { display: grid; gap: 4px; padding-left: 10px; border-left: 2px solid var(--line); }
     .sub-srv-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
@@ -207,10 +210,7 @@
     <form id="loginForm" class="login-card">
       <div class="login-brand">
         <div class="login-badge">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3L14.2 7.2L19 6.6L16.2 10.6L19 14.6L14.2 14L12 18.2L9.8 14L5 14.6L7.8 10.6L5 6.6L9.8 7.2L12 3Z" stroke="#D9B24C" stroke-width="1.6"/>
-            <path d="M6 20.5H18" stroke="#D9B24C" stroke-width="1.7" stroke-linecap="round"/>
-          </svg>
+          <img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" />
         </div>
         <div>
           <h1 class="login-title">MAISON SORELLE</h1>
@@ -237,10 +237,8 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-box">
-        <div class="logo-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3L14.2 7.2L19 6.6L16.2 10.6L19 14.6L14.2 14L12 18.2L9.8 14L5 14.6L7.8 10.6L5 6.6L9.8 7.2L12 3Z" stroke="#D9B24C" stroke-width="1.6"/>
-          </svg>
+        <div class="logo-mark">
+          <img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" />
         </div>
         <span class="brand-title">MAISON SORELLE</span>
       </div>
@@ -486,11 +484,7 @@
     let serviceSubMap = JSON.parse(localStorage.getItem("ms_srv_sub_map") || "{}");
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
     let apptMeta = JSON.parse(localStorage.getItem("ms_appt_meta") || "{}");
-    let authConfig = JSON.parse(localStorage.getItem("ms_auth_config") || "null") || {
-      adminUser: "admin",
-      adminPass: "1234",
-      staffAccounts: {} // staffId -> { password, visibleStaffIds: [] }
-    };
+    let authConfig = JSON.parse(localStorage.getItem("ms_auth_config") || "null") || { adminUser: "admin", adminPass: "1234", staffAccounts: {} };
     let sessionUser = JSON.parse(sessionStorage.getItem("ms_session") || "null");
 
     let matchedClientId = null, selectedClientIds = new Set(), activePresetSubIds = new Set(), extraQuickOptions = [];
@@ -504,70 +498,44 @@
 
     function applyRolePermissions() {
       const loginScreen = document.getElementById("loginScreen");
-      if (!sessionUser) {
-        loginScreen.style.display = "flex";
-        return;
-      }
+      if (!sessionUser) { loginScreen.style.display = "flex"; return; }
       loginScreen.style.display = "none";
       document.getElementById("sessionUserLabel").textContent = `${sessionUser.name} (${isAdmin() ? "Admin" : "Équipe"})`;
-      document.querySelectorAll(".admin-only").forEach(el => {
-        el.style.display = isAdmin() ? "" : "none";
-      });
+      document.querySelectorAll(".admin-only").forEach(el => { el.style.display = isAdmin() ? "" : "none"; });
       if (!isAdmin()) {
         currentView = "calendar";
         document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === "calendar"));
-        ["calendar","team","services","clients","dashboard","templates"].forEach(v => {
-          document.getElementById(`view-${v}`).style.display = v === "calendar" ? "block" : "none";
-        });
+        ["calendar","team","services","clients","dashboard","templates"].forEach(v => { document.getElementById(`view-${v}`).style.display = v === "calendar" ? "block" : "none"; });
       }
       updatePageTitle();
     }
 
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
-      const uname = document.getElementById("loginUsername").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPassword").value.trim();
-      const errEl = document.getElementById("loginErr");
+      const uname = document.getElementById("loginUsername").value.trim().toLowerCase(), pass = document.getElementById("loginPassword").value.trim(), errEl = document.getElementById("loginErr");
       errEl.textContent = "";
-
       if (uname === (authConfig.adminUser || "admin").toLowerCase() && pass === (authConfig.adminPass || "1234")) {
         sessionUser = { id: "admin", name: authConfig.adminUser || "admin", role: "admin" };
         sessionStorage.setItem("ms_session", JSON.stringify(sessionUser));
-        applyRolePermissions();
-        loadData();
-        return;
+        applyRolePermissions(); loadData(); return;
       }
-
-      if (!staffList.length) {
-        const { data: st } = await sb.from("staff").select("*");
-        staffList = st || [];
-      }
+      if (!staffList.length) { const { data: st } = await sb.from("staff").select("*"); staffList = st || []; }
       const matchedStaff = staffList.find(s => (s.name || "").trim().toLowerCase() === uname && s.is_active !== false);
-      const acc = matchedStaff ? authConfig.staffAccounts?.[matchedStaff.id] : null;
-      const expectedPass = acc?.password || "1234";
-
+      const expectedPass = matchedStaff ? (authConfig.staffAccounts?.[matchedStaff.id]?.password || "1234") : null;
       if (matchedStaff && pass === expectedPass) {
         sessionUser = { id: matchedStaff.id, name: matchedStaff.name, role: "stylist" };
         sessionStorage.setItem("ms_session", JSON.stringify(sessionUser));
-        applyRolePermissions();
-        loadData();
-        return;
+        applyRolePermissions(); loadData(); return;
       }
       errEl.textContent = "Nom d'utilisateur ou mot de passe incorrect.";
     };
 
-    document.getElementById("logoutBtn").onclick = () => {
-      sessionUser = null;
-      sessionStorage.removeItem("ms_session");
-      document.getElementById("loginPassword").value = "";
-      applyRolePermissions();
-    };
+    document.getElementById("logoutBtn").onclick = () => { sessionUser = null; sessionStorage.removeItem("ms_session"); document.getElementById("loginPassword").value = ""; applyRolePermissions(); };
 
     function getAllowedStaffIdsForSession() {
-      if (!sessionUser || isAdmin()) return null; // null = all
+      if (!sessionUser || isAdmin()) return null;
       const acc = authConfig.staffAccounts?.[sessionUser.id] || {};
-      const extra = Array.isArray(acc.visibleStaffIds) ? acc.visibleStaffIds : [];
-      return new Set([sessionUser.id, ...extra]);
+      return new Set([sessionUser.id, ...(Array.isArray(acc.visibleStaffIds) ? acc.visibleStaffIds : [])]);
     }
 
     function closeMobileDrawer() { document.body.classList.remove("mobile-open"); }
@@ -608,13 +576,7 @@
     async function trySyncNotesMeta(apptId, metaObj) { try { await sb.from("appointments").update({ notes: JSON.stringify(metaObj) }).eq("id", apptId); } catch {} }
 
     function syncCategoriesFromServices() { const set = new Set([...categoriesList, ...DEFAULT_CATEGORIES]); servicesList.forEach(s => set.add(getServiceCategory(s))); categoriesList = [...set]; saveCategories(); }
-    function renderStaffFilter() {
-      const sel = document.getElementById("staffFilter"), current = sel.value || "all";
-      const allowed = getAllowedStaffIdsForSession();
-      const active = staffList.filter(s => s.is_active !== false && (!allowed || allowed.has(s.id)));
-      sel.innerHTML = `<option value="all">${allowed ? "Mes agendas autorisés" : "Toute l'équipe"}</option>` + active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
-      sel.value = active.some(s => s.id === current) ? current : "all";
-    }
+    function renderStaffFilter() { const sel = document.getElementById("staffFilter"), current = sel.value || "all", allowed = getAllowedStaffIdsForSession(), active = staffList.filter(s => s.is_active !== false && (!allowed || allowed.has(s.id))); sel.innerHTML = `<option value="all">${allowed ? "Mes agendas autorisés" : "Toute l'équipe"}</option>` + active.map(s => `<option value="${s.id}">${s.name}</option>`).join(""); sel.value = active.some(s => s.id === current) ? current : "all"; }
     document.getElementById("staffFilter").onchange = renderCalendar;
 
     async function loadData() {
@@ -712,12 +674,7 @@
     }
 
     function renderCalendar() {
-      const allowed = getAllowedStaffIdsForSession();
-      const filterId = document.getElementById("staffFilter").value;
-      const active = staffList.filter(s => s.is_active !== false && (!allowed || allowed.has(s.id)));
-      const colsStaff = (filterId && filterId !== "all") ? active.filter(s => s.id === filterId) : active;
-      const cols = colsStaff.length || 1, px = getPxPerMin(), timeW = isMobileViewport() ? 52 : 70, colMin = isMobileViewport() ? 128 : 195;
-
+      const allowed = getAllowedStaffIdsForSession(), filterId = document.getElementById("staffFilter").value, active = staffList.filter(s => s.is_active !== false && (!allowed || allowed.has(s.id))), colsStaff = (filterId && filterId !== "all") ? active.filter(s => s.id === filterId) : active, cols = colsStaff.length || 1, px = getPxPerMin(), timeW = isMobileViewport() ? 52 : 70, colMin = isMobileViewport() ? 128 : 195;
       const head = document.getElementById("calHead"), body = document.getElementById("calBody");
       head.style.gridTemplateColumns = `${timeW}px repeat(${cols}, minmax(${colMin}px, 1fr))`; body.style.gridTemplateColumns = `${timeW}px repeat(${cols}, minmax(${colMin}px, 1fr))`;
       head.innerHTML = `<div class="cal-cell">Heure</div>` + colsStaff.map(s => `<div class="cal-cell"><span class="staff-dot" style="background:${s.color || "#C69C3B"}"></span>${s.name}</div>`).join("");
@@ -780,37 +737,8 @@
     document.getElementById("deleteApptBtn").onclick = async () => { const id = document.getElementById("apptId").value; if (!id) return; await sb.from("appointments").delete().eq("id", id); delete apptMeta[id]; saveApptMeta(); closeBackdrop(apptModal); loadData(); };
 
     const staffModal = document.getElementById("staffModal"); document.getElementById("closeStaffBtn").onclick = () => closeBackdrop(staffModal);
-    window.openEditStaff = (id = "") => {
-      const s = staffList.find(x => x.id === id);
-      document.getElementById("staffId").value = id;
-      document.getElementById("staffName").value = s?.name || "";
-      document.getElementById("staffPassword").value = id ? (authConfig.staffAccounts?.[id]?.password || "1234") : "1234";
-      document.getElementById("staffRole").value = s?.role || "stylist";
-      document.getElementById("staffColor").value = s?.color || "#C87D65";
-      document.getElementById("staffActive").checked = s ? s.is_active !== false : true;
-      const visibleIds = new Set(id ? (authConfig.staffAccounts?.[id]?.visibleStaffIds || []) : []);
-      document.getElementById("staffVisibilityChecks").innerHTML = staffList
-        .filter(x => x.id !== id && x.is_active !== false)
-        .map(x => `<label class="check-pill"><input type="checkbox" class="vis-staff-chk" value="${x.id}" ${visibleIds.has(x.id) ? "checked" : ""} style="width:auto;" />${x.name}</label>`)
-        .join("") || `<span style="font-size:12px; color:var(--muted);">Aucun autre membre actif</span>`;
-      openBackdrop(staffModal);
-    };
-    document.getElementById("staffForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("staffId").value;
-      const pass = document.getElementById("staffPassword").value.trim() || "1234";
-      const visibleStaffIds = [...document.querySelectorAll(".vis-staff-chk:checked")].map(c => c.value);
-      const payload = { name: document.getElementById("staffName").value.trim(), role: document.getElementById("staffRole").value, color: document.getElementById("staffColor").value, is_active: document.getElementById("staffActive").checked };
-      let savedId = id;
-      if (id) { const res = await sb.from("staff").update(payload).eq("id", id); if (res.error) return alert(res.error.message); }
-      else { const { data: ins, error } = await sb.from("staff").insert(payload).select().single(); if (error) return alert(error.message); savedId = ins?.id; }
-      if (savedId) {
-        authConfig.staffAccounts = authConfig.staffAccounts || {};
-        authConfig.staffAccounts[savedId] = { password: pass, visibleStaffIds };
-        saveAuthConfig();
-      }
-      closeBackdrop(staffModal); loadData();
-    };
+    window.openEditStaff = (id = "") => { const s = staffList.find(x => x.id === id); document.getElementById("staffId").value = id; document.getElementById("staffName").value = s?.name || ""; document.getElementById("staffPassword").value = id ? (authConfig.staffAccounts?.[id]?.password || "1234") : "1234"; document.getElementById("staffRole").value = s?.role || "stylist"; document.getElementById("staffColor").value = s?.color || "#C87D65"; document.getElementById("staffActive").checked = s ? s.is_active !== false : true; const visibleIds = new Set(id ? (authConfig.staffAccounts?.[id]?.visibleStaffIds || []) : []); document.getElementById("staffVisibilityChecks").innerHTML = staffList.filter(x => x.id !== id && x.is_active !== false).map(x => `<label class="check-pill"><input type="checkbox" class="vis-staff-chk" value="${x.id}" ${visibleIds.has(x.id) ? "checked" : ""} style="width:auto;" />${x.name}</label>`).join("") || `<span style="font-size:12px; color:var(--muted);">Aucun autre membre actif</span>`; openBackdrop(staffModal); };
+    document.getElementById("staffForm").onsubmit = async (e) => { e.preventDefault(); const id = document.getElementById("staffId").value, pass = document.getElementById("staffPassword").value.trim() || "1234", visibleStaffIds = [...document.querySelectorAll(".vis-staff-chk:checked")].map(c => c.value); const payload = { name: document.getElementById("staffName").value.trim(), role: document.getElementById("staffRole").value, color: document.getElementById("staffColor").value, is_active: document.getElementById("staffActive").checked }; let savedId = id; if (id) { const res = await sb.from("staff").update(payload).eq("id", id); if (res.error) return alert(res.error.message); } else { const { data: ins, error } = await sb.from("staff").insert(payload).select().single(); if (error) return alert(res.error.message); savedId = ins?.id; } if (savedId) { authConfig.staffAccounts = authConfig.staffAccounts || {}; authConfig.staffAccounts[savedId] = { password: pass, visibleStaffIds }; saveAuthConfig(); } closeBackdrop(staffModal); loadData(); };
 
     const srvModal = document.getElementById("srvModal"); document.getElementById("closeSrvBtn").onclick = () => closeBackdrop(srvModal); document.getElementById("deleteSrvBtn").onclick = async () => { const id = document.getElementById("srvId").value; if (id) await window.deleteServiceById(id); };
     window.addSubSrvEditRow = (name = "", duration = 15, price = 10) => { const row = document.createElement("div"); row.className = "sub-edit-row"; row.innerHTML = `<input type="text" class="sub-name" value="${String(name).replace(/"/g, "&quot;")}" placeholder="Ex. Chablon" /><input type="number" class="sub-dur" value="${duration}" /><input type="number" step="0.5" class="sub-price" value="${price}" /><button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>`; document.getElementById("srvSubListEdit").appendChild(row); };
@@ -818,10 +746,7 @@
     document.getElementById("srvForm").onsubmit = async (e) => { e.preventDefault(); const id = document.getElementById("srvId").value, category = document.getElementById("srvCategory").value, payload = { name: document.getElementById("srvName").value.trim(), category, price: Number(document.getElementById("srvPrice").value), duration_minutes: Number(document.getElementById("srvDuration").value), color: document.getElementById("srvColor").value }; let res = id ? await sb.from("services").update(payload).eq("id", id).select().single() : await sb.from("services").insert(payload).select().single(); if (res.error && String(res.error.message || "").includes("category")) { const fb = { name: payload.name, price: payload.price, duration_minutes: payload.duration_minutes, color: payload.color }; res = id ? await sb.from("services").update(fb).eq("id", id).select().single() : await sb.from("services").insert(fb).select().single(); if (res.error) return alert(res.error.message); if (res.data?.id) { serviceCategoryMap[res.data.id] = category; saveSrvCatMap(); } } else if (res.error) return alert(res.error.message); else if (res.data?.id) { serviceCategoryMap[res.data.id] = category; saveSrvCatMap(); } const savedId = id || res.data?.id; if (savedId) { serviceSubMap[savedId] = [...document.querySelectorAll("#srvSubListEdit .sub-edit-row")].map((row, i) => ({ id: `sub_${savedId}_${i}_${Date.now()}`, name: row.querySelector(".sub-name")?.value.trim() || "", duration: Number(row.querySelector(".sub-dur")?.value || 15), price: Number(row.querySelector(".sub-price")?.value || 0) })).filter(x => x.name); saveSrvSubMap(); } closeBackdrop(srvModal); loadData(); };
 
     datePicker.onchange = () => { updatePageTitle(); const cDay = document.getElementById("clientDayFilter"); if (cDay && !cDay.dataset.manual) cDay.value = datePicker.value; const dDay = document.getElementById("dashDate"); if (dDay) dDay.value = datePicker.value; loadData(); };
-    applyRolePermissions();
-    updatePageTitle();
-    loadData();
-    setupRealtime();
+    applyRolePermissions(); updatePageTitle(); loadData(); setupRealtime();
   </script>
 </body>
 </html>
