@@ -94,7 +94,7 @@
       z-index: 20;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .page-title { font-size: 17px; font-weight: 600; margin: 0; }
+    .page-title { font-size: 17px; font-weight: 600; margin: 0; white-space: nowrap; }
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
@@ -327,7 +327,6 @@
         </label>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="btn" onclick="setPassagerClient()">Client passager</button>
         <button type="button" class="btn btn-primary" id="openGroupFromApptBtn">Groupe</button>
         <span id="matchedClientBadge" class="tag" style="display:none;"></span>
       </div>
@@ -524,6 +523,7 @@
     const END_HOUR = 21;
     const PX_PER_MIN = 1.15;
 
+    let currentView = "calendar";
     let staffList = [];
     let servicesList = [];
     let appointmentsList = [];
@@ -539,20 +539,45 @@
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
 
+    function getDayLabelFr(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const raw = dt.toLocaleDateString("fr-FR", { weekday: "long" });
+      return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+    }
+
+    function updatePageTitle() {
+      const el = document.getElementById("pageTitle");
+      if (currentView === "calendar") {
+        const dayName = getDayLabelFr(datePicker.value);
+        el.textContent = dayName ? `Agenda — ${dayName}` : "Agenda";
+      } else {
+        el.textContent = TITLES[currentView] || "";
+      }
+    }
+
+    // Fermer n'importe quelle fenêtre en cliquant sur la zone extérieure (backdrop)
+    document.querySelectorAll(".backdrop").forEach(bd => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+
     document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
     document.getElementById("mobileBtn").onclick = () => document.body.classList.toggle("mobile-open");
 
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.onclick = () => {
-        const v = btn.dataset.view;
+        currentView = btn.dataset.view;
         document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById("pageTitle").textContent = TITLES[v];
-        document.getElementById("view-calendar").style.display = v === "calendar" ? "block" : "none";
-        document.getElementById("view-team").style.display = v === "team" ? "block" : "none";
-        document.getElementById("view-services").style.display = v === "services" ? "block" : "none";
-        document.getElementById("view-clients").style.display = v === "clients" ? "block" : "none";
-        document.getElementById("view-templates").style.display = v === "templates" ? "block" : "none";
+        updatePageTitle();
+        document.getElementById("view-calendar").style.display = currentView === "calendar" ? "block" : "none";
+        document.getElementById("view-team").style.display = currentView === "team" ? "block" : "none";
+        document.getElementById("view-services").style.display = currentView === "services" ? "block" : "none";
+        document.getElementById("view-clients").style.display = currentView === "clients" ? "block" : "none";
+        document.getElementById("view-templates").style.display = currentView === "templates" ? "block" : "none";
         document.body.classList.remove("mobile-open");
       };
     });
@@ -580,6 +605,7 @@
     document.getElementById("staffFilter").onchange = renderCalendar;
 
     async function loadData() {
+      updatePageTitle();
       const stEl = document.getElementById("connStatus");
       try {
         const [{ data: st, error: e1 }, { data: sv, error: e2 }, { data: cl, error: e3 }, { data: allAppts, error: e4 }] = await Promise.all([
@@ -646,14 +672,6 @@
       const active = staffList.filter(s => s.is_active !== false);
       return active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
     }
-
-    window.setPassagerClient = () => {
-      const nameInp = document.getElementById("clientName");
-      if (!nameInp.value.trim()) nameInp.value = "Client passager";
-      matchedClientId = null;
-      document.getElementById("matchedClientBadge").style.display = "none";
-      document.getElementById("apptHistoryBtn").style.display = "none";
-    };
 
     window.onPhoneInput = () => {
       const raw = document.getElementById("clientPhone").value.trim();
@@ -1454,10 +1472,12 @@
 
     document.getElementById("reloadBtn").onclick = loadData;
     datePicker.onchange = () => {
+      updatePageTitle();
       const cDay = document.getElementById("clientDayFilter");
       if (cDay && !cDay.dataset.manual) cDay.value = datePicker.value;
       loadData();
     };
+    updatePageTitle();
     loadData();
   </script>
 </body>
