@@ -235,7 +235,6 @@
     }
     .guest-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
     .srv-pick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
-    .addon-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; }
     .sub-edit-row { display: grid; grid-template-columns: 1fr 85px 85px auto; gap: 6px; align-items: center; }
 
     .backdrop {
@@ -262,6 +261,55 @@
       max-height: 90vh;
       overflow-y: auto;
     }
+    .modal-drawer {
+      max-width: 920px;
+      padding: 0;
+      overflow: hidden;
+      gap: 0;
+    }
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 460px;
+    }
+    .drawer-left {
+      background: var(--surface-2);
+      border-right: 1px solid var(--line);
+      padding: 22px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+    .drawer-right {
+      padding: 22px;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+    .avatar-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 20px;
+      margin: 0 auto;
+    }
+    .detail-srv-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--brand);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+    }
+
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 8px; }
     .member-grid { display: grid; grid-template-columns: 1.2fr 1fr 130px; gap: 8px; }
@@ -274,7 +322,8 @@
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
-      .row-2, .row-3, .member-grid, .addon-row, .sub-edit-row { grid-template-columns: 1fr; }
+      .row-2, .row-3, .member-grid, .sub-edit-row, .drawer-grid { grid-template-columns: 1fr; }
+      .drawer-left { border-right: 0; border-bottom: 1px solid var(--line); }
     }
   </style>
 </head>
@@ -323,6 +372,65 @@
     </main>
   </div>
 
+  <!-- Drawer Détails RDV (Style Fresha) -->
+  <div id="apptDetailModal" class="backdrop">
+    <div class="modal modal-drawer">
+      <div class="drawer-grid">
+        <div class="drawer-left">
+          <div class="avatar-circle" id="detailAvatar">MS</div>
+          <div style="text-align:center;">
+            <strong id="detailClientName" style="font-size:16px;">Client</strong>
+            <div id="detailPhoneText" style="color:var(--muted); font-size:13px; margin-top:4px;">—</div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <a id="detailCallBtn" class="btn" href="#">📞 Appeler</a>
+            <a id="detailWaBtn" class="btn" target="_blank" rel="noopener">💬 Message</a>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn" id="detailProfileBtn">Voir le profil</button>
+            <button type="button" class="btn" id="detailEditBtn">Modifier</button>
+          </div>
+          <div style="border-top:1px solid var(--line); padding-top:10px; font-size:12px; color:var(--muted);">
+            <div>Dernier rendez-vous</div>
+            <strong id="detailLastVisit" style="color:var(--ink);">—</strong>
+          </div>
+        </div>
+
+        <div class="drawer-right">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong id="detailDateTitle" style="font-size:15px;">—</strong>
+              <div id="detailTimeSub" style="font-size:12px; color:var(--muted);">—</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="tag" id="detailStatusBadge">Réservé</span>
+              <button type="button" class="icon-btn" id="closeDetailBtn">✕</button>
+            </div>
+          </div>
+
+          <div class="guest-box" style="background:var(--surface);">
+            <div class="guest-head">
+              <span>Prestations</span>
+              <span id="detailTotalDur" class="tag">0 min</span>
+            </div>
+            <div id="detailServicesList" style="display:grid; gap:8px;"></div>
+            <button type="button" class="btn" style="width:max-content;" id="detailAddSrvBtn">+ Ajouter une prestation</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--line);">
+            <strong style="font-size:15px;">Total</strong>
+            <strong id="detailTotalPrice" style="font-size:18px;">0 DT</strong>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger" id="detailDeleteBtn">Supprimer</button>
+            <button type="button" class="btn btn-dark" style="flex:1; justify-content:center;" id="detailCheckoutBtn">Encaisser</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal RDV -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
@@ -356,13 +464,8 @@
           <button type="button" class="btn" id="addSoloServiceBtn">+ Service</button>
         </div>
         <div id="soloServicesList" style="display:grid; gap:6px;"></div>
-        <div id="presetSubSrvChips" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        <div id="presetSubSrvChips" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
       </div>
-
-      <label>Options personnalisées
-        <div id="addonsPickList" style="display:grid; gap:6px;"></div>
-        <button type="button" class="btn" onclick="addAddonRow('', 0)" style="width:max-content; margin-top:4px;">+ Option personnalisée</button>
-      </label>
 
       <div class="row-2">
         <label>Date<input type="date" id="apptDate" required /></label>
@@ -495,7 +598,7 @@
     </form>
   </div>
 
-  <!-- Modal Prestation + Sous-prestations (Options) -->
+  <!-- Modal Prestation + Sous-prestations -->
   <div id="srvModal" class="backdrop">
     <form id="srvForm" class="modal">
       <h3 style="margin:0; font-size:16px;">Prestation</h3>
@@ -564,6 +667,8 @@
     let matchedClientId = null;
     let selectedClientIds = new Set();
     let activePresetSubIds = new Set();
+    let extraQuickOptions = [];
+    let activeDetailApptId = null;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -701,6 +806,106 @@
       return active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
     }
 
+    // Drawer Détails RDV (Style Fresha)
+    const detailModal = document.getElementById("apptDetailModal");
+    document.getElementById("closeDetailBtn").onclick = () => detailModal.classList.remove("open");
+
+    window.openApptDetail = (id) => {
+      const a = allAppointmentsList.find(x => x.id === id);
+      if (!a) return;
+      activeDetailApptId = id;
+      const client = a.clients;
+      const name = a.memberDisplayName || client?.full_name || "Client passager";
+      const phone = client?.phone || "";
+      const cleanPhone = phone.replace(/[^0-9]/g, "");
+      const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
+
+      document.getElementById("detailAvatar").textContent = name.slice(0, 2).toUpperCase();
+      document.getElementById("detailClientName").textContent = name;
+      document.getElementById("detailPhoneText").textContent = phone || "Sans numéro";
+
+      const callBtn = document.getElementById("detailCallBtn");
+      callBtn.href = cleanPhone ? `tel:${cleanPhone}` : "#";
+      callBtn.style.opacity = cleanPhone ? "1" : ".45";
+
+      const d = new Date(a.start_at);
+      const timeStr = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const tplMsg = (templates[0]?.text || "")
+        .replaceAll("{name}", name)
+        .replaceAll("{service}", a.services?.name || "votre soin")
+        .replaceAll("{date}", d.toLocaleDateString("fr-FR"))
+        .replaceAll("{time}", timeStr)
+        .replaceAll("{staff}", a.staff?.name || "");
+      const waBtn = document.getElementById("detailWaBtn");
+      waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(tplMsg)}` : "#";
+      waBtn.style.opacity = waPhone ? "1" : ".45";
+
+      const hist = allAppointmentsList.filter(x => x.client_id === a.client_id);
+      const prevVisit = hist.find(x => x.id !== a.id);
+      document.getElementById("detailLastVisit").textContent = prevVisit
+        ? new Date(prevVisit.start_at).toLocaleDateString("fr-FR")
+        : "Première visite";
+
+      document.getElementById("detailDateTitle").textContent = d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+      document.getElementById("detailTimeSub").textContent = `${timeStr} · ${a.staff?.name || ""}`;
+      document.getElementById("detailStatusBadge").textContent = a.status === "completed" ? "Effectué" : (a.status === "cancelled" ? "Annulé" : "Réservé");
+
+      const srvs = a.multiServices || [];
+      const durSum = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
+      document.getElementById("detailTotalDur").textContent = `${durSum} min`;
+      document.getElementById("detailTotalPrice").textContent = `${Number(a.price || 0).toFixed(1)} DT`;
+
+      const srvCards = srvs.map(s => `
+        <div class="detail-srv-card" style="border-left-color:${s.color || a.staff?.color || "#C87D65"};">
+          <div>
+            <strong>${s.name}</strong>
+            <div style="font-size:12px; color:var(--muted);">${timeStr} · ${s.duration_minutes} min · ${a.staff?.name || ""}</div>
+          </div>
+          <strong>${s.price} DT</strong>
+        </div>
+      `).join("");
+
+      const optCards = (a.addons || []).filter(x => x.label).map(ad => `
+        <div class="detail-srv-card" style="border-left-color:#6B7280;">
+          <div><strong>${ad.label}</strong><div style="font-size:12px; color:var(--muted);">Option</div></div>
+          <strong>+${ad.price} DT</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("detailServicesList").innerHTML = (srvCards + optCards) || `<div class="tag">Aucune prestation</div>`;
+
+      document.getElementById("detailProfileBtn").onclick = () => {
+        detailModal.classList.remove("open");
+        if (a.client_id) openClientFiche(a.client_id);
+      };
+      document.getElementById("detailEditBtn").onclick = () => {
+        detailModal.classList.remove("open");
+        openEditAppt(a.id);
+      };
+      document.getElementById("detailAddSrvBtn").onclick = () => {
+        detailModal.classList.remove("open");
+        openEditAppt(a.id);
+        addSoloServiceRow(servicesList[0]?.id || "", true);
+        renderPresetSubSrvChips();
+        recalcSoloTotal();
+      };
+      document.getElementById("detailDeleteBtn").onclick = async () => {
+        if (!confirm("Supprimer ce rendez-vous ?")) return;
+        await sb.from("appointments").delete().eq("id", a.id);
+        delete apptMeta[a.id];
+        saveApptMeta();
+        detailModal.classList.remove("open");
+        loadData();
+      };
+      document.getElementById("detailCheckoutBtn").onclick = async () => {
+        await sb.from("appointments").update({ status: "completed" }).eq("id", a.id);
+        detailModal.classList.remove("open");
+        loadData();
+      };
+
+      detailModal.classList.add("open");
+    };
+
     window.onPhoneInput = () => {
       const raw = document.getElementById("clientPhone").value.trim();
       const clean = raw.replace(/[^0-9]/g, "");
@@ -739,16 +944,24 @@
       const row = document.createElement("div");
       row.className = "srv-pick-row";
       row.innerHTML = `
-        <select class="solo-srv-select" onchange="renderPresetSubSrvChips(); recalcSoloTotal();">${buildServiceOptionsHtml(selectedId)}</select>
-        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); renderPresetSubSrvChips(); recalcSoloTotal();">✕</button>` : ""}
+        <select class="solo-srv-select" onchange="onSoloServiceChange()">${buildServiceOptionsHtml(selectedId)}</select>
+        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); onSoloServiceChange();">✕</button>` : ""}
       `;
       wrap.appendChild(row);
     }
+
+    window.onSoloServiceChange = () => {
+      const currentIds = new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean));
+      activePresetSubIds = new Set([...activePresetSubIds].filter(key => currentIds.has(key.split("::")[0])));
+      renderPresetSubSrvChips();
+      recalcSoloTotal();
+    };
 
     function renderPresetSubSrvChips() {
       const wrap = document.getElementById("presetSubSrvChips");
       const srvIds = [...new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean))];
       const chips = [];
+
       srvIds.forEach(sid => {
         const srv = servicesList.find(s => s.id === sid);
         const subs = getServiceSubs(sid);
@@ -761,9 +974,27 @@
             </button>
           `);
         });
+        const extraId = `extra_${sid}`;
+        const extra = extraQuickOptions.find(x => x.id === extraId);
+        if (extra) {
+          chips.push(`<span class="opt-chip active">${extra.label} (+${extra.price} DT)</span>`);
+        }
+        chips.push(`<button type="button" class="opt-chip" onclick="addQuickExtraForService('${sid}')">+</button>`);
       });
+
       wrap.innerHTML = chips.join("");
     }
+
+    window.addQuickExtraForService = (sid) => {
+      const label = prompt("Nom de l'option supplémentaire :");
+      if (!label || !label.trim()) return;
+      const price = Number(prompt("Tarif (DT) :", "10") || 0);
+      const id = `extra_${sid}`;
+      extraQuickOptions = extraQuickOptions.filter(x => x.id !== id);
+      extraQuickOptions.push({ id, label: label.trim(), price });
+      renderPresetSubSrvChips();
+      recalcSoloTotal();
+    };
 
     window.togglePresetSub = (key) => {
       if (activePresetSubIds.has(key)) activePresetSubIds.delete(key);
@@ -775,25 +1006,6 @@
     document.getElementById("addSoloServiceBtn").onclick = () => {
       addSoloServiceRow(servicesList[0]?.id || "", true);
       renderPresetSubSrvChips();
-      recalcSoloTotal();
-    };
-
-    function setAddonRows(addons = []) {
-      const wrap = document.getElementById("addonsPickList");
-      wrap.innerHTML = "";
-      addons.forEach(ad => addAddonRow(ad.label || "", ad.price || 0));
-    }
-
-    window.addAddonRow = (label = "", price = 0) => {
-      const wrap = document.getElementById("addonsPickList");
-      const row = document.createElement("div");
-      row.className = "addon-row";
-      row.innerHTML = `
-        <input type="text" class="addon-label" value="${String(label).replace(/"/g, "&quot;")}" placeholder="Option (ex. French)" />
-        <input type="number" step="0.5" class="addon-price" value="${price}" placeholder="DT" oninput="recalcSoloTotal()" />
-        <button type="button" class="btn" onclick="this.parentElement.remove(); recalcSoloTotal();">✕</button>
-      `;
-      wrap.appendChild(row);
       recalcSoloTotal();
     };
 
@@ -814,7 +1026,7 @@
         if (s) sum += Number(s.price || 0);
       });
       getSelectedPresetSubs().forEach(sub => { sum += Number(sub.price || 0); });
-      document.querySelectorAll(".addon-price").forEach(inp => { sum += Number(inp.value || 0); });
+      extraQuickOptions.forEach(ex => { sum += Number(ex.price || 0); });
       document.getElementById("priceInput").value = sum.toFixed(1);
     };
 
@@ -1024,11 +1236,11 @@
 
           return `
             <div class="appt ${a.status === "completed" ? "done" : ""}"
-                 onclick="event.stopPropagation(); openEditAppt('${a.id}')"
+                 onclick="event.stopPropagation(); openApptDetail('${a.id}')"
                  style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 52)}px; left:calc(${leftPct}% + 4px); width:calc(${widthPct}% - 8px); background:${bg};">
               <div class="appt-title">${displayName} · ${a.price} DT</div>
               <div class="appt-sub">${srvText} (${dur} min)</div>
-              ${optText ? `<div class="appt-opt">Option: ${optText}</div>` : ""}
+              ${optText ? `<div class="appt-opt">${optText}</div>` : ""}
             </div>`;
         }).join("");
         return `<div class="staff-col" style="min-height:${(END_HOUR - START_HOUR) * 60 * PX_PER_MIN}px;" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
@@ -1354,9 +1566,9 @@
       document.getElementById("startTime").value = time;
       matchedClientId = null;
       activePresetSubIds = new Set();
+      extraQuickOptions = [];
       document.getElementById("matchedClientBadge").style.display = "none";
       document.getElementById("apptHistoryBtn").style.display = "none";
-      setAddonRows([]);
       document.getElementById("deleteApptBtn").style.display = "none";
       const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
@@ -1379,8 +1591,8 @@
       const meta = apptMeta[a.id] || {};
       const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
       activePresetSubIds = new Set(Array.isArray(meta.presetSubKeys) ? meta.presetSubKeys : []);
+      extraQuickOptions = Array.isArray(meta.extraQuickOptions) ? meta.extraQuickOptions : [];
       setSoloServiceRows(srvIds);
-      setAddonRows(Array.isArray(meta.addons) ? meta.addons : []);
 
       const d = new Date(a.start_at);
       document.getElementById("apptDate").value = d.toISOString().slice(0, 10);
@@ -1432,14 +1644,9 @@
       const subDur = selectedSubs.reduce((acc, sub) => acc + Number(sub.duration || 0), 0);
       const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) + subDur || 60;
 
-      const customAddons = [...document.querySelectorAll(".addon-row")].map(row => ({
-        label: row.querySelector(".addon-label")?.value.trim() || "",
-        price: Number(row.querySelector(".addon-price")?.value || 0)
-      })).filter(x => x.label || x.price > 0);
-
       const allAddons = [
         ...selectedSubs.map(sub => ({ label: sub.name, price: Number(sub.price || 0) })),
-        ...customAddons
+        ...extraQuickOptions.map(ex => ({ label: ex.label, price: Number(ex.price || 0) }))
       ];
 
       const totalPrice = Number(document.getElementById("priceInput").value) || 0;
@@ -1461,11 +1668,11 @@
         if (id) {
           const res = await sb.from("appointments").update(payload).eq("id", id);
           if (res.error) return alert(explainDbError(res.error.message));
-          apptMeta[id] = { ...(apptMeta[id] || {}), serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds] };
+          apptMeta[id] = { ...(apptMeta[id] || {}), serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds], extraQuickOptions };
         } else {
           const { data: inserted, error } = await sb.from("appointments").insert(payload).select().single();
           if (error) return alert(explainDbError(error.message));
-          if (inserted?.id) apptMeta[inserted.id] = { serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds] };
+          if (inserted?.id) apptMeta[inserted.id] = { serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds], extraQuickOptions };
         }
         saveApptMeta();
         datePicker.value = apptDate;
