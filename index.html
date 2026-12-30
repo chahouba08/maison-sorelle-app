@@ -7,17 +7,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #F8F9FA;
+      --bg: #F6F7F9;
       --surface: #FFFFFF;
-      --surface-2: #F3F4F6;
+      --surface-2: #F1F3F5;
       --ink: #111827;
       --muted: #6B7280;
       --line: #E5E7EB;
       --brand: #C87D65;
       --ok: #15803D;
       --danger: #B91C1C;
-      --sidebar-w: 248px;
-      --sidebar-collapsed-w: 72px;
+      --sidebar-w: 240px;
+      --sidebar-collapsed-w: 68px;
     }
     * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
@@ -49,82 +49,82 @@
     }
     body.collapsed .sidebar { width: var(--sidebar-collapsed-w); }
     .brand {
-      height: 64px;
-      padding: 0 16px;
+      height: 58px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
     }
-    .brand-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; }
+    .brand-title { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; }
     body.collapsed .brand-title, body.collapsed .nav-label, body.collapsed .sidebar-foot { display: none; }
     .icon-btn {
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
-      border-radius: 10px;
-      width: 34px;
-      height: 34px;
+      border-radius: 9px;
+      width: 32px;
+      height: 32px;
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 14px;
+      font-size: 13px;
       flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--surface-2); }
-    .nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
     .nav-item {
       border: 0;
       background: transparent;
       color: var(--muted);
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 10px 11px;
+      border-radius: 9px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 14px;
+      gap: 10px;
+      font-size: 13.5px;
       font-weight: 500;
       text-align: left;
     }
     .nav-item:hover { background: var(--surface-2); color: var(--ink); }
     .nav-item.active { background: var(--ink); color: #fff; }
-    .sidebar-foot { padding: 14px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+    .sidebar-foot { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
 
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      min-height: 64px;
-      background: rgba(255,255,255,.96);
+      min-height: 58px;
+      background: rgba(255,255,255,.97);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 10px 18px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .page-title { font-size: 16px; font-weight: 600; margin: 0; white-space: nowrap; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .page-title { font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
     .btn:hover { background: var(--surface-2); }
@@ -137,13 +137,13 @@
       background: var(--surface);
       color: var(--ink);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11.5px;
+      padding: 4px 10px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .opt-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
@@ -151,288 +151,199 @@
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12.5px;
       outline: none;
       width: 100%;
       min-width: 0;
     }
     .topbar-right select, .topbar-right input[type="date"] {
       width: auto;
-      height: 40px;
+      height: 34px;
       line-height: 1.2;
       -webkit-appearance: none;
       appearance: none;
     }
     select:focus, input:focus, textarea:focus { border-color: var(--ink); }
 
-    .content { padding: 16px; max-width: 1600px; width: 100%; }
+    .content { padding: 12px; max-width: 1600px; width: 100%; }
 
     .cal-shell {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
-    .cal-head, .cal-body { display: grid; min-width: 760px; }
-    .cal-head { border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 13px; font-weight: 600; }
-    .cal-cell { padding: 11px 12px; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
-    .staff-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cal-head, .cal-body { display: grid; }
+    .cal-head { border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 12px; font-weight: 600; position: sticky; top: 0; z-index: 5; }
+    .cal-cell { padding: 8px 9px; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .staff-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .staff-col {
       position: relative;
       border-right: 1px solid var(--line);
-      min-height: 780px;
       cursor: crosshair;
-      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 59px, #F3F4F6 60px);
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 53px, #F3F4F6 54px);
     }
-    .hour-slot { height: 60px; padding: 6px 10px; font-size: 11px; color: var(--muted); border-bottom: 1px solid #F3F4F6; }
+    .hour-slot { padding: 4px 6px; font-size: 10px; color: var(--muted); border-bottom: 1px solid #F3F4F6; text-align: center; }
     .appt {
       position: absolute;
-      border-radius: 10px;
-      padding: 6px 8px;
+      border-radius: 8px;
+      padding: 4px 6px;
       color: #fff;
-      font-size: 11px;
-      line-height: 1.25;
+      font-size: 10.5px;
+      line-height: 1.2;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(17,24,39,.14);
+      box-shadow: 0 2px 6px rgba(17,24,39,.12);
       overflow: hidden;
       z-index: 2;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 2px;
-      border: 1px solid rgba(255,255,255,.25);
+      gap: 1.5px;
+      border: 1px solid rgba(255,255,255,.28);
     }
-    .appt.done { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 4px 12px rgba(17,24,39,.14); }
+    .appt.done { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9), 0 2px 6px rgba(17,24,39,.12); }
     .appt-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .appt-sub { opacity: .96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .appt-opt { font-size: 10px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .appt-sub { opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9.8px; }
+    .appt-opt { font-size: 9.2px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 15px;
-      display: grid;
-      gap: 4px;
-      text-align: left;
-      cursor: pointer;
-    }
-    .kpi-card.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 21px; font-weight: 700; color: var(--ink); }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); }
-
-    .staff-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .staff-sum-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
       display: grid;
       gap: 3px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .kpi-card.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    .staff-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .staff-sum-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 2px;
       cursor: pointer;
     }
     .staff-sum-card.active { border-color: var(--brand); background: #FFFBF9; }
 
-    .clients-list { display: grid; gap: 8px; }
+    .clients-list { display: grid; gap: 7px; }
     .client-row {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 11px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .dash-row {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 13px 15px;
+      border-radius: 11px;
+      padding: 11px 13px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
     }
     .dash-row:hover { border-color: var(--ink); }
-    .dash-staff { font-size: 12px; font-weight: 700; color: var(--brand); }
-    .dash-client { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
-    .dash-srv { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .dash-time { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .dash-right { text-align: right; display: grid; gap: 6px; justify-items: end; }
+    .dash-staff { font-size: 11.5px; font-weight: 700; color: var(--brand); }
+    .dash-client { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 1px; }
+    .dash-srv { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .dash-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .dash-right { text-align: right; display: grid; gap: 4px; justify-items: end; }
 
-    .client-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .client-meta { display: grid; gap: 2px; }
-    .client-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .client-main { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .client-meta { display: grid; gap: 1px; }
+    .client-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      display: grid;
-      gap: 8px;
-    }
-    .cat-block { margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 7px; }
+    .cat-block { margin-bottom: 16px; }
     .cat-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line);
     }
     .srv-item {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: grid;
-      gap: 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      transition: border-color .15s ease, background .15s ease;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+      padding: 10px 12px; display: grid; gap: 6px; margin-bottom: 7px; cursor: pointer;
     }
-    .srv-item:hover { border-color: var(--ink); background: #FAFAFA; }
-    .srv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .sub-srv-list { display: grid; gap: 5px; padding-left: 12px; border-left: 2px solid var(--line); }
-    .sub-srv-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
-    .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; }
-    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
-    .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .srv-item:hover { border-color: var(--ink); }
+    .srv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sub-srv-list { display: grid; gap: 4px; padding-left: 10px; border-left: 2px solid var(--line); }
+    .sub-srv-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+    .pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: #fff; }
+    .tag { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
+    .history-item { border: 1px solid var(--line); border-radius: 9px; padding: 9px; font-size: 11.5px; display: flex; justify-content: space-between; gap: 8px; }
 
-    .guest-box {
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 10px;
-      display: grid;
-      gap: 8px;
-    }
-    .guest-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+    .guest-box { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 9px; display: grid; gap: 7px; }
+    .guest-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; }
     .srv-pick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
-    .sub-edit-row { display: grid; grid-template-columns: 1fr 85px 85px auto; gap: 6px; align-items: center; }
+    .sub-edit-row { display: grid; grid-template-columns: 1fr 80px 80px auto; gap: 6px; align-items: center; }
 
     .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17,24,39,.52);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 18px;
-      z-index: 60;
-      overflow: hidden;
+      position: fixed; inset: 0; background: rgba(17,24,39,.5); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 24px 14px; z-index: 60; overflow: hidden;
     }
     .backdrop.open { display: flex; }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 640px;
-      padding: 20px;
-      display: grid;
-      gap: 12px;
-      max-height: 82vh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      width: 100%; max-width: 620px; padding: 18px; display: grid; gap: 10px;
+      max-height: 82vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     }
-    .modal-drawer { max-width: 920px; padding: 0; overflow-y: auto; overflow-x: hidden; gap: 0; }
-    .drawer-grid { display: grid; grid-template-columns: 300px 1fr; min-height: 460px; }
-    .drawer-left {
-      background: var(--surface-2);
-      border-right: 1px solid var(--line);
-      padding: 20px;
-      display: grid;
-      align-content: start;
-      gap: 12px;
-    }
-    .drawer-right { padding: 20px; display: grid; align-content: start; gap: 14px; }
-    .avatar-circle {
-      width: 60px;
-      height: 60px;
-      border-radius: 999px;
-      background: #E5E7EB;
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 19px;
-      margin: 0 auto;
-    }
-    .detail-group { display: grid; gap: 5px; }
-    .detail-srv-card {
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--brand);
-      border-radius: 12px;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-    }
-    .detail-opt-card {
-      border: 1px dashed var(--line);
-      border-left: 3px solid var(--muted);
-      border-radius: 10px;
-      padding: 6px 11px;
-      margin-left: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-2);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .detail-opt-card strong { color: var(--ink); font-size: 11.5px; }
+    .modal-drawer { max-width: 900px; padding: 0; gap: 0; }
+    .drawer-grid { display: grid; grid-template-columns: 280px 1fr; min-height: 430px; }
+    .drawer-left { background: var(--surface-2); border-right: 1px solid var(--line); padding: 18px; display: grid; align-content: start; gap: 10px; }
+    .drawer-right { padding: 18px; display: grid; align-content: start; gap: 12px; }
+    .avatar-circle { width: 54px; height: 54px; border-radius: 999px; background: #E5E7EB; color: var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 17px; margin: 0 auto; }
+    .detail-group { display: grid; gap: 4px; }
+    .detail-srv-card { border: 1px solid var(--line); border-left: 3.5px solid var(--brand); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); }
+    .detail-opt-card { border: 1px dashed var(--line); border-left: 2.5px solid var(--muted); border-radius: 8px; padding: 5px 10px; margin-left: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface-2); font-size: 11px; color: var(--muted); }
+    .detail-opt-card strong { color: var(--ink); }
 
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 8px; }
-    .member-grid { display: grid; grid-template-columns: 1.2fr 1fr 130px; gap: 8px; }
-    .modal label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 115px; gap: 8px; }
+    .member-grid { display: grid; grid-template-columns: 1.2fr 1fr 120px; gap: 8px; }
+    .modal label { display: grid; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
     .right-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 
     .mobile-menu-btn { display: none; }
     @media (max-width: 860px) {
       .mobile-menu-btn { display: grid; }
       #collapseBtn { display: none; }
-      .sidebar { position: fixed; left: 0; transform: translateX(-100%); width: 252px; box-shadow: 0 18px 40px rgba(17,24,39,.18); }
+      .sidebar { position: fixed; left: 0; transform: translateX(-100%); width: 244px; box-shadow: 0 18px 40px rgba(17,24,39,.18); }
       body.mobile-open .sidebar { transform: translateX(0); }
-      .topbar { padding: 10px 12px; }
-      .topbar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .topbar { padding: 8px 10px; gap: 6px; }
+      .topbar-right { width: 100%; display: grid; grid-template-columns: 1.05fr 0.95fr auto; gap: 6px; }
       .topbar-right select, .topbar-right input[type="date"] {
         width: 100%;
-        height: 40px;
-        padding: 8px 10px;
-        font-size: 13px;
-        text-align: center;
+        height: 34px;
+        padding: 5px 7px;
+        font-size: 11.5px;
       }
-      #openApptBtn { grid-column: 1 / -1; justify-content: center; height: 42px; }
+      #openApptBtn { height: 34px; padding: 0 10px; font-size: 11.5px; }
+      .content { padding: 10px; }
       .row-2, .row-3, .member-grid, .sub-edit-row, .drawer-grid { grid-template-columns: 1fr; }
       .drawer-left { border-right: 0; border-bottom: 1px solid var(--line); }
-      .detail-opt-card { margin-left: 10px; }
-      .backdrop { padding: 28px 16px; }
-      .modal { max-height: 78vh; padding: 16px; }
+      .detail-opt-card { margin-left: 8px; }
+      .backdrop { padding: 24px 12px; }
+      .modal { max-height: 80vh; padding: 14px; }
     }
   </style>
 </head>
@@ -465,7 +376,7 @@
       <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
         <select id="staffFilter"></select>
-        <button class="btn btn-primary" id="openApptBtn">+ Nouveau RDV</button>
+        <button class="btn btn-primary" id="openApptBtn">+ RDV</button>
       </div>
     </header>
 
@@ -483,25 +394,25 @@
     </main>
   </div>
 
-  <!-- Drawer Détails RDV (Style Fresha) -->
+  <!-- Drawer Détails RDV -->
   <div id="apptDetailModal" class="backdrop">
     <div class="modal modal-drawer">
       <div class="drawer-grid">
         <div class="drawer-left">
           <div class="avatar-circle" id="detailAvatar">MS</div>
           <div style="text-align:center;">
-            <strong id="detailClientName" style="font-size:16px;">Client</strong>
-            <div id="detailPhoneText" style="color:var(--muted); font-size:13px; margin-top:4px;">—</div>
+            <strong id="detailClientName" style="font-size:15px;">Client</strong>
+            <div id="detailPhoneText" style="color:var(--muted); font-size:12.5px; margin-top:3px;">—</div>
           </div>
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <div style="display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
             <a id="detailCallBtn" class="btn" href="#">📞 Appeler</a>
             <a id="detailWaBtn" class="btn" target="_blank" rel="noopener">💬 Message</a>
           </div>
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <div style="display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
             <button type="button" class="btn" id="detailProfileBtn">Voir le profil</button>
             <button type="button" class="btn" id="detailEditBtn">Modifier</button>
           </div>
-          <div style="border-top:1px solid var(--line); padding-top:10px; font-size:12px; color:var(--muted);">
+          <div style="border-top:1px solid var(--line); padding-top:9px; font-size:11.5px; color:var(--muted);">
             <div>Dernier rendez-vous</div>
             <strong id="detailLastVisit" style="color:var(--ink);">—</strong>
           </div>
@@ -510,10 +421,10 @@
         <div class="drawer-right">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
-              <strong id="detailDateTitle" style="font-size:15px;">—</strong>
-              <div id="detailTimeSub" style="font-size:12px; color:var(--muted);">—</div>
+              <strong id="detailDateTitle" style="font-size:14.5px;">—</strong>
+              <div id="detailTimeSub" style="font-size:11.5px; color:var(--muted);">—</div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:7px;">
               <span class="tag" id="detailStatusBadge">Réservé</span>
               <button type="button" class="icon-btn" id="closeDetailBtn">✕</button>
             </div>
@@ -524,13 +435,13 @@
               <span>Prestations</span>
               <span id="detailTotalDur" class="tag">0 min</span>
             </div>
-            <div id="detailServicesList" style="display:grid; gap:10px;"></div>
+            <div id="detailServicesList" style="display:grid; gap:8px;"></div>
             <button type="button" class="btn" style="width:max-content;" id="detailAddSrvBtn">+ Ajouter une prestation</button>
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--line);">
-            <strong style="font-size:15px;">Total</strong>
-            <strong id="detailTotalPrice" style="font-size:18px;">0 DT</strong>
+            <strong style="font-size:14px;">Total</strong>
+            <strong id="detailTotalPrice" style="font-size:17px;">0 DT</strong>
           </div>
 
           <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -546,7 +457,7 @@
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <h3 id="apptModalTitle" style="margin:0; font-size:16px;">Nouveau rendez-vous</h3>
+        <h3 id="apptModalTitle" style="margin:0; font-size:15.5px;">Nouveau rendez-vous</h3>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn" id="apptHistoryBtn" style="display:none;">Historique</button>
           <a id="apptCallLink" class="btn" href="#" style="display:none;">📞 Appeler</a>
@@ -602,16 +513,16 @@
     </form>
   </div>
 
-  <!-- Modal Groupe dédié -->
+  <!-- Modal Groupe -->
   <div id="groupModal" class="backdrop">
     <form id="groupForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:16px;">Réservation groupe</h3>
+        <h3 style="margin:0; font-size:15.5px;">Réservation groupe</h3>
         <button type="button" class="icon-btn" id="closeGroupBtn">✕</button>
       </div>
 
       <div class="row-2">
-        <label>Responsable du groupe (Client principal)
+        <label>Responsable du groupe
           <input type="text" id="groupOwnerName" required placeholder="Ex. Sami" oninput="syncFirstMemberWithOwner()" />
         </label>
         <label>Téléphone du groupe
@@ -631,10 +542,10 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <strong style="font-size:13px;">Membres du groupe (heure vide = à la suite)</strong>
+        <strong style="font-size:12.5px;">Membres du groupe (heure vide = à la suite)</strong>
         <button type="button" class="btn" onclick="addGroupMemberBox('')">+ Ajouter un membre</button>
       </div>
-      <div id="groupMembersList" style="display:grid; gap:10px;"></div>
+      <div id="groupMembersList" style="display:grid; gap:9px;"></div>
 
       <div class="modal-actions">
         <div class="right-actions">
@@ -648,7 +559,7 @@
   <!-- Modal Catégorie -->
   <div id="catModal" class="backdrop">
     <form id="catForm" class="modal" style="max-width:400px;">
-      <h3 id="catModalTitle" style="margin:0; font-size:16px;">Catégorie</h3>
+      <h3 id="catModalTitle" style="margin:0; font-size:15.5px;">Catégorie</h3>
       <input type="hidden" id="catOldName" />
       <label>Nom de la catégorie<input type="text" id="catNameInput" required placeholder="Ex. Onglerie" /></label>
       <div class="modal-actions">
@@ -661,33 +572,29 @@
     </form>
   </div>
 
-  <!-- Modal Historique & Message Client -->
+  <!-- Modal Client -->
   <div id="clientModal" class="backdrop">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="clientModalTitle" style="margin:0; font-size:16px;">Fiche cliente</h3>
+        <h3 id="clientModalTitle" style="margin:0; font-size:15.5px;">Fiche cliente</h3>
         <button type="button" class="icon-btn" id="closeClientBtn">✕</button>
       </div>
       <div id="clientContactBar" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-      <label>Modèle de message
-        <select id="msgTemplateSelect"></select>
-      </label>
-      <label>Message personnalisé (avant envoi)
-        <textarea id="customMsgText" rows="4"></textarea>
-      </label>
+      <label>Modèle de message<select id="msgTemplateSelect"></select></label>
+      <label>Message personnalisé<textarea id="customMsgText" rows="4"></textarea></label>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn" id="copyMsgBtn">Copier</button>
         <a class="btn btn-primary" id="waSendLink" target="_blank" rel="noopener">Envoyer WhatsApp</a>
       </div>
-      <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:4px;">Historique des prestations</div>
-      <div id="clientHistoryList" style="display:grid; gap:8px;"></div>
+      <div style="font-size:12px; font-weight:700; color:var(--muted);">Historique des prestations</div>
+      <div id="clientHistoryList" style="display:grid; gap:7px;"></div>
     </div>
   </div>
 
   <!-- Modal Collaboratrice -->
   <div id="staffModal" class="backdrop">
     <form id="staffForm" class="modal">
-      <h3 style="margin:0; font-size:16px;">Collaboratrice</h3>
+      <h3 style="margin:0; font-size:15.5px;">Collaboratrice</h3>
       <input type="hidden" id="staffId" />
       <label>Nom<input type="text" id="staffName" required /></label>
       <label>Rôle
@@ -709,10 +616,10 @@
     </form>
   </div>
 
-  <!-- Modal Prestation + Sous-prestations -->
+  <!-- Modal Prestation -->
   <div id="srvModal" class="backdrop">
     <form id="srvForm" class="modal">
-      <h3 style="margin:0; font-size:16px;">Prestation</h3>
+      <h3 style="margin:0; font-size:15.5px;">Prestation</h3>
       <input type="hidden" id="srvId" />
       <label>Intitulé<input type="text" id="srvName" required /></label>
       <label>Catégorie<select id="srvCategory"></select></label>
@@ -745,15 +652,7 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpzd2RneHN2em5zZmNobnJsbGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NzUzNTYsImV4cCI6MjExNDE1MTM1Nn0.6naVeTx-JHvS3wgnlQXLi4oCP09D8W91XEz36Igj5zI";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const TITLES = {
-      calendar: "Agenda",
-      team: "Équipe",
-      services: "Prestations",
-      clients: "Clients",
-      dashboard: "Dashboard",
-      templates: "Messages types"
-    };
-
+    const TITLES = { calendar: "Agenda", team: "Équipe", services: "Prestations", clients: "Clients", dashboard: "Dashboard", templates: "Messages types" };
     const DEFAULT_CATEGORIES = ["Onglerie", "Sourcils & Cils", "Soins Visage", "Épilation", "Autre"];
     const DEFAULT_TEMPLATES = [
       { id: "rappel", label: "Rappel RDV", text: "Bonjour {name}, rappel de votre rendez-vous {service} chez Maison Sorelle le {date} à {time}. À très vite !" },
@@ -763,27 +662,18 @@
 
     const START_HOUR = 8;
     const END_HOUR = 21;
-    const PX_PER_MIN = 1.15;
+    const isMobileViewport = () => window.innerWidth <= 860;
+    const getPxPerMin = () => (isMobileViewport() ? 0.9 : 1.12);
 
     let currentView = "calendar";
-    let staffList = [];
-    let servicesList = [];
-    let appointmentsList = [];
-    let allAppointmentsList = [];
-    let clientsList = [];
+    let staffList = [], servicesList = [], appointmentsList = [], allAppointmentsList = [], clientsList = [];
     let categoriesList = JSON.parse(localStorage.getItem("ms_categories") || "null") || [...DEFAULT_CATEGORIES];
     let serviceCategoryMap = JSON.parse(localStorage.getItem("ms_srv_cat_map") || "{}");
     let serviceSubMap = JSON.parse(localStorage.getItem("ms_srv_sub_map") || "{}");
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
     let apptMeta = JSON.parse(localStorage.getItem("ms_appt_meta") || "{}");
-    let matchedClientId = null;
-    let selectedClientIds = new Set();
-    let activePresetSubIds = new Set();
-    let extraQuickOptions = [];
-    let realtimeTimer = null;
-    let isLoadingData = false;
-    let dashStatusFilter = "all";
-    let dashStaffFilter = "all";
+    let matchedClientId = null, selectedClientIds = new Set(), activePresetSubIds = new Set(), extraQuickOptions = [];
+    let realtimeTimer = null, isLoadingData = false, dashStatusFilter = "all", dashStaffFilter = "all";
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -792,12 +682,10 @@
     document.getElementById("sidebarBackdrop").onclick = closeMobileDrawer;
     document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
     document.getElementById("mobileBtn").onclick = () => document.body.classList.toggle("mobile-open");
+    window.addEventListener("resize", () => { if (currentView === "calendar") renderCalendar(); });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeMobileDrawer();
-        document.querySelectorAll(".backdrop.open").forEach(bd => closeBackdrop(bd));
-      }
+      if (e.key === "Escape") { closeMobileDrawer(); document.querySelectorAll(".backdrop.open").forEach(bd => closeBackdrop(bd)); }
     });
 
     function anyModalOpen() { return [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open")); }
@@ -808,25 +696,17 @@
     function getDayLabelFr(dateStr) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      const raw = dt.toLocaleDateString("fr-FR", { weekday: "long" });
+      const raw = new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "long" });
       return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
     }
 
     function updatePageTitle() {
       const el = document.getElementById("pageTitle");
-      if (currentView === "calendar") {
-        const dayName = getDayLabelFr(datePicker.value);
-        el.textContent = dayName ? `Agenda — ${dayName}` : "Agenda";
-      } else {
-        el.textContent = TITLES[currentView] || "";
-      }
+      el.textContent = currentView === "calendar" ? (getDayLabelFr(datePicker.value) ? `Agenda — ${getDayLabelFr(datePicker.value)}` : "Agenda") : (TITLES[currentView] || "");
       document.getElementById("agendaControls").style.display = currentView === "calendar" ? "flex" : "none";
     }
 
-    document.querySelectorAll(".backdrop").forEach(bd => {
-      bd.addEventListener("click", (e) => { if (e.target === bd) closeBackdrop(bd); });
-    });
+    document.querySelectorAll(".backdrop").forEach(bd => bd.addEventListener("click", (e) => { if (e.target === bd) closeBackdrop(bd); }));
 
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.onclick = () => {
@@ -834,12 +714,9 @@
         document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         updatePageTitle();
-        document.getElementById("view-calendar").style.display = currentView === "calendar" ? "block" : "none";
-        document.getElementById("view-team").style.display = currentView === "team" ? "block" : "none";
-        document.getElementById("view-services").style.display = currentView === "services" ? "block" : "none";
-        document.getElementById("view-clients").style.display = currentView === "clients" ? "block" : "none";
-        document.getElementById("view-dashboard").style.display = currentView === "dashboard" ? "block" : "none";
-        document.getElementById("view-templates").style.display = currentView === "templates" ? "block" : "none";
+        ["calendar","team","services","clients","dashboard","templates"].forEach(v => {
+          document.getElementById(`view-${v}`).style.display = currentView === v ? (v === "calendar" ? "block" : "block") : "none";
+        });
         closeMobileDrawer();
       };
     });
@@ -850,16 +727,8 @@
     function saveApptMeta() { localStorage.setItem("ms_appt_meta", JSON.stringify(apptMeta)); }
     function getServiceCategory(s) { return s.category || serviceCategoryMap[s.id] || "Autre"; }
     function getServiceSubs(srvId) { return Array.isArray(serviceSubMap[srvId]) ? serviceSubMap[srvId] : []; }
-
-    function parseNotesMeta(notes) {
-      if (!notes || typeof notes !== "string") return null;
-      try { const parsed = JSON.parse(notes); return (parsed && typeof parsed === "object") ? parsed : null; }
-      catch { return null; }
-    }
-
-    async function trySyncNotesMeta(apptId, metaObj) {
-      try { await sb.from("appointments").update({ notes: JSON.stringify(metaObj) }).eq("id", apptId); } catch {}
-    }
+    function parseNotesMeta(notes) { if (!notes || typeof notes !== "string") return null; try { const p = JSON.parse(notes); return (p && typeof p === "object") ? p : null; } catch { return null; } }
+    async function trySyncNotesMeta(apptId, metaObj) { try { await sb.from("appointments").update({ notes: JSON.stringify(metaObj) }).eq("id", apptId); } catch {} }
 
     function syncCategoriesFromServices() {
       const set = new Set([...categoriesList, ...DEFAULT_CATEGORIES]);
@@ -872,8 +741,7 @@
       const sel = document.getElementById("staffFilter");
       const current = sel.value || "all";
       const active = staffList.filter(s => s.is_active !== false);
-      sel.innerHTML = `<option value="all">Toute l'équipe</option>` +
-        active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      sel.innerHTML = `<option value="all">Toute l'équipe</option>` + active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
       sel.value = active.some(s => s.id === current) ? current : "all";
     }
     document.getElementById("staffFilter").onchange = renderCalendar;
@@ -905,16 +773,14 @@
           const notesMeta = parseNotesMeta(a.notes);
           const meta = notesMeta || apptMeta[a.id] || {};
           if (notesMeta) apptMeta[a.id] = notesMeta;
-
           const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
           const srvs = srvIds.map(id => srvMap[id]).filter(Boolean);
-          const addons = Array.isArray(meta.addons) ? meta.addons : [];
           return {
             ...a,
             staff: staffMap[a.staff_id] || null,
             services: srvMap[a.service_id] || null,
             multiServices: srvs.length ? srvs : (srvMap[a.service_id] ? [srvMap[a.service_id]] : []),
-            addons,
+            addons: Array.isArray(meta.addons) ? meta.addons : [],
             presetSubKeys: Array.isArray(meta.presetSubKeys) ? meta.presetSubKeys : [],
             extraQuickOptions: Array.isArray(meta.extraQuickOptions) ? meta.extraQuickOptions : [],
             groupOwnerName: meta.groupOwnerName || null,
@@ -935,11 +801,7 @@
         renderClients();
         renderDashboard();
         renderTemplates();
-      } catch {
-        stEl.textContent = "Hors ligne";
-      } finally {
-        isLoadingData = false;
-      }
+      } catch { stEl.textContent = "Hors ligne"; } finally { isLoadingData = false; }
     }
 
     function setupRealtime() {
@@ -951,10 +813,7 @@
           .on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); })
           .subscribe();
       } catch {}
-
-      setInterval(() => {
-        if (!anyModalOpen() && document.visibilityState === "visible") loadData();
-      }, 4500);
+      setInterval(() => { if (!anyModalOpen() && document.visibilityState === "visible") loadData(); }, 4500);
     }
 
     function populateStaffSelect(includePlaceholder = true) {
@@ -962,18 +821,13 @@
       const ph = includePlaceholder ? `<option value="" selected disabled>Ajouter une collaboratrice</option>` : `<option value="">Ajouter une collaboratrice</option>`;
       document.getElementById("staffSelect").innerHTML = ph + active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
     }
-
     function buildServiceOptionsHtml(selectedId = "", includePlaceholder = true) {
       const ph = includePlaceholder ? `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une prestation</option>` : "";
-      return ph + servicesList.map(s =>
-        `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`
-      ).join("");
+      return ph + servicesList.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`).join("");
     }
-
     function buildStaffOptionsHtml(selectedId = "") {
       const active = staffList.filter(s => s.is_active !== false);
-      return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` +
-        active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
+      return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
     }
 
     const detailModal = document.getElementById("apptDetailModal");
@@ -991,19 +845,13 @@
       document.getElementById("detailAvatar").textContent = name.slice(0, 2).toUpperCase();
       document.getElementById("detailClientName").textContent = name;
       document.getElementById("detailPhoneText").textContent = phone || "Sans numéro";
-
       const callBtn = document.getElementById("detailCallBtn");
       callBtn.href = cleanPhone ? `tel:${cleanPhone}` : "#";
       callBtn.style.opacity = cleanPhone ? "1" : ".45";
 
       const d = new Date(a.start_at);
       const timeStr = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      const tplMsg = (templates[0]?.text || "")
-        .replaceAll("{name}", name)
-        .replaceAll("{service}", a.services?.name || "votre soin")
-        .replaceAll("{date}", d.toLocaleDateString("fr-FR"))
-        .replaceAll("{time}", timeStr)
-        .replaceAll("{staff}", a.staff?.name || "");
+      const tplMsg = (templates[0]?.text || "").replaceAll("{name}", name).replaceAll("{service}", a.services?.name || "votre soin").replaceAll("{date}", d.toLocaleDateString("fr-FR")).replaceAll("{time}", timeStr).replaceAll("{staff}", a.staff?.name || "");
       const waBtn = document.getElementById("detailWaBtn");
       waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(tplMsg)}` : "#";
       waBtn.style.opacity = waPhone ? "1" : ".45";
@@ -1011,13 +859,11 @@
       const hist = allAppointmentsList.filter(x => x.client_id === a.client_id);
       const prevVisit = hist.find(x => x.id !== a.id);
       document.getElementById("detailLastVisit").textContent = prevVisit ? new Date(prevVisit.start_at).toLocaleDateString("fr-FR") : "Première visite";
-
       document.getElementById("detailDateTitle").textContent = d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
       document.getElementById("detailTimeSub").textContent = `${timeStr} · ${a.staff?.name || ""}`;
       document.getElementById("detailStatusBadge").textContent = a.status === "completed" ? "Effectué" : (a.status === "cancelled" ? "Annulé" : "Réservé");
 
-      const srvs = a.multiServices || [];
-      const addons = a.addons || [];
+      const srvs = a.multiServices || [], addons = a.addons || [];
       const durSum = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
       document.getElementById("detailTotalDur").textContent = `${durSum} min`;
       document.getElementById("detailTotalPrice").textContent = `${Number(a.price || 0).toFixed(1)} DT`;
@@ -1026,352 +872,122 @@
       const groupedHtml = srvs.map(s => {
         const srvSubs = getServiceSubs(s.id).map(sub => sub.name.toLowerCase());
         const matchingAddons = [];
-        addons.forEach((ad, idx) => {
-          if (usedAddonIdx.has(idx) || !ad.label) return;
-          if (srvSubs.includes(ad.label.toLowerCase())) { matchingAddons.push(ad); usedAddonIdx.add(idx); }
-        });
-        const subsHtml = matchingAddons.map(ad => `
-          <div class="detail-opt-card">
-            <div>↳ <span>${ad.label}</span> <span style="opacity:.75;">(Option)</span></div>
-            <strong>+${ad.price} DT</strong>
-          </div>
-        `).join("");
-        return `
-          <div class="detail-group">
-            <div class="detail-srv-card" style="border-left-color:${s.color || a.staff?.color || "#C87D65"};">
-              <div>
-                <strong>${s.name}</strong>
-                <div style="font-size:12px; color:var(--muted);">${timeStr} · ${s.duration_minutes} min · ${a.staff?.name || ""}</div>
-              </div>
-              <strong>${s.price} DT</strong>
-            </div>
-            ${subsHtml}
-          </div>
-        `;
+        addons.forEach((ad, idx) => { if (!usedAddonIdx.has(idx) && ad.label && srvSubs.includes(ad.label.toLowerCase())) { matchingAddons.push(ad); usedAddonIdx.add(idx); } });
+        return `<div class="detail-group"><div class="detail-srv-card" style="border-left-color:${s.color || a.staff?.color || "#C87D65"};"><div><strong>${s.name}</strong><div style="font-size:11.5px; color:var(--muted);">${timeStr} · ${s.duration_minutes} min · ${a.staff?.name || ""}</div></div><strong>${s.price} DT</strong></div>${matchingAddons.map(ad => `<div class="detail-opt-card"><div>↳ <span>${ad.label}</span> (Option)</div><strong>+${ad.price} DT</strong></div>`).join("")}</div>`;
       }).join("");
-
-      const remainingAddonsHtml = addons
-        .filter((ad, idx) => !usedAddonIdx.has(idx) && ad.label)
-        .map(ad => `
-          <div class="detail-opt-card">
-            <div>↳ <span>${ad.label}</span> <span style="opacity:.75;">(Option)</span></div>
-            <strong>+${ad.price} DT</strong>
-          </div>
-        `).join("");
-
-      document.getElementById("detailServicesList").innerHTML = (groupedHtml + remainingAddonsHtml) || `<div class="tag">Aucune prestation</div>`;
+      const remainingHtml = addons.filter((ad, idx) => !usedAddonIdx.has(idx) && ad.label).map(ad => `<div class="detail-opt-card"><div>↳ <span>${ad.label}</span> (Option)</div><strong>+${ad.price} DT</strong></div>`).join("");
+      document.getElementById("detailServicesList").innerHTML = (groupedHtml + remainingHtml) || `<div class="tag">Aucune prestation</div>`;
 
       document.getElementById("detailProfileBtn").onclick = () => { closeBackdrop(detailModal); if (a.client_id) openClientFiche(a.client_id); };
       document.getElementById("detailEditBtn").onclick = () => { closeBackdrop(detailModal); openEditAppt(a.id); };
-      document.getElementById("detailAddSrvBtn").onclick = () => {
-        closeBackdrop(detailModal);
-        openEditAppt(a.id);
-        addSoloServiceRow("", true);
-        renderPresetSubSrvChips();
-        recalcSoloTotal();
-      };
-      document.getElementById("detailDeleteBtn").onclick = async () => {
-        if (!confirm("Supprimer ce rendez-vous ?")) return;
-        await sb.from("appointments").delete().eq("id", a.id);
-        delete apptMeta[a.id];
-        saveApptMeta();
-        closeBackdrop(detailModal);
-        loadData();
-      };
-      document.getElementById("detailCheckoutBtn").onclick = async () => {
-        await sb.from("appointments").update({ status: "completed" }).eq("id", a.id);
-        closeBackdrop(detailModal);
-        loadData();
-      };
-
+      document.getElementById("detailAddSrvBtn").onclick = () => { closeBackdrop(detailModal); openEditAppt(a.id); addSoloServiceRow("", true); renderPresetSubSrvChips(); recalcSoloTotal(); };
+      document.getElementById("detailDeleteBtn").onclick = async () => { if (!confirm("Supprimer ce rendez-vous ?")) return; await sb.from("appointments").delete().eq("id", a.id); delete apptMeta[a.id]; saveApptMeta(); closeBackdrop(detailModal); loadData(); };
+      document.getElementById("detailCheckoutBtn").onclick = async () => { await sb.from("appointments").update({ status: "completed" }).eq("id", a.id); closeBackdrop(detailModal); loadData(); };
       openBackdrop(detailModal);
     };
 
     window.onPhoneInput = () => {
-      const raw = document.getElementById("clientPhone").value.trim();
-      const clean = raw.replace(/[^0-9]/g, "");
+      const clean = document.getElementById("clientPhone").value.trim().replace(/[^0-9]/g, "");
       const callLink = document.getElementById("apptCallLink");
-      if (clean) { callLink.href = `tel:${clean}`; callLink.style.display = "inline-flex"; }
-      else { callLink.style.display = "none"; }
-
+      callLink.href = clean ? `tel:${clean}` : "#";
+      callLink.style.display = clean ? "inline-flex" : "none";
       const found = clean ? clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === clean) : null;
-      const badge = document.getElementById("matchedClientBadge");
-      const histBtn = document.getElementById("apptHistoryBtn");
-      if (found) {
-        matchedClientId = found.id;
-        document.getElementById("clientName").value = found.full_name;
-        badge.textContent = `Cliente existante : ${found.full_name}`;
-        badge.style.display = "inline-flex";
-        histBtn.style.display = "inline-flex";
-        histBtn.onclick = () => openClientFiche(found.id);
-      } else {
-        matchedClientId = null;
-        badge.style.display = "none";
-        histBtn.style.display = "none";
-      }
+      const badge = document.getElementById("matchedClientBadge"), histBtn = document.getElementById("apptHistoryBtn");
+      if (found) { matchedClientId = found.id; document.getElementById("clientName").value = found.full_name; badge.textContent = `Cliente : ${found.full_name}`; badge.style.display = "inline-flex"; histBtn.style.display = "inline-flex"; histBtn.onclick = () => openClientFiche(found.id); }
+      else { matchedClientId = null; badge.style.display = "none"; histBtn.style.display = "none"; }
     };
 
-    function setSoloServiceRows(ids = []) {
-      const list = ids.length ? ids : [""];
-      const wrap = document.getElementById("soloServicesList");
-      wrap.innerHTML = "";
-      list.forEach((id, idx) => addSoloServiceRow(id, idx > 0));
-      renderPresetSubSrvChips();
-      recalcSoloTotal();
-    }
-
+    function setSoloServiceRows(ids = []) { const list = ids.length ? ids : [""]; const wrap = document.getElementById("soloServicesList"); wrap.innerHTML = ""; list.forEach((id, idx) => addSoloServiceRow(id, idx > 0)); renderPresetSubSrvChips(); recalcSoloTotal(); }
     function addSoloServiceRow(selectedId = "", removable = true) {
-      const wrap = document.getElementById("soloServicesList");
-      const row = document.createElement("div");
-      row.className = "srv-pick-row";
-      row.innerHTML = `
-        <select class="solo-srv-select" required onchange="onSoloServiceChange()">${buildServiceOptionsHtml(selectedId, true)}</select>
-        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); onSoloServiceChange();">✕</button>` : ""}
-      `;
-      wrap.appendChild(row);
+      const row = document.createElement("div"); row.className = "srv-pick-row";
+      row.innerHTML = `<select class="solo-srv-select" required onchange="onSoloServiceChange()">${buildServiceOptionsHtml(selectedId, true)}</select>${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); onSoloServiceChange();">✕</button>` : ""}`;
+      document.getElementById("soloServicesList").appendChild(row);
     }
-
     window.onSoloServiceChange = () => {
-      const currentIds = new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean));
-      activePresetSubIds = new Set([...activePresetSubIds].filter(key => currentIds.has(key.split("::")[0])));
-      extraQuickOptions = extraQuickOptions.filter(ex => currentIds.has(ex.id.replace("extra_", "")));
-      renderPresetSubSrvChips();
-      recalcSoloTotal();
+      const ids = new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean));
+      activePresetSubIds = new Set([...activePresetSubIds].filter(k => ids.has(k.split("::")[0])));
+      extraQuickOptions = extraQuickOptions.filter(ex => ids.has(ex.id.replace("extra_", "")));
+      renderPresetSubSrvChips(); recalcSoloTotal();
     };
-
     function renderPresetSubSrvChips() {
-      const wrap = document.getElementById("presetSubSrvChips");
       const srvIds = [...new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean))];
       const chips = [];
-
       srvIds.forEach(sid => {
         const srv = servicesList.find(s => s.id === sid);
-        const subs = getServiceSubs(sid);
-        subs.forEach(sub => {
+        getServiceSubs(sid).forEach(sub => {
           const key = `${sid}::${sub.id}`;
-          const isActive = activePresetSubIds.has(key);
-          chips.push(`
-            <button type="button" class="opt-chip ${isActive ? "active" : ""}" onclick="togglePresetSub('${key}')">
-              ${sub.name} (+${sub.price} DT · ${sub.duration}m)${srvIds.length > 1 ? ` · ${srv?.name || ""}` : ""}
-            </button>
-          `);
+          chips.push(`<button type="button" class="opt-chip ${activePresetSubIds.has(key) ? "active" : ""}" onclick="togglePresetSub('${key}')">${sub.name} (+${sub.price} DT · ${sub.duration}m)${srvIds.length > 1 ? ` · ${srv?.name || ""}` : ""}</button>`);
         });
-        const extraId = `extra_${sid}`;
-        const extra = extraQuickOptions.find(x => x.id === extraId);
+        const extra = extraQuickOptions.find(x => x.id === `extra_${sid}`);
         if (extra) chips.push(`<span class="opt-chip active">${extra.label} (+${extra.price} DT)</span>`);
         chips.push(`<button type="button" class="opt-chip" onclick="addQuickExtraForService('${sid}')">+</button>`);
       });
-
-      wrap.innerHTML = chips.join("");
+      document.getElementById("presetSubSrvChips").innerHTML = chips.join("");
     }
-
-    window.addQuickExtraForService = (sid) => {
-      const label = prompt("Nom de l'option supplémentaire :");
-      if (!label || !label.trim()) return;
-      const price = Number(prompt("Tarif (DT) :", "10") || 0);
-      const id = `extra_${sid}`;
-      extraQuickOptions = extraQuickOptions.filter(x => x.id !== id);
-      extraQuickOptions.push({ id, label: label.trim(), price });
-      renderPresetSubSrvChips();
-      recalcSoloTotal();
-    };
-
-    window.togglePresetSub = (key) => {
-      if (activePresetSubIds.has(key)) activePresetSubIds.delete(key);
-      else activePresetSubIds.add(key);
-      renderPresetSubSrvChips();
-      recalcSoloTotal();
-    };
-
-    document.getElementById("addSoloServiceBtn").onclick = () => {
-      addSoloServiceRow("", true);
-      renderPresetSubSrvChips();
-      recalcSoloTotal();
-    };
-
-    function getSelectedPresetSubs() {
-      const out = [];
-      activePresetSubIds.forEach(key => {
-        const [sid, subId] = key.split("::");
-        const sub = getServiceSubs(sid).find(x => x.id === subId);
-        if (sub) out.push({ ...sub, serviceId: sid });
-      });
-      return out;
-    }
-
-    window.recalcSoloTotal = () => {
-      let sum = 0;
-      document.querySelectorAll(".solo-srv-select").forEach(sel => {
-        const s = servicesList.find(x => x.id === sel.value);
-        if (s) sum += Number(s.price || 0);
-      });
-      getSelectedPresetSubs().forEach(sub => { sum += Number(sub.price || 0); });
-      extraQuickOptions.forEach(ex => { sum += Number(ex.price || 0); });
-      document.getElementById("priceInput").value = sum.toFixed(1);
-    };
+    window.addQuickExtraForService = (sid) => { const label = prompt("Nom de l'option supplémentaire :"); if (!label || !label.trim()) return; const price = Number(prompt("Tarif (DT) :", "10") || 0); const id = `extra_${sid}`; extraQuickOptions = extraQuickOptions.filter(x => x.id !== id); extraQuickOptions.push({ id, label: label.trim(), price }); renderPresetSubSrvChips(); recalcSoloTotal(); };
+    window.togglePresetSub = (key) => { if (activePresetSubIds.has(key)) activePresetSubIds.delete(key); else activePresetSubIds.add(key); renderPresetSubSrvChips(); recalcSoloTotal(); };
+    document.getElementById("addSoloServiceBtn").onclick = () => { addSoloServiceRow("", true); renderPresetSubSrvChips(); recalcSoloTotal(); };
+    function getSelectedPresetSubs() { const out = []; activePresetSubIds.forEach(key => { const [sid, subId] = key.split("::"); const sub = getServiceSubs(sid).find(x => x.id === subId); if (sub) out.push({ ...sub, serviceId: sid }); }); return out; }
+    window.recalcSoloTotal = () => { let sum = 0; document.querySelectorAll(".solo-srv-select").forEach(sel => { const s = servicesList.find(x => x.id === sel.value); if (s) sum += Number(s.price || 0); }); getSelectedPresetSubs().forEach(sub => sum += Number(sub.price || 0)); extraQuickOptions.forEach(ex => sum += Number(ex.price || 0)); document.getElementById("priceInput").value = sum.toFixed(1); };
 
     const groupModal = document.getElementById("groupModal");
     let groupCounter = 0;
-
     function openGroupModal() {
-      const ownerName = document.getElementById("clientName").value.trim() || "";
-      const ownerPhone = document.getElementById("clientPhone").value.trim() || "";
-      const apptDate = document.getElementById("apptDate").value || datePicker.value;
-      const startTime = document.getElementById("startTime").value || "10:30";
-
-      document.getElementById("groupOwnerName").value = ownerName;
-      document.getElementById("groupOwnerPhone").value = ownerPhone;
-      document.getElementById("groupDate").value = apptDate;
-      document.getElementById("groupStartTime").value = startTime;
-      document.getElementById("groupMembersList").innerHTML = "";
-      groupCounter = 0;
-      addGroupMemberBox(ownerName, startTime);
+      document.getElementById("groupOwnerName").value = document.getElementById("clientName").value.trim() || "";
+      document.getElementById("groupOwnerPhone").value = document.getElementById("clientPhone").value.trim() || "";
+      document.getElementById("groupDate").value = document.getElementById("apptDate").value || datePicker.value;
+      document.getElementById("groupStartTime").value = document.getElementById("startTime").value || "10:30";
+      document.getElementById("groupMembersList").innerHTML = ""; groupCounter = 0;
+      addGroupMemberBox(document.getElementById("groupOwnerName").value, document.getElementById("groupStartTime").value);
       addGroupMemberBox("", "");
-      closeBackdrop(apptModal);
-      openBackdrop(groupModal);
+      closeBackdrop(apptModal); openBackdrop(groupModal);
     }
-
-    window.syncFirstMemberWithOwner = () => {
-      const ownerVal = document.getElementById("groupOwnerName").value;
-      const firstBox = document.querySelector("#groupMembersList .guest-box");
-      const firstNameInp = firstBox?.querySelector(".g-member-name");
-      if (firstNameInp && (!firstNameInp.dataset.touched || firstNameInp.value === "")) firstNameInp.value = ownerVal;
-    };
-
+    window.syncFirstMemberWithOwner = () => { const first = document.querySelector("#groupMembersList .guest-box .g-member-name"); if (first && (!first.dataset.touched || first.value === "")) first.value = document.getElementById("groupOwnerName").value; };
     document.getElementById("openGroupFromApptBtn").onclick = openGroupModal;
     document.getElementById("closeGroupBtn").onclick = () => closeBackdrop(groupModal);
     document.getElementById("cancelGroupBtn").onclick = () => closeBackdrop(groupModal);
-
     window.addGroupMemberBox = (defaultName = "", defaultTime = "") => {
-      const idx = groupCounter++;
-      const selectedStaff = document.getElementById("staffSelect").value || "";
-      const box = document.createElement("div");
-      box.className = "guest-box";
-      box.dataset.gidx = String(idx);
-      box.innerHTML = `
-        <div class="guest-head">
-          <span>${idx === 0 ? "Responsable / Membre principal" : "Membre du groupe"}</span>
-          <button type="button" class="btn" onclick="this.closest('.guest-box').remove()">Retirer</button>
-        </div>
-        <div class="member-grid">
-          <input type="text" class="g-member-name" value="${String(defaultName).replace(/"/g, "&quot;")}" placeholder="Nom (ex. Ahmed)" oninput="this.dataset.touched='1'" required />
-          <select class="g-member-staff" required>${buildStaffOptionsHtml(selectedStaff)}</select>
-          <input type="time" class="g-member-time" value="${defaultTime}" title="Heure (vide = à la suite)" />
-        </div>
-        <div class="g-member-srvs" style="display:grid; gap:6px;"></div>
-        <button type="button" class="btn" style="width:max-content;" onclick="addGroupMemberService(${idx})">+ Prestation</button>
-      `;
-      document.getElementById("groupMembersList").appendChild(box);
-      addGroupMemberService(idx);
+      const idx = groupCounter++, selectedStaff = document.getElementById("staffSelect").value || "";
+      const box = document.createElement("div"); box.className = "guest-box"; box.dataset.gidx = String(idx);
+      box.innerHTML = `<div class="guest-head"><span>${idx === 0 ? "Responsable" : "Membre"}</span><button type="button" class="btn" onclick="this.closest('.guest-box').remove()">Retirer</button></div><div class="member-grid"><input type="text" class="g-member-name" value="${String(defaultName).replace(/"/g, "&quot;")}" placeholder="Nom (ex. Ahmed)" oninput="this.dataset.touched='1'" required /><select class="g-member-staff" required>${buildStaffOptionsHtml(selectedStaff)}</select><input type="time" class="g-member-time" value="${defaultTime}" /></div><div class="g-member-srvs" style="display:grid; gap:6px;"></div><button type="button" class="btn" style="width:max-content;" onclick="addGroupMemberService(${idx})">+ Prestation</button>`;
+      document.getElementById("groupMembersList").appendChild(box); addGroupMemberService(idx);
     };
-
     window.addGroupMemberService = (idx) => {
-      const wrap = document.querySelector(`.guest-box[data-gidx="${idx}"] .g-member-srvs`);
-      if (!wrap) return;
-      const row = document.createElement("div");
-      row.className = "srv-pick-row";
-      row.innerHTML = `
-        <select class="g-member-srv" required>${buildServiceOptionsHtml("", true)}</select>
-        <button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>
-      `;
+      const wrap = document.querySelector(`.guest-box[data-gidx="${idx}"] .g-member-srvs`); if (!wrap) return;
+      const row = document.createElement("div"); row.className = "srv-pick-row";
+      row.innerHTML = `<select class="g-member-srv" required>${buildServiceOptionsHtml("", true)}</select><button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>`;
       wrap.appendChild(row);
     };
-
     document.getElementById("groupForm").onsubmit = async (e) => {
       e.preventDefault();
-      const ownerName = document.getElementById("groupOwnerName").value.trim();
-      const ownerPhone = document.getElementById("groupOwnerPhone").value.trim() || null;
-      const gDate = document.getElementById("groupDate").value;
-      const gTime = document.getElementById("groupStartTime").value;
-      const gStatus = document.getElementById("groupStatus").value;
-
+      const ownerName = document.getElementById("groupOwnerName").value.trim(), ownerPhone = document.getElementById("groupOwnerPhone").value.trim() || null;
+      const gDate = document.getElementById("groupDate").value, gTime = document.getElementById("groupStartTime").value, gStatus = document.getElementById("groupStatus").value;
       const boxes = [...document.querySelectorAll("#groupMembersList .guest-box")];
       if (!boxes.length) return alert("Ajoutez au moins un membre.");
-
       try {
         const ownerClientId = await getOrCreateClient(ownerName, ownerPhone, false);
         let cursor = new Date(`${gDate}T${gTime}:00`).getTime();
-
-        for (let i = 0; i < boxes.length; i++) {
-          const box = boxes[i];
-          const memberName = box.querySelector(".g-member-name")?.value.trim() || ownerName;
-          const staffId = box.querySelector(".g-member-staff")?.value;
-          const customTime = box.querySelector(".g-member-time")?.value;
+        for (const box of boxes) {
+          const memberName = box.querySelector(".g-member-name")?.value.trim() || ownerName, staffId = box.querySelector(".g-member-staff")?.value, customTime = box.querySelector(".g-member-time")?.value;
           const srvIds = [...box.querySelectorAll(".g-member-srv")].map(s => s.value).filter(Boolean);
           const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
-          const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
-          const price = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
-
-          const startMs = customTime ? new Date(`${gDate}T${customTime}:00`).getTime() : cursor;
-          const startAt = new Date(startMs);
-          const endAt = new Date(startMs + dur * 60000);
-
-          const { data: inserted, error } = await sb.from("appointments").insert({
-            client_id: ownerClientId,
-            staff_id: staffId,
-            service_id: srvIds[0] || servicesList[0]?.id,
-            start_at: startAt.toISOString(),
-            end_at: endAt.toISOString(),
-            price,
-            status: gStatus
-          }).select().single();
-
-          if (error) return alert(explainDbError(error.message));
-          if (inserted?.id) {
-            const label = memberName === ownerName ? ownerName : `${memberName} par ${ownerName}`;
-            const mObj = { serviceIds: srvIds, addons: [], groupOwnerName: ownerName, memberDisplayName: label };
-            apptMeta[inserted.id] = mObj;
-            await trySyncNotesMeta(inserted.id, mObj);
-          }
+          const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60, price = srvs.reduce((acc, s) => acc + Number(s.price || 0), 0);
+          const startMs = customTime ? new Date(`${gDate}T${customTime}:00`).getTime() : cursor, startAt = new Date(startMs), endAt = new Date(startMs + dur * 60000);
+          const { data: inserted, error } = await sb.from("appointments").insert({ client_id: ownerClientId, staff_id: staffId, service_id: srvIds[0] || servicesList[0]?.id, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price, status: gStatus }).select().single();
+          if (error) return alert(error.message);
+          if (inserted?.id) { const mObj = { serviceIds: srvIds, addons: [], groupOwnerName: ownerName, memberDisplayName: memberName === ownerName ? ownerName : `${memberName} par ${ownerName}` }; apptMeta[inserted.id] = mObj; await trySyncNotesMeta(inserted.id, mObj); }
           if (!customTime) cursor = endAt.getTime();
         }
-
-        saveApptMeta();
-        datePicker.value = gDate;
-        closeBackdrop(groupModal);
-        loadData();
-      } catch (err) {
-        alert(explainDbError(err.message));
-      }
+        saveApptMeta(); datePicker.value = gDate; closeBackdrop(groupModal); loadData();
+      } catch (err) { alert(err.message); }
     };
 
     function layoutOverlapClusters(items) {
-      const sorted = items
-        .map(a => {
-          const start = new Date(a.start_at).getTime();
-          const srvs = a.multiServices || [];
-          const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
-          const end = a.end_at ? Math.max(new Date(a.end_at).getTime(), start + dur * 60000) : start + dur * 60000;
-          return { appt: a, start, end, dur };
-        })
-        .sort((x, y) => x.start - y.start || x.end - y.end);
-
-      const positioned = [];
-      let cluster = [];
-      let clusterEnd = -Infinity;
-
-      const flushCluster = () => {
-        if (!cluster.length) return;
-        const lanes = [];
-        cluster.forEach(item => {
-          let laneIdx = lanes.findIndex(laneEnd => laneEnd <= item.start);
-          if (laneIdx === -1) { laneIdx = lanes.length; lanes.push(item.end); }
-          else { lanes[laneIdx] = item.end; }
-          item.lane = laneIdx;
-        });
-        const totalLanes = Math.max(1, lanes.length);
-        cluster.forEach(item => positioned.push({ ...item, totalLanes }));
-        cluster = [];
-        clusterEnd = -Infinity;
-      };
-
-      sorted.forEach(item => {
-        if (cluster.length && item.start >= clusterEnd) flushCluster();
-        cluster.push(item);
-        if (item.end > clusterEnd) clusterEnd = item.end;
-      });
-      flushCluster();
-      return positioned;
+      const sorted = items.map(a => { const start = new Date(a.start_at).getTime(); const srvs = a.multiServices || []; const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60; const end = a.end_at ? Math.max(new Date(a.end_at).getTime(), start + dur * 60000) : start + dur * 60000; return { appt: a, start, end, dur }; }).sort((x, y) => x.start - y.start || x.end - y.end);
+      const positioned = []; let cluster = [], clusterEnd = -Infinity;
+      const flush = () => { if (!cluster.length) return; const lanes = []; cluster.forEach(item => { let idx = lanes.findIndex(e => e <= item.start); if (idx === -1) { idx = lanes.length; lanes.push(item.end); } else lanes[idx] = item.end; item.lane = idx; }); const totalLanes = Math.max(1, lanes.length); cluster.forEach(item => positioned.push({ ...item, totalLanes })); cluster = []; clusterEnd = -Infinity; };
+      sorted.forEach(item => { if (cluster.length && item.start >= clusterEnd) flush(); cluster.push(item); if (item.end > clusterEnd) clusterEnd = item.end; });
+      flush(); return positioned;
     }
 
     function renderCalendar() {
@@ -1379,128 +995,61 @@
       const active = staffList.filter(s => s.is_active !== false);
       const colsStaff = (filterId && filterId !== "all") ? active.filter(s => s.id === filterId) : active;
       const cols = colsStaff.length || 1;
+      const px = getPxPerMin();
+      const timeW = isMobileViewport() ? 52 : 70;
+      const colMin = isMobileViewport() ? 128 : 195;
 
-      const head = document.getElementById("calHead");
-      const body = document.getElementById("calBody");
-      head.style.gridTemplateColumns = `76px repeat(${cols}, minmax(220px, 1fr))`;
-      body.style.gridTemplateColumns = `76px repeat(${cols}, minmax(220px, 1fr))`;
+      const head = document.getElementById("calHead"), body = document.getElementById("calBody");
+      head.style.gridTemplateColumns = `${timeW}px repeat(${cols}, minmax(${colMin}px, 1fr))`;
+      body.style.gridTemplateColumns = `${timeW}px repeat(${cols}, minmax(${colMin}px, 1fr))`;
+      head.innerHTML = `<div class="cal-cell">Heure</div>` + colsStaff.map(s => `<div class="cal-cell"><span class="staff-dot" style="background:${s.color || "#C87D65"}"></span>${s.name}</div>`).join("");
 
-      head.innerHTML = `<div class="cal-cell">Heure</div>` +
-        colsStaff.map(s => `<div class="cal-cell"><span class="staff-dot" style="background:${s.color || "#C87D65"}"></span>${s.name}</div>`).join("");
-
-      const hours = Array.from({ length: END_HOUR - START_HOUR }, (_, i) =>
-        `<div class="hour-slot" style="height:${60 * PX_PER_MIN}px;">${String(START_HOUR + i).padStart(2, "0")}:00</div>`
-      ).join("");
+      const slotH = 60 * px;
+      const hours = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => `<div class="hour-slot" style="height:${slotH}px;">${String(START_HOUR + i).padStart(2, "0")}:00</div>`).join("");
+      const colH = (END_HOUR - START_HOUR) * slotH;
 
       const colsHtml = colsStaff.map(staff => {
-        const staffAppts = appointmentsList.filter(a => a.staff_id === staff.id);
-        const laidOut = layoutOverlapClusters(staffAppts);
-
+        const laidOut = layoutOverlapClusters(appointmentsList.filter(a => a.staff_id === staff.id));
         const cards = laidOut.map(({ appt: a, dur, lane, totalLanes }) => {
           const d = new Date(a.start_at);
-          const top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * PX_PER_MIN;
+          const top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * px;
           const bg = a.services?.color || staff.color || "#C87D65";
           const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager";
           const srvs = a.multiServices || [];
           const srvText = srvs.length ? srvs.map(s => s.name).join(" + ") : (a.services?.name || "Prestation");
           const optText = (a.addons || []).filter(x => x.label).map(x => `${x.label} (+${x.price} DT)`).join(", ");
-          const widthPct = 100 / totalLanes;
-          const leftPct = lane * widthPct;
-
-          return `
-            <div class="appt ${a.status === "completed" ? "done" : ""}"
-                 onclick="event.stopPropagation(); openApptDetail('${a.id}')"
-                 style="top:${top}px; height:${Math.max(dur * PX_PER_MIN - 4, 52)}px; left:calc(${leftPct}% + 4px); width:calc(${widthPct}% - 8px); background:${bg};">
-              <div class="appt-title">${displayName} · ${a.price} DT</div>
-              <div class="appt-sub">${srvText} (${dur} min)</div>
-              ${optText ? `<div class="appt-opt">Option: ${optText}</div>` : ""}
-            </div>`;
+          const widthPct = 100 / totalLanes, leftPct = lane * widthPct;
+          return `<div class="appt ${a.status === "completed" ? "done" : ""}" onclick="event.stopPropagation(); openApptDetail('${a.id}')" style="top:${top}px; height:${Math.max(dur * px - 3, 44)}px; left:calc(${leftPct}% + 3px); width:calc(${widthPct}% - 6px); background:${bg};"><div class="appt-title">${displayName} · ${a.price} DT</div><div class="appt-sub">${srvText} (${dur}m)</div>${optText ? `<div class="appt-opt">${optText}</div>` : ""}</div>`;
         }).join("");
-        return `<div class="staff-col" style="min-height:${(END_HOUR - START_HOUR) * 60 * PX_PER_MIN}px;" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
+        return `<div class="staff-col" style="min-height:${colH}px;" onclick="openSlotAppt('${staff.id}', event)">${cards}</div>`;
       }).join("");
-
       body.innerHTML = `<div>${hours}</div>` + colsHtml;
     }
 
     window.openSlotAppt = (staffId, e) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const offsetY = Math.max(0, e.clientY - rect.top) / PX_PER_MIN;
-      const totalMins = START_HOUR * 60 + Math.floor(offsetY / 30) * 30;
-      const hh = String(Math.min(20, Math.floor(totalMins / 60))).padStart(2, "0");
-      const mm = String(totalMins % 60).padStart(2, "0");
-      openNewAppt({ staffId, date: datePicker.value, time: `${hh}:${mm}` });
+      const totalMins = START_HOUR * 60 + Math.floor(Math.max(0, e.clientY - rect.top) / getPxPerMin() / 30) * 30;
+      openNewAppt({ staffId, date: datePicker.value, time: `${String(Math.min(20, Math.floor(totalMins / 60))).padStart(2, "0")}:${String(totalMins % 60).padStart(2, "0")}` });
     };
 
     function renderTeam() {
       const el = document.getElementById("view-team");
-      let html = `<div style="margin-bottom:14px;"><button class="btn btn-primary" onclick="openEditStaff()">+ Ajouter une collaboratrice</button></div><div class="grid-cards">`;
-      staffList.forEach(s => {
-        html += `
-          <div class="card" onclick="openEditStaff('${s.id}')" style="cursor:pointer;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${s.name}</strong>
-              <span class="pill" style="background:${s.is_active === false ? "#9CA3AF" : (s.color || "#111827")}">${s.is_active === false ? "Inactive" : s.role}</span>
-            </div>
-          </div>`;
-      });
-      el.innerHTML = html + `</div>`;
+      el.innerHTML = `<div style="margin-bottom:12px;"><button class="btn btn-primary" onclick="openEditStaff()">+ Ajouter une collaboratrice</button></div><div class="grid-cards">` +
+        staffList.map(s => `<div class="card" onclick="openEditStaff('${s.id}')" style="cursor:pointer;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong>${s.name}</strong><span class="pill" style="background:${s.is_active === false ? "#9CA3AF" : (s.color || "#111827")}">${s.is_active === false ? "Inactive" : s.role}</span></div></div>`).join("") + `</div>`;
     }
 
     function renderServices() {
       const el = document.getElementById("view-services");
-      const groups = {};
-      categoriesList.forEach(c => { groups[c] = []; });
-      servicesList.forEach(s => {
-        const cat = getServiceCategory(s);
-        if (!groups[cat]) groups[cat] = [];
-        groups[cat].push(s);
-      });
-
-      let html = `
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-          <button class="btn btn-primary" onclick="openEditSrv()">+ Nouvelle prestation</button>
-          <button class="btn btn-dark" onclick="openEditCat()">+ Nouvelle catégorie</button>
-        </div>
-      `;
-
+      const groups = {}; categoriesList.forEach(c => groups[c] = []);
+      servicesList.forEach(s => { const cat = getServiceCategory(s); if (!groups[cat]) groups[cat] = []; groups[cat].push(s); });
+      let html = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;"><button class="btn btn-primary" onclick="openEditSrv()">+ Nouvelle prestation</button><button class="btn btn-dark" onclick="openEditCat()">+ Nouvelle catégorie</button></div>`;
       Object.keys(groups).forEach(cat => {
-        const items = groups[cat];
-        const safeCat = cat.replace(/'/g, "\\'");
-        html += `
-          <div class="cat-block">
-            <div class="cat-head">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span>${cat} (${items.length})</span>
-                <button type="button" class="icon-btn" title="Modifier la catégorie" onclick="openEditCat('${safeCat}')">✎</button>
-              </div>
-            </div>
-        `;
-        if (!items.length) {
-          html += `<div class="tag" style="margin-bottom:8px;">Aucune prestation dans cette catégorie</div>`;
-        } else {
-          items.forEach(s => {
-            const subs = getServiceSubs(s.id);
-            const subsHtml = subs.length
-              ? `<div class="sub-srv-list">` + subs.map(sub => `
-                  <div class="sub-srv-row">
-                    <span>↳ ${sub.name}</span>
-                    <span>${sub.duration} min · <strong>+${sub.price} DT</strong></span>
-                  </div>
-                `).join("") + `</div>`
-              : "";
-            html += `
-              <div class="srv-item" onclick="openEditSrv('${s.id}')">
-                <div class="srv-top">
-                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
-                    <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
-                    <strong>${s.price} DT</strong>
-                  </div>
-                </div>
-                ${subsHtml}
-              </div>`;
-          });
-        }
+        const items = groups[cat], safeCat = cat.replace(/'/g, "\\'");
+        html += `<div class="cat-block"><div class="cat-head"><div style="display:flex; align-items:center; gap:7px;"><span>${cat} (${items.length})</span><button type="button" class="icon-btn" onclick="openEditCat('${safeCat}')">✎</button></div></div>`;
+        html += items.length ? items.map(s => {
+          const subs = getServiceSubs(s.id);
+          return `<div class="srv-item" onclick="openEditSrv('${s.id}')"><div class="srv-top"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span class="pill" style="background:${s.color || "#111827"}">${s.name}</span><span style="font-size:12.5px; color:var(--muted);">${s.duration_minutes} min</span><strong>${s.price} DT</strong></div></div>${subs.length ? `<div class="sub-srv-list">${subs.map(sub => `<div class="sub-srv-row"><span>↳ ${sub.name}</span><span>${sub.duration}m · <strong>+${sub.price} DT</strong></span></div>`).join("")}</div>` : ""}</div>`;
+        }).join("") : `<div class="tag">Aucune prestation</div>`;
         html += `</div>`;
       });
       el.innerHTML = html;
@@ -1509,644 +1058,195 @@
     window.deleteServiceById = async (id) => {
       if (!confirm("Supprimer cette prestation ?")) return;
       const { error } = await sb.from("services").delete().eq("id", id);
-      if (error) {
-        const fallback = await sb.from("services").update({ is_active: false }).eq("id", id);
-        if (fallback.error) return alert(fallback.error.message);
-      }
-      delete serviceCategoryMap[id];
-      delete serviceSubMap[id];
-      saveSrvCatMap();
-      saveSrvSubMap();
-      closeBackdrop(srvModal);
-      loadData();
+      if (error) { const fb = await sb.from("services").update({ is_active: false }).eq("id", id); if (fb.error) return alert(fb.error.message); }
+      delete serviceCategoryMap[id]; delete serviceSubMap[id]; saveSrvCatMap(); saveSrvSubMap(); closeBackdrop(srvModal); loadData();
     };
 
     const catModal = document.getElementById("catModal");
     document.getElementById("closeCatBtn").onclick = () => closeBackdrop(catModal);
-    window.openEditCat = (oldName = "") => {
-      document.getElementById("catOldName").value = oldName;
-      document.getElementById("catModalTitle").textContent = oldName ? "Modifier la catégorie" : "Nouvelle catégorie";
-      document.getElementById("catNameInput").value = oldName;
-      document.getElementById("deleteCatBtn").style.display = (oldName && oldName !== "Autre") ? "inline-flex" : "none";
-      openBackdrop(catModal);
-    };
+    window.openEditCat = (oldName = "") => { document.getElementById("catOldName").value = oldName; document.getElementById("catModalTitle").textContent = oldName ? "Modifier la catégorie" : "Nouvelle catégorie"; document.getElementById("catNameInput").value = oldName; document.getElementById("deleteCatBtn").style.display = (oldName && oldName !== "Autre") ? "inline-flex" : "none"; openBackdrop(catModal); };
     document.getElementById("catForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const oldName = document.getElementById("catOldName").value;
-      const newName = document.getElementById("catNameInput").value.trim();
-      if (!newName) return;
-      if (oldName && oldName !== newName) {
-        categoriesList = categoriesList.map(c => c === oldName ? newName : c);
-        Object.keys(serviceCategoryMap).forEach(sid => { if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = newName; });
-        saveSrvCatMap();
-        for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
-          await sb.from("services").update({ category: newName }).eq("id", s.id);
-        }
-      } else if (!categoriesList.includes(newName)) { categoriesList.push(newName); }
-      saveCategories();
-      closeBackdrop(catModal);
-      loadData();
+      e.preventDefault(); const oldName = document.getElementById("catOldName").value, newName = document.getElementById("catNameInput").value.trim(); if (!newName) return;
+      if (oldName && oldName !== newName) { categoriesList = categoriesList.map(c => c === oldName ? newName : c); Object.keys(serviceCategoryMap).forEach(k => { if (serviceCategoryMap[k] === oldName) serviceCategoryMap[k] = newName; }); saveSrvCatMap(); for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) await sb.from("services").update({ category: newName }).eq("id", s.id); }
+      else if (!categoriesList.includes(newName)) categoriesList.push(newName);
+      saveCategories(); closeBackdrop(catModal); loadData();
     };
     document.getElementById("deleteCatBtn").onclick = async () => {
-      const oldName = document.getElementById("catOldName").value;
-      if (!oldName || oldName === "Autre") return;
-      categoriesList = categoriesList.filter(c => c !== oldName);
-      if (!categoriesList.includes("Autre")) categoriesList.push("Autre");
-      saveCategories();
-      Object.keys(serviceCategoryMap).forEach(sid => { if (serviceCategoryMap[sid] === oldName) serviceCategoryMap[sid] = "Autre"; });
-      saveSrvCatMap();
-      for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
-        await sb.from("services").update({ category: "Autre" }).eq("id", s.id);
-      }
-      closeBackdrop(catModal);
-      loadData();
+      const oldName = document.getElementById("catOldName").value; if (!oldName || oldName === "Autre") return;
+      categoriesList = categoriesList.filter(c => c !== oldName); if (!categoriesList.includes("Autre")) categoriesList.push("Autre"); saveCategories();
+      Object.keys(serviceCategoryMap).forEach(k => { if (serviceCategoryMap[k] === oldName) serviceCategoryMap[k] = "Autre"; }); saveSrvCatMap();
+      for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) await sb.from("services").update({ category: "Autre" }).eq("id", s.id);
+      closeBackdrop(catModal); loadData();
     };
 
     function renderClients() {
       const el = document.getElementById("view-clients");
       if (!document.getElementById("clientsList")) {
-        el.innerHTML = `
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-            <input type="text" id="clientSearch" placeholder="Rechercher nom ou téléphone..." oninput="renderClientsList()" style="max-width:260px;" />
-            <input type="date" id="clientDayFilter" onchange="this.dataset.manual='1'; renderClientsList()" style="width:auto;" />
-            <select id="clientAttendanceFilter" onchange="renderClientsList()" style="width:auto;">
-              <option value="all">Tous (venus & non venus)</option>
-              <option value="visited">Venus le jour choisi</option>
-              <option value="not_visited">Non venus le jour choisi</option>
-            </select>
-            <button type="button" class="btn" onclick="const d=document.getElementById('clientDayFilter'); d.value=''; d.dataset.manual='1'; renderClientsList();">Tout afficher</button>
-            <button type="button" class="btn" onclick="toggleSelectAllClients()">Tout sélectionner</button>
-            <button type="button" class="btn btn-danger" id="deleteSelectedClientsBtn" onclick="deleteSelectedClients()">Supprimer sélection (0)</button>
-          </div>
-          <div id="clientsList" class="clients-list"></div>
-        `;
+        el.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;"><input type="text" id="clientSearch" placeholder="Rechercher nom ou téléphone..." oninput="renderClientsList()" style="max-width:240px;" /><input type="date" id="clientDayFilter" onchange="this.dataset.manual='1'; renderClientsList()" style="width:auto;" /><select id="clientAttendanceFilter" onchange="renderClientsList()" style="width:auto;"><option value="all">Tous</option><option value="visited">Venus</option><option value="not_visited">Non venus</option></select><button type="button" class="btn" onclick="const d=document.getElementById('clientDayFilter'); d.value=''; d.dataset.manual='1'; renderClientsList();">Tout</button><button type="button" class="btn" onclick="toggleSelectAllClients()">Tout sélectionner</button><button type="button" class="btn btn-danger" id="deleteSelectedClientsBtn" onclick="deleteSelectedClients()">Supprimer (0)</button></div><div id="clientsList" class="clients-list"></div>`;
         document.getElementById("clientDayFilter").value = datePicker.value;
       }
       renderClientsList();
     }
-
-    window.toggleSelectAllClients = () => {
-      const visible = getFilteredClients();
-      const allSelected = visible.length > 0 && visible.every(c => selectedClientIds.has(c.id));
-      if (allSelected) visible.forEach(c => selectedClientIds.delete(c.id));
-      else visible.forEach(c => selectedClientIds.add(c.id));
-      renderClientsList();
-    };
-
-    window.toggleClientSelection = (id, checked) => {
-      if (checked) selectedClientIds.add(id);
-      else selectedClientIds.delete(id);
-      updateDeleteSelectedBtn();
-    };
-
-    function updateDeleteSelectedBtn() {
-      const btn = document.getElementById("deleteSelectedClientsBtn");
-      if (btn) btn.textContent = `Supprimer sélection (${selectedClientIds.size})`;
-    }
-
+    window.toggleSelectAllClients = () => { const v = getFilteredClients(); const all = v.length && v.every(c => selectedClientIds.has(c.id)); if (all) v.forEach(c => selectedClientIds.delete(c.id)); else v.forEach(c => selectedClientIds.add(c.id)); renderClientsList(); };
+    window.toggleClientSelection = (id, checked) => { if (checked) selectedClientIds.add(id); else selectedClientIds.delete(id); updateDeleteSelectedBtn(); };
+    function updateDeleteSelectedBtn() { const b = document.getElementById("deleteSelectedClientsBtn"); if (b) b.textContent = `Supprimer (${selectedClientIds.size})`; }
     function getFilteredClients() {
-      const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim();
-      const day = document.getElementById("clientDayFilter")?.value || "";
-      const att = document.getElementById("clientAttendanceFilter")?.value || "all";
-
-      const statsMap = {};
-      allAppointmentsList.forEach(a => {
-        if (!a.client_id || a.status === "cancelled") return;
-        statsMap[a.client_id] = (statsMap[a.client_id] || 0) + 1;
-      });
-
-      return clientsList
-        .filter(c => {
-          const matchText = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
-          if (!matchText) return false;
-          if (!day || att === "all") return true;
-          const hasApptThatDay = allAppointmentsList.some(a =>
-            a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day
-          );
-          return att === "visited" ? hasApptThatDay : !hasApptThatDay;
-        })
-        .sort((a, b) => (statsMap[b.id] || 0) - (statsMap[a.id] || 0));
+      const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim(), day = document.getElementById("clientDayFilter")?.value || "", att = document.getElementById("clientAttendanceFilter")?.value || "all";
+      const stats = {}; allAppointmentsList.forEach(a => { if (a.client_id && a.status !== "cancelled") stats[a.client_id] = (stats[a.client_id] || 0) + 1; });
+      return clientsList.filter(c => {
+        if (!((c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q))) return false;
+        if (!day || att === "all") return true;
+        const has = allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day);
+        return att === "visited" ? has : !has;
+      }).sort((a, b) => (stats[b.id] || 0) - (stats[a.id] || 0));
     }
-
     window.renderClientsList = () => {
       const day = document.getElementById("clientDayFilter")?.value || "";
-      const filtered = getFilteredClients();
-
-      document.getElementById("clientsList").innerHTML = filtered.map(c => {
-        const totalVisits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length;
+      document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => {
+        const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length;
         const visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day) : false;
-        const cleanPhone = (c.phone || "").replace(/[^0-9]/g, "");
-        const checked = selectedClientIds.has(c.id) ? "checked" : "";
-        return `
-          <div class="client-row">
-            <div class="client-main">
-              <input type="checkbox" ${checked} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" />
-              <div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')">
-                <strong>${c.full_name}</strong>
-                <span style="color:var(--muted); font-size:12.5px;">${c.phone || "Client passager / Sans numéro"}</span>
-              </div>
-            </div>
-            <div class="client-actions">
-              <span class="tag">${totalVisits} visite(s)</span>
-              ${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}
-              ${cleanPhone ? `<a class="btn" href="tel:${cleanPhone}">Appeler</a>` : ""}
-              <button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique & Message</button>
-            </div>
-          </div>`;
-      }).join("") || `<div class="card">Aucune cliente trouvée.</div>`;
+        const phone = (c.phone || "").replace(/[^0-9]/g, "");
+        return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:12px;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">Appeler</a>` : ""}<button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`;
+      }).join("") || `<div class="card">Aucune cliente.</div>`;
       updateDeleteSelectedBtn();
     };
 
-    // Dashboard complet (Recette réelle + équipe + absents cliquables)
     function renderDashboard() {
       const el = document.getElementById("view-dashboard");
       if (!document.getElementById("dashPeriod")) {
-        el.innerHTML = `
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-            <select id="dashPeriod" onchange="renderDashboardList()" style="width:auto;">
-              <option value="day">Jour sélectionné</option>
-              <option value="week">7 derniers jours</option>
-              <option value="month">Mois en cours</option>
-            </select>
-            <input type="date" id="dashDate" onchange="renderDashboardList()" style="width:auto;" />
-            <select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();" style="width:auto;"></select>
-          </div>
-          <div id="dashKpis" class="kpi-grid"></div>
-          <div id="dashStaffSummary" class="staff-summary-grid"></div>
-          <div id="dashRows" class="clients-list"></div>
-        `;
+        el.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"><select id="dashPeriod" onchange="renderDashboardList()" style="width:auto;"><option value="day">Jour</option><option value="week">7 jours</option><option value="month">Mois</option></select><input type="date" id="dashDate" onchange="renderDashboardList()" style="width:auto;" /><select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();" style="width:auto;"></select></div><div id="dashKpis" class="kpi-grid"></div><div id="dashStaffSummary" class="staff-summary-grid"></div><div id="dashRows" class="clients-list"></div>`;
         document.getElementById("dashDate").value = datePicker.value;
       }
-      const staffSel = document.getElementById("dashStaffSelect");
-      if (staffSel) {
-        const active = staffList.filter(s => s.is_active !== false);
-        staffSel.innerHTML = `<option value="all">Toute l'équipe</option>` +
-          active.map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join("");
-      }
+      const sel = document.getElementById("dashStaffSelect");
+      if (sel) sel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join("");
       renderDashboardList();
     }
-
-    window.setDashStatusFilter = (st) => {
-      dashStatusFilter = dashStatusFilter === st ? "all" : st;
-      renderDashboardList();
-    };
-
+    window.setDashStatusFilter = (st) => { dashStatusFilter = dashStatusFilter === st ? "all" : st; renderDashboardList(); };
     window.renderDashboardList = () => {
-      const period = document.getElementById("dashPeriod")?.value || "day";
-      const baseDate = document.getElementById("dashDate")?.value || datePicker.value;
-      const baseDt = new Date(`${baseDate}T00:00:00`);
-
-      const periodRows = allAppointmentsList.filter(a => {
-        if (a.status === "cancelled") return false;
-        const dStr = String(a.start_at).slice(0, 10);
-        if (period === "day") return dStr === baseDate;
-        const dt = new Date(`${dStr}T00:00:00`);
-        if (period === "week") {
-          const diffDays = (baseDt - dt) / 86400000;
-          return diffDays >= 0 && diffDays < 7;
-        }
-        return dStr.slice(0, 7) === baseDate.slice(0, 7);
-      });
-
-      const baseFiltered = dashStaffFilter === "all"
-        ? periodRows
-        : periodRows.filter(a => a.staff_id === dashStaffFilter);
-
-      const completedRows = baseFiltered.filter(a => a.status === "completed");
-      const bookedRows = baseFiltered.filter(a => a.status === "booked");
-      const revenue = completedRows.reduce((sum, a) => sum + Number(a.price || 0), 0);
-      const expectedRevenue = bookedRows.reduce((sum, a) => sum + Number(a.price || 0), 0);
-      const uniqueClients = new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size;
-
-      const srvCounts = {};
-      baseFiltered.forEach(a => {
-        (a.multiServices || [a.services]).filter(Boolean).forEach(s => {
-          srvCounts[s.name] = (srvCounts[s.name] || 0) + 1;
-        });
-      });
-      const topSrv = Object.entries(srvCounts).sort((x, y) => y[1] - x[1])[0];
+      const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`);
+      const periodRows = allAppointmentsList.filter(a => { if (a.status === "cancelled") return false; const dStr = String(a.start_at).slice(0, 10); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === baseDate.slice(0, 7); });
+      const baseFiltered = dashStaffFilter === "all" ? periodRows : periodRows.filter(a => a.staff_id === dashStaffFilter);
+      const done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked");
+      const rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0);
+      const counts = {}; baseFiltered.forEach(a => (a.multiServices || [a.services]).filter(Boolean).forEach(s => counts[s.name] = (counts[s.name] || 0) + 1));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
 
       document.getElementById("dashKpis").innerHTML = `
-        <button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')">
-          <span class="kpi-label">Recette (Effectué)</span>
-          <span class="kpi-value">${revenue.toFixed(1)} DT</span>
-          <span class="kpi-sub">Prévu : ${expectedRevenue.toFixed(1)} DT</span>
-        </button>
-        <button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')">
-          <span class="kpi-label">Clients / RDV (Non venus)</span>
-          <span class="kpi-value">${bookedRows.length} / ${baseFiltered.length}</span>
-          <span class="kpi-sub">${uniqueClients} client(s) unique(s)</span>
-        </button>
-        <button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')">
-          <span class="kpi-label">Effectués</span>
-          <span class="kpi-value">${completedRows.length}</span>
-          <span class="kpi-sub">Cliquer pour tout voir</span>
-        </button>
-        <div class="kpi-card" style="cursor:default;">
-          <span class="kpi-label">Top prestation</span>
-          <span class="kpi-value" style="font-size:16px;">${topSrv ? `${topSrv[0]} (${topSrv[1]})` : "—"}</span>
-          <span class="kpi-sub">Sur la période</span>
-        </div>
-      `;
+        <button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')"><span class="kpi-label">Recette (Effectué)</span><span class="kpi-value">${rev.toFixed(1)} DT</span><span class="kpi-sub">Prévu : ${exp.toFixed(1)} DT</span></button>
+        <button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')"><span class="kpi-label">Non venus / RDV</span><span class="kpi-value">${booked.length} / ${baseFiltered.length}</span><span class="kpi-sub">${new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size} client(s)</span></button>
+        <button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')"><span class="kpi-label">Effectués</span><span class="kpi-value">${done.length}</span><span class="kpi-sub">Tout voir</span></button>
+        <div class="kpi-card" style="cursor:default;"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:15px;">${top ? `${top[0]} (${top[1]})` : "—"}</span></div>`;
 
-      // Résumé par collaboratrice
-      const activeStaff = staffList.filter(s => s.is_active !== false);
-      document.getElementById("dashStaffSummary").innerHTML = activeStaff.map(st => {
-        const stRows = periodRows.filter(a => a.staff_id === st.id);
-        const stDone = stRows.filter(a => a.status === "completed");
-        const stRev = stDone.reduce((sum, a) => sum + Number(a.price || 0), 0);
-        const stPending = stRows.filter(a => a.status === "booked").length;
-        const isActive = dashStaffFilter === st.id;
-        return `
-          <div class="staff-sum-card ${isActive ? "active" : ""}" onclick="dashStaffFilter = '${isActive ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${st.name}</strong>
-              <span class="tag">${stPending} à venir</span>
-            </div>
-            <strong style="font-size:16px; color:var(--ink);">${stRev.toFixed(1)} DT</strong>
-            <span style="font-size:11.5px; color:var(--muted);">${stDone.length} effectué(s) · ${stRows.length} total</span>
-          </div>
-        `;
+      document.getElementById("dashStaffSummary").innerHTML = staffList.filter(s => s.is_active !== false).map(st => {
+        const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed");
+        return `<div class="staff-sum-card ${dashStaffFilter === st.id ? "active" : ""}" onclick="dashStaffFilter = '${dashStaffFilter === st.id ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();"><div style="display:flex; justify-content:space-between;"><strong>${st.name}</strong><span class="tag">${stRows.filter(a => a.status === "booked").length} prévu</span></div><strong style="font-size:15px;">${stDone.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(1)} DT</strong></div>`;
       }).join("");
 
-      const shownRows = dashStatusFilter === "all"
-        ? baseFiltered
-        : baseFiltered.filter(a => a.status === dashStatusFilter);
-
-      document.getElementById("dashRows").innerHTML = shownRows.map(a => {
+      const shown = dashStatusFilter === "all" ? baseFiltered : baseFiltered.filter(a => a.status === dashStatusFilter);
+      document.getElementById("dashRows").innerHTML = shown.map(a => {
         const d = new Date(a.start_at);
-        const staffName = a.staff?.name || "Équipe";
-        const clientName = a.memberDisplayName || a.clients?.full_name || "Client passager";
-        const srvs = (a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation";
-        const stLabel = a.status === "completed" ? "Effectué" : "Réservé (Pas encore venu)";
-        return `
-          <div class="dash-row" onclick="openApptDetail('${a.id}')">
-            <div>
-              <div class="dash-staff">${staffName}</div>
-              <div class="dash-client">${clientName}</div>
-              <div class="dash-srv">${srvs}</div>
-              <div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div>
-            </div>
-            <div class="dash-right">
-              <strong>${Number(a.price || 0).toFixed(1)} DT</strong>
-              <span class="tag">${stLabel}</span>
-            </div>
-          </div>
-        `;
-      }).join("") || `<div class="card">Aucune activité sur ce filtre.</div>`;
+        return `<div class="dash-row" onclick="openApptDetail('${a.id}')"><div><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${(a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation"}</div><div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div><div class="dash-right"><strong>${Number(a.price || 0).toFixed(1)} DT</strong><span class="tag">${a.status === "completed" ? "Effectué" : "Réservé"}</span></div></div>`;
+      }).join("") || `<div class="card">Aucune activité.</div>`;
     };
 
-    window.deleteSelectedClients = async () => {
-      const ids = [...selectedClientIds];
-      if (!ids.length) return;
-      if (!confirm(`Supprimer ${ids.length} cliente(s) sélectionnée(s) ?`)) return;
-      for (const id of ids) {
-        await sb.from("appointments").delete().eq("client_id", id);
-        await sb.from("clients").delete().eq("id", id);
-        selectedClientIds.delete(id);
-      }
-      loadData();
-    };
+    window.deleteSelectedClients = async () => { const ids = [...selectedClientIds]; if (!ids.length || !confirm(`Supprimer ${ids.length} cliente(s) ?`)) return; for (const id of ids) { await sb.from("appointments").delete().eq("client_id", id); await sb.from("clients").delete().eq("id", id); selectedClientIds.delete(id); } loadData(); };
+    function renderTemplates() { document.getElementById("view-templates").innerHTML = `<div class="grid-cards">` + templates.map((t, i) => `<div class="card"><strong>${t.label}</strong><textarea rows="4" oninput="templates[${i}].text = this.value">${t.text}</textarea><button class="btn btn-dark" onclick="saveTemplates()">Enregistrer</button></div>`).join("") + `</div>`; }
+    window.saveTemplates = () => { localStorage.setItem("ms_templates", JSON.stringify(templates)); alert("Enregistré."); };
 
-    function renderTemplates() {
-      const el = document.getElementById("view-templates");
-      el.innerHTML = `<div class="grid-cards">` + templates.map((t, idx) => `
-        <div class="card">
-          <strong>${t.label}</strong>
-          <textarea id="tpl_${idx}" rows="4" oninput="templates[${idx}].text = this.value">${t.text}</textarea>
-          <button class="btn btn-dark" onclick="saveTemplates()">Enregistrer les modèles</button>
-        </div>
-      `).join("") + `</div>`;
-    }
-    window.saveTemplates = () => { localStorage.setItem("ms_templates", JSON.stringify(templates)); alert("Modèles enregistrés."); };
-
-    const clientModal = document.getElementById("clientModal");
-    document.getElementById("closeClientBtn").onclick = () => closeBackdrop(clientModal);
-
+    const clientModal = document.getElementById("clientModal"); document.getElementById("closeClientBtn").onclick = () => closeBackdrop(clientModal);
     window.openClientFiche = (clientId) => {
-      const client = clientsList.find(c => c.id === clientId);
-      if (!client) return;
+      const client = clientsList.find(c => c.id === clientId); if (!client) return;
       document.getElementById("clientModalTitle").textContent = client.full_name;
-      const cleanPhone = (client.phone || "").replace(/[^0-9]/g, "");
-      document.getElementById("clientContactBar").innerHTML = cleanPhone
-        ? `<a class="btn" href="tel:${cleanPhone}">📞 Appeler ${client.phone}</a>`
-        : `<span class="tag">Numéro non renseigné</span>`;
-
-      const hist = allAppointmentsList.filter(a => a.client_id === clientId);
-      const sel = document.getElementById("msgTemplateSelect");
+      const phone = (client.phone || "").replace(/[^0-9]/g, "");
+      document.getElementById("clientContactBar").innerHTML = phone ? `<a class="btn" href="tel:${phone}">📞 ${client.phone}</a>` : `<span class="tag">Sans numéro</span>`;
+      const hist = allAppointmentsList.filter(a => a.client_id === clientId), sel = document.getElementById("msgTemplateSelect");
       sel.innerHTML = templates.map((t, i) => `<option value="${i}">${t.label}</option>`).join("");
-
       const buildMsg = () => {
-        const tpl = templates[Number(sel.value) || 0]?.text || "";
-        const nextAppt = hist[0];
-        const d = nextAppt ? new Date(nextAppt.start_at) : null;
-        const msg = tpl
-          .replaceAll("{name}", client.full_name || "")
-          .replaceAll("{service}", nextAppt?.services?.name || "votre soin")
-          .replaceAll("{date}", d ? d.toLocaleDateString("fr-FR") : "")
-          .replaceAll("{time}", d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "")
-          .replaceAll("{staff}", nextAppt?.staff?.name || "notre équipe");
+        const d = hist[0] ? new Date(hist[0].start_at) : null;
+        const msg = (templates[Number(sel.value) || 0]?.text || "").replaceAll("{name}", client.full_name || "").replaceAll("{service}", hist[0]?.services?.name || "votre soin").replaceAll("{date}", d ? d.toLocaleDateString("fr-FR") : "").replaceAll("{time}", d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "").replaceAll("{staff}", hist[0]?.staff?.name || "");
         document.getElementById("customMsgText").value = msg;
-        const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
-        document.getElementById("waSendLink").href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#";
+        const wa = phone.startsWith("216") ? phone : (phone ? "216" + phone : "");
+        document.getElementById("waSendLink").href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : "#";
       };
-      sel.onchange = buildMsg;
-      document.getElementById("customMsgText").oninput = (e) => {
-        const waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
-        document.getElementById("waSendLink").href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(e.target.value)}` : "#";
-      };
-      buildMsg();
-
-      document.getElementById("clientHistoryList").innerHTML = hist.map(h => {
-        const d = new Date(h.start_at);
-        const stLabel = h.status === "completed" ? "Effectué" : (h.status === "cancelled" ? "Annulé" : "Prévu");
-        const srvLabel = (h.multiServices || []).map(s => s.name).join(" + ") || h.services?.name || "Soin";
-        const who = h.memberDisplayName ? ` (${h.memberDisplayName})` : "";
-        return `
-          <div class="history-item">
-            <div>
-              <strong>${srvLabel}${who}</strong> · ${h.staff?.name || ""}<br/>
-              <span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
-            </div>
-            <div style="text-align:right;">
-              <span class="tag">${stLabel}</span><br/>
-              <strong>${h.price} DT</strong>
-            </div>
-          </div>`;
-      }).join("") || `<div class="tag">Aucun historique.</div>`;
+      sel.onchange = buildMsg; buildMsg();
+      document.getElementById("clientHistoryList").innerHTML = hist.map(h => { const d = new Date(h.start_at); return `<div class="history-item"><div><strong>${(h.multiServices || []).map(s => s.name).join(" + ") || h.services?.name || "Soin"}</strong> · ${h.staff?.name || ""}<br/><span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div style="text-align:right;"><span class="tag">${h.status === "completed" ? "Effectué" : "Réservé"}</span><br/><strong>${h.price} DT</strong></div></div>`; }).join("") || `<div class="tag">Aucun historique.</div>`;
       openBackdrop(clientModal);
     };
-
-    document.getElementById("copyMsgBtn").onclick = () => {
-      navigator.clipboard?.writeText(document.getElementById("customMsgText").value);
-      alert("Message copié.");
-    };
+    document.getElementById("copyMsgBtn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("customMsgText").value); alert("Copié."); };
 
     const apptModal = document.getElementById("apptModal");
     function openNewAppt({ staffId = "", date = datePicker.value, time = "10:30" } = {}) {
-      document.getElementById("apptId").value = "";
-      document.getElementById("apptModalTitle").textContent = "Nouveau rendez-vous";
-      document.getElementById("apptForm").reset();
-      document.getElementById("apptDate").value = date;
-      document.getElementById("startTime").value = time;
-      matchedClientId = null;
-      activePresetSubIds = new Set();
-      extraQuickOptions = [];
-      document.getElementById("matchedClientBadge").style.display = "none";
-      document.getElementById("apptHistoryBtn").style.display = "none";
-      document.getElementById("deleteApptBtn").style.display = "none";
-      populateStaffSelect(true);
-      const f = staffId || document.getElementById("staffFilter").value;
-      if (f && f !== "all") document.getElementById("staffSelect").value = f;
-      setSoloServiceRows([""]);
-      onPhoneInput();
-      openBackdrop(apptModal);
+      document.getElementById("apptId").value = ""; document.getElementById("apptModalTitle").textContent = "Nouveau rendez-vous"; document.getElementById("apptForm").reset();
+      document.getElementById("apptDate").value = date; document.getElementById("startTime").value = time; matchedClientId = null; activePresetSubIds = new Set(); extraQuickOptions = [];
+      document.getElementById("matchedClientBadge").style.display = "none"; document.getElementById("apptHistoryBtn").style.display = "none"; document.getElementById("deleteApptBtn").style.display = "none";
+      populateStaffSelect(true); if (staffId && staffId !== "all") document.getElementById("staffSelect").value = staffId;
+      setSoloServiceRows([""]); onPhoneInput(); openBackdrop(apptModal);
     }
-    document.getElementById("openApptBtn").onclick = () => openNewAppt();
+    document.getElementById("openApptBtn").onclick = () => openNewAppt({ staffId: document.getElementById("staffFilter").value });
     document.getElementById("closeApptBtn").onclick = () => closeBackdrop(apptModal);
-
     window.openEditAppt = (id) => {
-      const a = allAppointmentsList.find(x => x.id === id);
-      if (!a) return;
-      document.getElementById("apptId").value = a.id;
-      document.getElementById("apptModalTitle").textContent = "Modifier le rendez-vous";
-      document.getElementById("clientPhone").value = a.clients?.phone || "";
-      document.getElementById("clientName").value = a.clients?.full_name || "";
-      populateStaffSelect(true);
-      document.getElementById("staffSelect").value = a.staff_id || "";
-
-      const meta = apptMeta[a.id] || {};
-      const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
-      activePresetSubIds = new Set(Array.isArray(meta.presetSubKeys) ? meta.presetSubKeys : []);
-      extraQuickOptions = Array.isArray(meta.extraQuickOptions) ? meta.extraQuickOptions : [];
-      setSoloServiceRows(srvIds);
-
-      const d = new Date(a.start_at);
-      document.getElementById("apptDate").value = d.toISOString().slice(0, 10);
-      document.getElementById("startTime").value = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-      document.getElementById("priceInput").value = a.price;
-      document.getElementById("statusSelect").value = a.status;
-      document.getElementById("deleteApptBtn").style.display = "inline-block";
-      onPhoneInput();
-      openBackdrop(apptModal);
+      const a = allAppointmentsList.find(x => x.id === id); if (!a) return;
+      document.getElementById("apptId").value = a.id; document.getElementById("apptModalTitle").textContent = "Modifier le rendez-vous";
+      document.getElementById("clientPhone").value = a.clients?.phone || ""; document.getElementById("clientName").value = a.clients?.full_name || "";
+      populateStaffSelect(true); document.getElementById("staffSelect").value = a.staff_id || "";
+      const meta = apptMeta[a.id] || {}; activePresetSubIds = new Set(meta.presetSubKeys || []); extraQuickOptions = Array.isArray(meta.extraQuickOptions) ? meta.extraQuickOptions : [];
+      setSoloServiceRows(Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id]);
+      const d = new Date(a.start_at); document.getElementById("apptDate").value = d.toISOString().slice(0, 10); document.getElementById("startTime").value = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+      document.getElementById("priceInput").value = a.price; document.getElementById("statusSelect").value = a.status; document.getElementById("deleteApptBtn").style.display = "inline-block";
+      onPhoneInput(); openBackdrop(apptModal);
     };
 
     async function getOrCreateClient(fullName, phone, useMatchedId = false) {
-      const cleanName = (fullName || "").trim() || "Client passager";
-      const cleanPhone = (phone || "").trim() || null;
-
-      if (useMatchedId && matchedClientId) {
-        if (cleanPhone) await sb.from("clients").update({ phone: cleanPhone }).eq("id", matchedClientId);
-        return matchedClientId;
-      }
-      if (cleanPhone) {
-        const byPhone = clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === cleanPhone.replace(/[^0-9]/g, ""));
-        if (byPhone) return byPhone.id;
-      }
+      const cleanName = (fullName || "").trim() || "Client passager", cleanPhone = (phone || "").trim() || null;
+      if (useMatchedId && matchedClientId) { if (cleanPhone) await sb.from("clients").update({ phone: cleanPhone }).eq("id", matchedClientId); return matchedClientId; }
+      if (cleanPhone) { const byPhone = clientsList.find(c => (c.phone || "").replace(/[^0-9]/g, "") === cleanPhone.replace(/[^0-9]/g, "")); if (byPhone) return byPhone.id; }
       const { data: cRow, error: cErr } = await sb.from("clients").insert({ full_name: cleanName, phone: cleanPhone }).select().single();
-      if (cErr) throw new Error(cErr.message);
-      return cRow.id;
-    }
-
-    function explainDbError(msg = "") {
-      if (msg.includes("no_overlapping_appointments")) {
-        return "Conflit d'horaire dans Supabase (contrainte no_overlapping_appointments). Supprimez-la dans SQL Editor.";
-      }
-      return msg;
+      if (cErr) throw new Error(cErr.message); return cRow.id;
     }
 
     document.getElementById("apptForm").onsubmit = async (e) => {
       e.preventDefault();
-      const id = document.getElementById("apptId").value;
-      const phone = document.getElementById("clientPhone").value.trim() || null;
-      const primaryName = document.getElementById("clientName").value.trim() || "Client passager";
-      const staffId = document.getElementById("staffSelect").value;
-      if (!staffId) return alert("Veuillez choisir une collaboratrice.");
-      const apptDate = document.getElementById("apptDate").value;
-      const timeVal = document.getElementById("startTime").value;
-      const status = document.getElementById("statusSelect").value;
-
+      const id = document.getElementById("apptId").value, staffId = document.getElementById("staffSelect").value;
+      if (!staffId) return alert("Choisissez une collaboratrice.");
       const srvIds = [...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean);
-      if (!srvIds.length) return alert("Veuillez choisir une prestation.");
+      if (!srvIds.length) return alert("Choisissez une prestation.");
       const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
-      const selectedSubs = getSelectedPresetSubs();
-      const subDur = selectedSubs.reduce((acc, sub) => acc + Number(sub.duration || 0), 0);
-      const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) + subDur || 60;
-
-      const allAddons = [
-        ...selectedSubs.map(sub => ({ label: sub.name, price: Number(sub.price || 0) })),
-        ...extraQuickOptions.map(ex => ({ label: ex.label, price: Number(ex.price || 0) }))
-      ];
-
-      const totalPrice = Number(document.getElementById("priceInput").value) || 0;
-      const startAt = new Date(`${apptDate}T${timeVal}:00`);
-      const endAt = new Date(startAt.getTime() + dur * 60000);
-
+      const selectedSubs = getSelectedPresetSubs(), dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) + selectedSubs.reduce((acc, sub) => acc + Number(sub.duration || 0), 0) || 60;
+      const addons = [...selectedSubs.map(sub => ({ label: sub.name, price: Number(sub.price || 0) })), ...extraQuickOptions.map(ex => ({ label: ex.label, price: Number(ex.price || 0) }))];
+      const apptDate = document.getElementById("apptDate").value, startAt = new Date(`${apptDate}T${document.getElementById("startTime").value}:00`), endAt = new Date(startAt.getTime() + dur * 60000);
       try {
-        const clientId = await getOrCreateClient(primaryName, phone, true);
-        const payload = {
-          client_id: clientId,
-          staff_id: staffId,
-          service_id: srvIds[0] || servicesList[0]?.id,
-          start_at: startAt.toISOString(),
-          end_at: endAt.toISOString(),
-          price: totalPrice,
-          status
-        };
-
+        const clientId = await getOrCreateClient(document.getElementById("clientName").value, document.getElementById("clientPhone").value, true);
+        const payload = { client_id: clientId, staff_id: staffId, service_id: srvIds[0] || servicesList[0]?.id, start_at: startAt.toISOString(), end_at: endAt.toISOString(), price: Number(document.getElementById("priceInput").value) || 0, status: document.getElementById("statusSelect").value };
         let savedId = id;
-        if (id) {
-          const res = await sb.from("appointments").update(payload).eq("id", id);
-          if (res.error) return alert(explainDbError(res.error.message));
-        } else {
-          const { data: inserted, error } = await sb.from("appointments").insert(payload).select().single();
-          if (error) return alert(explainDbError(error.message));
-          savedId = inserted?.id;
-        }
-        if (savedId) {
-          const mObj = { ...(apptMeta[savedId] || {}), serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds], extraQuickOptions };
-          apptMeta[savedId] = mObj;
-          saveApptMeta();
-          await trySyncNotesMeta(savedId, mObj);
-        }
-        datePicker.value = apptDate;
-        closeBackdrop(apptModal);
-        loadData();
-      } catch (err) {
-        alert(explainDbError(err.message));
-      }
+        if (id) { const res = await sb.from("appointments").update(payload).eq("id", id); if (res.error) return alert(res.error.message); }
+        else { const { data: ins, error } = await sb.from("appointments").insert(payload).select().single(); if (error) return alert(error.message); savedId = ins?.id; }
+        if (savedId) { const mObj = { ...(apptMeta[savedId] || {}), serviceIds: srvIds, addons, presetSubKeys: [...activePresetSubIds], extraQuickOptions }; apptMeta[savedId] = mObj; saveApptMeta(); await trySyncNotesMeta(savedId, mObj); }
+        datePicker.value = apptDate; closeBackdrop(apptModal); loadData();
+      } catch (err) { alert(err.message); }
     };
+    document.getElementById("deleteApptBtn").onclick = async () => { const id = document.getElementById("apptId").value; if (!id) return; await sb.from("appointments").delete().eq("id", id); delete apptMeta[id]; saveApptMeta(); closeBackdrop(apptModal); loadData(); };
 
-    document.getElementById("deleteApptBtn").onclick = async () => {
-      const id = document.getElementById("apptId").value;
-      if (!id) return;
-      await sb.from("appointments").delete().eq("id", id);
-      delete apptMeta[id];
-      saveApptMeta();
-      closeBackdrop(apptModal);
-      loadData();
-    };
+    const staffModal = document.getElementById("staffModal"); document.getElementById("closeStaffBtn").onclick = () => closeBackdrop(staffModal);
+    window.openEditStaff = (id = "") => { const s = staffList.find(x => x.id === id); document.getElementById("staffId").value = id; document.getElementById("staffName").value = s?.name || ""; document.getElementById("staffRole").value = s?.role || "stylist"; document.getElementById("staffColor").value = s?.color || "#C87D65"; document.getElementById("staffActive").checked = s ? s.is_active !== false : true; openBackdrop(staffModal); };
+    document.getElementById("staffForm").onsubmit = async (e) => { e.preventDefault(); const id = document.getElementById("staffId").value; const payload = { name: document.getElementById("staffName").value.trim(), role: document.getElementById("staffRole").value, color: document.getElementById("staffColor").value, is_active: document.getElementById("staffActive").checked }; const res = id ? await sb.from("staff").update(payload).eq("id", id) : await sb.from("staff").insert(payload); if (res.error) return alert(res.error.message); closeBackdrop(staffModal); loadData(); };
 
-    const staffModal = document.getElementById("staffModal");
-    document.getElementById("closeStaffBtn").onclick = () => closeBackdrop(staffModal);
-    window.openEditStaff = (id = "") => {
-      document.getElementById("staffId").value = id;
-      const s = staffList.find(x => x.id === id);
-      document.getElementById("staffName").value = s?.name || "";
-      document.getElementById("staffRole").value = s?.role || "stylist";
-      document.getElementById("staffColor").value = s?.color || "#C87D65";
-      document.getElementById("staffActive").checked = s ? s.is_active !== false : true;
-      openBackdrop(staffModal);
-    };
-    document.getElementById("staffForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("staffId").value;
-      const payload = {
-        name: document.getElementById("staffName").value.trim(),
-        role: document.getElementById("staffRole").value,
-        color: document.getElementById("staffColor").value,
-        is_active: document.getElementById("staffActive").checked
-      };
-      const res = id ? await sb.from("staff").update(payload).eq("id", id) : await sb.from("staff").insert(payload);
-      if (res.error) return alert(res.error.message);
-      closeBackdrop(staffModal);
-      loadData();
-    };
-
-    const srvModal = document.getElementById("srvModal");
-    document.getElementById("closeSrvBtn").onclick = () => closeBackdrop(srvModal);
-    document.getElementById("deleteSrvBtn").onclick = async () => {
-      const id = document.getElementById("srvId").value;
-      if (id) await window.deleteServiceById(id);
-    };
-
-    window.addSubSrvEditRow = (name = "", duration = 15, price = 10) => {
-      const wrap = document.getElementById("srvSubListEdit");
-      const row = document.createElement("div");
-      row.className = "sub-edit-row";
-      row.innerHTML = `
-        <input type="text" class="sub-name" value="${String(name).replace(/"/g, "&quot;")}" placeholder="Ex. Chablon gros orteil" />
-        <input type="number" class="sub-dur" value="${duration}" placeholder="Min" />
-        <input type="number" step="0.5" class="sub-price" value="${price}" placeholder="DT" />
-        <button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>
-      `;
-      wrap.appendChild(row);
-    };
-
-    window.openEditSrv = (id = "") => {
-      document.getElementById("srvId").value = id;
-      const s = servicesList.find(x => x.id === id);
-      document.getElementById("srvCategory").innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join("");
-      document.getElementById("srvName").value = s?.name || "";
-      document.getElementById("srvCategory").value = s ? getServiceCategory(s) : (categoriesList[0] || "Autre");
-      document.getElementById("srvPrice").value = s?.price ?? 30;
-      document.getElementById("srvDuration").value = s?.duration_minutes ?? 60;
-      document.getElementById("srvColor").value = s?.color || "#6B7280";
-      document.getElementById("deleteSrvBtn").style.display = id ? "inline-flex" : "none";
-
-      const wrap = document.getElementById("srvSubListEdit");
-      wrap.innerHTML = "";
-      if (id) getServiceSubs(id).forEach(sub => addSubSrvEditRow(sub.name, sub.duration, sub.price));
-      openBackdrop(srvModal);
-    };
-
+    const srvModal = document.getElementById("srvModal"); document.getElementById("closeSrvBtn").onclick = () => closeBackdrop(srvModal); document.getElementById("deleteSrvBtn").onclick = async () => { const id = document.getElementById("srvId").value; if (id) await window.deleteServiceById(id); };
+    window.addSubSrvEditRow = (name = "", duration = 15, price = 10) => { const row = document.createElement("div"); row.className = "sub-edit-row"; row.innerHTML = `<input type="text" class="sub-name" value="${String(name).replace(/"/g, "&quot;")}" placeholder="Ex. Chablon" /><input type="number" class="sub-dur" value="${duration}" /><input type="number" step="0.5" class="sub-price" value="${price}" /><button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>`; document.getElementById("srvSubListEdit").appendChild(row); };
+    window.openEditSrv = (id = "") => { const s = servicesList.find(x => x.id === id); document.getElementById("srvId").value = id; document.getElementById("srvCategory").innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join(""); document.getElementById("srvName").value = s?.name || ""; document.getElementById("srvCategory").value = s ? getServiceCategory(s) : (categoriesList[0] || "Autre"); document.getElementById("srvPrice").value = s?.price ?? 30; document.getElementById("srvDuration").value = s?.duration_minutes ?? 60; document.getElementById("srvColor").value = s?.color || "#6B7280"; document.getElementById("deleteSrvBtn").style.display = id ? "inline-flex" : "none"; const wrap = document.getElementById("srvSubListEdit"); wrap.innerHTML = ""; if (id) getServiceSubs(id).forEach(sub => addSubSrvEditRow(sub.name, sub.duration, sub.price)); openBackdrop(srvModal); };
     document.getElementById("srvForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("srvId").value;
-      const category = document.getElementById("srvCategory").value;
-      const payload = {
-        name: document.getElementById("srvName").value.trim(),
-        category,
-        price: Number(document.getElementById("srvPrice").value),
-        duration_minutes: Number(document.getElementById("srvDuration").value),
-        color: document.getElementById("srvColor").value
-      };
-
-      let res = id
-        ? await sb.from("services").update(payload).eq("id", id).select().single()
-        : await sb.from("services").insert(payload).select().single();
-
-      if (res.error && String(res.error.message || "").includes("category")) {
-        const fallbackPayload = { name: payload.name, price: payload.price, duration_minutes: payload.duration_minutes, color: payload.color };
-        res = id
-          ? await sb.from("services").update(fallbackPayload).eq("id", id).select().single()
-          : await sb.from("services").insert(fallbackPayload).select().single();
-        if (res.error) return alert(res.error.message);
-        if (res.data?.id) { serviceCategoryMap[res.data.id] = category; saveSrvCatMap(); }
-      } else if (res.error) {
-        return alert(res.error.message);
-      } else if (res.data?.id) {
-        serviceCategoryMap[res.data.id] = category;
-        saveSrvCatMap();
-      }
-
+      e.preventDefault(); const id = document.getElementById("srvId").value, category = document.getElementById("srvCategory").value;
+      const payload = { name: document.getElementById("srvName").value.trim(), category, price: Number(document.getElementById("srvPrice").value), duration_minutes: Number(document.getElementById("srvDuration").value), color: document.getElementById("srvColor").value };
+      let res = id ? await sb.from("services").update(payload).eq("id", id).select().single() : await sb.from("services").insert(payload).select().single();
+      if (res.error && String(res.error.message || "").includes("category")) { const fb = { name: payload.name, price: payload.price, duration_minutes: payload.duration_minutes, color: payload.color }; res = id ? await sb.from("services").update(fb).eq("id", id).select().single() : await sb.from("services").insert(fb).select().single(); if (res.error) return alert(res.error.message); if (res.data?.id) { serviceCategoryMap[res.data.id] = category; saveSrvCatMap(); } }
+      else if (res.error) return alert(res.error.message);
+      else if (res.data?.id) { serviceCategoryMap[res.data.id] = category; saveSrvCatMap(); }
       const savedId = id || res.data?.id;
-      if (savedId) {
-        const subs = [...document.querySelectorAll("#srvSubListEdit .sub-edit-row")].map((row, idx) => ({
-          id: `sub_${savedId}_${idx}_${Date.now()}`,
-          name: row.querySelector(".sub-name")?.value.trim() || "",
-          duration: Number(row.querySelector(".sub-dur")?.value || 15),
-          price: Number(row.querySelector(".sub-price")?.value || 0)
-        })).filter(x => x.name);
-        serviceSubMap[savedId] = subs;
-        saveSrvSubMap();
-      }
-
-      closeBackdrop(srvModal);
-      loadData();
+      if (savedId) { serviceSubMap[savedId] = [...document.querySelectorAll("#srvSubListEdit .sub-edit-row")].map((row, i) => ({ id: `sub_${savedId}_${i}_${Date.now()}`, name: row.querySelector(".sub-name")?.value.trim() || "", duration: Number(row.querySelector(".sub-dur")?.value || 15), price: Number(row.querySelector(".sub-price")?.value || 0) })).filter(x => x.name); saveSrvSubMap(); }
+      closeBackdrop(srvModal); loadData();
     };
 
-    datePicker.onchange = () => {
-      updatePageTitle();
-      const cDay = document.getElementById("clientDayFilter");
-      if (cDay && !cDay.dataset.manual) cDay.value = datePicker.value;
-      const dDay = document.getElementById("dashDate");
-      if (dDay) dDay.value = datePicker.value;
-      loadData();
-    };
-    updatePageTitle();
-    loadData();
-    setupRealtime();
+    datePicker.onchange = () => { updatePageTitle(); const cDay = document.getElementById("clientDayFilter"); if (cDay && !cDay.dataset.manual) cDay.value = datePicker.value; const dDay = document.getElementById("dashDate"); if (dDay) dDay.value = datePicker.value; loadData(); };
+    updatePageTitle(); loadData(); setupRealtime();
   </script>
 </body>
 </html>
