@@ -210,10 +210,33 @@
     .appt-opt { font-size: 10px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
+      display: grid;
+      gap: 4px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .kpi-card.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 22px; font-weight: 700; color: var(--ink); }
+    .kpi-value { font-size: 21px; font-weight: 700; color: var(--ink); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    .staff-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .staff-sum-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .staff-sum-card.active { border-color: var(--brand); background: #FFFBF9; }
 
     .clients-list { display: grid; gap: 8px; }
     .client-row {
@@ -227,6 +250,24 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .dash-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .dash-row:hover { border-color: var(--ink); }
+    .dash-staff { font-size: 12px; font-weight: 700; color: var(--brand); }
+    .dash-client { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .dash-srv { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .dash-time { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .dash-right { text-align: right; display: grid; gap: 6px; justify-items: end; }
+
     .client-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .client-meta { display: grid; gap: 2px; }
     .client-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -421,7 +462,7 @@
         <button class="icon-btn mobile-menu-btn" id="mobileBtn">☰</button>
         <h1 class="page-title" id="pageTitle">Agenda</h1>
       </div>
-      <div class="topbar-right">
+      <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
         <select id="staffFilter"></select>
         <button class="btn btn-primary" id="openApptBtn">+ Nouveau RDV</button>
@@ -741,6 +782,8 @@
     let extraQuickOptions = [];
     let realtimeTimer = null;
     let isLoadingData = false;
+    let dashStatusFilter = "all";
+    let dashStaffFilter = "all";
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -778,6 +821,7 @@
       } else {
         el.textContent = TITLES[currentView] || "";
       }
+      document.getElementById("agendaControls").style.display = currentView === "calendar" ? "flex" : "none";
     }
 
     document.querySelectorAll(".backdrop").forEach(bd => {
@@ -1518,7 +1562,6 @@
       loadData();
     };
 
-    // Clients en liste verticale triée par fidélité (plus fréquents en haut)
     function renderClients() {
       const el = document.getElementById("view-clients");
       if (!document.getElementById("clientsList")) {
@@ -1614,7 +1657,7 @@
       updateDeleteSelectedBtn();
     };
 
-    // Dashboard (CA, clients, top prestation, filtre période)
+    // Dashboard complet (Recette réelle + équipe + absents cliquables)
     function renderDashboard() {
       const el = document.getElementById("view-dashboard");
       if (!document.getElementById("dashPeriod")) {
@@ -1626,21 +1669,34 @@
               <option value="month">Mois en cours</option>
             </select>
             <input type="date" id="dashDate" onchange="renderDashboardList()" style="width:auto;" />
+            <select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();" style="width:auto;"></select>
           </div>
           <div id="dashKpis" class="kpi-grid"></div>
+          <div id="dashStaffSummary" class="staff-summary-grid"></div>
           <div id="dashRows" class="clients-list"></div>
         `;
         document.getElementById("dashDate").value = datePicker.value;
       }
+      const staffSel = document.getElementById("dashStaffSelect");
+      if (staffSel) {
+        const active = staffList.filter(s => s.is_active !== false);
+        staffSel.innerHTML = `<option value="all">Toute l'équipe</option>` +
+          active.map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join("");
+      }
       renderDashboardList();
     }
+
+    window.setDashStatusFilter = (st) => {
+      dashStatusFilter = dashStatusFilter === st ? "all" : st;
+      renderDashboardList();
+    };
 
     window.renderDashboardList = () => {
       const period = document.getElementById("dashPeriod")?.value || "day";
       const baseDate = document.getElementById("dashDate")?.value || datePicker.value;
       const baseDt = new Date(`${baseDate}T00:00:00`);
 
-      const rows = allAppointmentsList.filter(a => {
+      const periodRows = allAppointmentsList.filter(a => {
         if (a.status === "cancelled") return false;
         const dStr = String(a.start_at).slice(0, 10);
         if (period === "day") return dStr === baseDate;
@@ -1652,12 +1708,18 @@
         return dStr.slice(0, 7) === baseDate.slice(0, 7);
       });
 
-      const revenue = rows.reduce((sum, a) => sum + Number(a.price || 0), 0);
-      const uniqueClients = new Set(rows.map(a => a.client_id).filter(Boolean)).size;
-      const completedCount = rows.filter(a => a.status === "completed").length;
+      const baseFiltered = dashStaffFilter === "all"
+        ? periodRows
+        : periodRows.filter(a => a.staff_id === dashStaffFilter);
+
+      const completedRows = baseFiltered.filter(a => a.status === "completed");
+      const bookedRows = baseFiltered.filter(a => a.status === "booked");
+      const revenue = completedRows.reduce((sum, a) => sum + Number(a.price || 0), 0);
+      const expectedRevenue = bookedRows.reduce((sum, a) => sum + Number(a.price || 0), 0);
+      const uniqueClients = new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size;
 
       const srvCounts = {};
-      rows.forEach(a => {
+      baseFiltered.forEach(a => {
         (a.multiServices || [a.services]).filter(Boolean).forEach(s => {
           srvCounts[s.name] = (srvCounts[s.name] || 0) + 1;
         });
@@ -1665,29 +1727,73 @@
       const topSrv = Object.entries(srvCounts).sort((x, y) => y[1] - x[1])[0];
 
       document.getElementById("dashKpis").innerHTML = `
-        <div class="kpi-card"><span class="kpi-label">Recettes</span><span class="kpi-value">${revenue.toFixed(1)} DT</span></div>
-        <div class="kpi-card"><span class="kpi-label">Clients / RDV</span><span class="kpi-value">${uniqueClients} / ${rows.length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Effectués</span><span class="kpi-value">${completedCount}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:16px;">${topSrv ? `${topSrv[0]} (${topSrv[1]})` : "—"}</span></div>
+        <button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')">
+          <span class="kpi-label">Recette (Effectué)</span>
+          <span class="kpi-value">${revenue.toFixed(1)} DT</span>
+          <span class="kpi-sub">Prévu : ${expectedRevenue.toFixed(1)} DT</span>
+        </button>
+        <button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')">
+          <span class="kpi-label">Clients / RDV (Non venus)</span>
+          <span class="kpi-value">${bookedRows.length} / ${baseFiltered.length}</span>
+          <span class="kpi-sub">${uniqueClients} client(s) unique(s)</span>
+        </button>
+        <button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')">
+          <span class="kpi-label">Effectués</span>
+          <span class="kpi-value">${completedRows.length}</span>
+          <span class="kpi-sub">Cliquer pour tout voir</span>
+        </button>
+        <div class="kpi-card" style="cursor:default;">
+          <span class="kpi-label">Top prestation</span>
+          <span class="kpi-value" style="font-size:16px;">${topSrv ? `${topSrv[0]} (${topSrv[1]})` : "—"}</span>
+          <span class="kpi-sub">Sur la période</span>
+        </div>
       `;
 
-      document.getElementById("dashRows").innerHTML = rows.map(a => {
-        const d = new Date(a.start_at);
-        const name = a.memberDisplayName || a.clients?.full_name || "Client passager";
-        const srvs = (a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation";
+      // Résumé par collaboratrice
+      const activeStaff = staffList.filter(s => s.is_active !== false);
+      document.getElementById("dashStaffSummary").innerHTML = activeStaff.map(st => {
+        const stRows = periodRows.filter(a => a.staff_id === st.id);
+        const stDone = stRows.filter(a => a.status === "completed");
+        const stRev = stDone.reduce((sum, a) => sum + Number(a.price || 0), 0);
+        const stPending = stRows.filter(a => a.status === "booked").length;
+        const isActive = dashStaffFilter === st.id;
         return `
-          <div class="client-row" style="cursor:pointer;" onclick="openApptDetail('${a.id}')">
-            <div class="client-meta">
-              <strong>${name} · ${srvs}</strong>
-              <span style="font-size:12px; color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ${a.staff?.name || ""}</span>
+          <div class="staff-sum-card ${isActive ? "active" : ""}" onclick="dashStaffFilter = '${isActive ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${st.name}</strong>
+              <span class="tag">${stPending} à venir</span>
             </div>
-            <div class="client-actions">
-              <span class="tag">${a.status === "completed" ? "Effectué" : "Réservé"}</span>
+            <strong style="font-size:16px; color:var(--ink);">${stRev.toFixed(1)} DT</strong>
+            <span style="font-size:11.5px; color:var(--muted);">${stDone.length} effectué(s) · ${stRows.length} total</span>
+          </div>
+        `;
+      }).join("");
+
+      const shownRows = dashStatusFilter === "all"
+        ? baseFiltered
+        : baseFiltered.filter(a => a.status === dashStatusFilter);
+
+      document.getElementById("dashRows").innerHTML = shownRows.map(a => {
+        const d = new Date(a.start_at);
+        const staffName = a.staff?.name || "Équipe";
+        const clientName = a.memberDisplayName || a.clients?.full_name || "Client passager";
+        const srvs = (a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation";
+        const stLabel = a.status === "completed" ? "Effectué" : "Réservé (Pas encore venu)";
+        return `
+          <div class="dash-row" onclick="openApptDetail('${a.id}')">
+            <div>
+              <div class="dash-staff">${staffName}</div>
+              <div class="dash-client">${clientName}</div>
+              <div class="dash-srv">${srvs}</div>
+              <div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div>
+            </div>
+            <div class="dash-right">
               <strong>${Number(a.price || 0).toFixed(1)} DT</strong>
+              <span class="tag">${stLabel}</span>
             </div>
           </div>
         `;
-      }).join("") || `<div class="card">Aucune activité sur cette période.</div>`;
+      }).join("") || `<div class="card">Aucune activité sur ce filtre.</div>`;
     };
 
     window.deleteSelectedClients = async () => {
