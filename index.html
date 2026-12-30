@@ -210,6 +210,27 @@
     .appt-opt { font-size: 10px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 4px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: var(--ink); }
+
+    .clients-list { display: grid; gap: 8px; }
+    .client-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .client-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .client-meta { display: grid; gap: 2px; }
+    .client-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -386,6 +407,7 @@
       <button class="nav-item" data-view="team"><span>👩‍🎨</span><span class="nav-label">Équipe</span></button>
       <button class="nav-item" data-view="services"><span>✨</span><span class="nav-label">Prestations</span></button>
       <button class="nav-item" data-view="clients"><span>💎</span><span class="nav-label">Clients</span></button>
+      <button class="nav-item" data-view="dashboard"><span>📊</span><span class="nav-label">Dashboard</span></button>
       <button class="nav-item" data-view="templates"><span>💬</span><span class="nav-label">Messages types</span></button>
     </nav>
     <div class="sidebar-foot">
@@ -415,6 +437,7 @@
       <section id="view-team" style="display:none;"></section>
       <section id="view-services" style="display:none;"></section>
       <section id="view-clients" style="display:none;"></section>
+      <section id="view-dashboard" style="display:none;"></section>
       <section id="view-templates" style="display:none;"></section>
     </main>
   </div>
@@ -686,6 +709,7 @@
       team: "Équipe",
       services: "Prestations",
       clients: "Clients",
+      dashboard: "Dashboard",
       templates: "Messages types"
     };
 
@@ -733,14 +757,8 @@
       }
     });
 
-    function anyModalOpen() {
-      return [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open"));
-    }
-
-    function syncBodyScrollLock() {
-      document.body.classList.toggle("modal-open", anyModalOpen());
-    }
-
+    function anyModalOpen() { return [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open")); }
+    function syncBodyScrollLock() { document.body.classList.toggle("modal-open", anyModalOpen()); }
     function openBackdrop(bd) { closeMobileDrawer(); bd.classList.add("open"); syncBodyScrollLock(); }
     function closeBackdrop(bd) { bd.classList.remove("open"); syncBodyScrollLock(); }
 
@@ -776,6 +794,7 @@
         document.getElementById("view-team").style.display = currentView === "team" ? "block" : "none";
         document.getElementById("view-services").style.display = currentView === "services" ? "block" : "none";
         document.getElementById("view-clients").style.display = currentView === "clients" ? "block" : "none";
+        document.getElementById("view-dashboard").style.display = currentView === "dashboard" ? "block" : "none";
         document.getElementById("view-templates").style.display = currentView === "templates" ? "block" : "none";
         closeMobileDrawer();
       };
@@ -870,6 +889,7 @@
         renderTeam();
         renderServices();
         renderClients();
+        renderDashboard();
         renderTemplates();
       } catch {
         stEl.textContent = "Hors ligne";
@@ -1498,9 +1518,10 @@
       loadData();
     };
 
+    // Clients en liste verticale triée par fidélité (plus fréquents en haut)
     function renderClients() {
       const el = document.getElementById("view-clients");
-      if (!document.getElementById("clientsCards")) {
+      if (!document.getElementById("clientsList")) {
         el.innerHTML = `
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
             <input type="text" id="clientSearch" placeholder="Rechercher nom ou téléphone..." oninput="renderClientsList()" style="max-width:260px;" />
@@ -1514,7 +1535,7 @@
             <button type="button" class="btn" onclick="toggleSelectAllClients()">Tout sélectionner</button>
             <button type="button" class="btn btn-danger" id="deleteSelectedClientsBtn" onclick="deleteSelectedClients()">Supprimer sélection (0)</button>
           </div>
-          <div id="clientsCards" class="grid-cards"></div>
+          <div id="clientsList" class="clients-list"></div>
         `;
         document.getElementById("clientDayFilter").value = datePicker.value;
       }
@@ -1545,43 +1566,128 @@
       const day = document.getElementById("clientDayFilter")?.value || "";
       const att = document.getElementById("clientAttendanceFilter")?.value || "all";
 
-      return clientsList.filter(c => {
-        const matchText = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
-        if (!matchText) return false;
-        if (!day || att === "all") return true;
-        const hasApptThatDay = allAppointmentsList.some(a =>
-          a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day
-        );
-        return att === "visited" ? hasApptThatDay : !hasApptThatDay;
+      const statsMap = {};
+      allAppointmentsList.forEach(a => {
+        if (!a.client_id || a.status === "cancelled") return;
+        statsMap[a.client_id] = (statsMap[a.client_id] || 0) + 1;
       });
+
+      return clientsList
+        .filter(c => {
+          const matchText = (c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
+          if (!matchText) return false;
+          if (!day || att === "all") return true;
+          const hasApptThatDay = allAppointmentsList.some(a =>
+            a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day
+          );
+          return att === "visited" ? hasApptThatDay : !hasApptThatDay;
+        })
+        .sort((a, b) => (statsMap[b.id] || 0) - (statsMap[a.id] || 0));
     }
 
     window.renderClientsList = () => {
       const day = document.getElementById("clientDayFilter")?.value || "";
       const filtered = getFilteredClients();
 
-      document.getElementById("clientsCards").innerHTML = filtered.map(c => {
-        const count = allAppointmentsList.filter(a => a.client_id === c.id && a.status === "completed").length;
+      document.getElementById("clientsList").innerHTML = filtered.map(c => {
+        const totalVisits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length;
         const visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day) : false;
         const cleanPhone = (c.phone || "").replace(/[^0-9]/g, "");
         const checked = selectedClientIds.has(c.id) ? "checked" : "";
         return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
-                <input type="checkbox" ${checked} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" />
+          <div class="client-row">
+            <div class="client-main">
+              <input type="checkbox" ${checked} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" />
+              <div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')">
                 <strong>${c.full_name}</strong>
-              </label>
-              <span class="tag">${day ? (visitedDay ? "Venu" : "Non venu") : `${count} effectuée(s)`}</span>
+                <span style="color:var(--muted); font-size:12.5px;">${c.phone || "Client passager / Sans numéro"}</span>
+              </div>
             </div>
-            <div style="color:var(--muted); font-size:13px;">${c.phone || "Client passager / Sans numéro"}</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <div class="client-actions">
+              <span class="tag">${totalVisits} visite(s)</span>
+              ${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}
               ${cleanPhone ? `<a class="btn" href="tel:${cleanPhone}">Appeler</a>` : ""}
               <button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique & Message</button>
             </div>
           </div>`;
       }).join("") || `<div class="card">Aucune cliente trouvée.</div>`;
       updateDeleteSelectedBtn();
+    };
+
+    // Dashboard (CA, clients, top prestation, filtre période)
+    function renderDashboard() {
+      const el = document.getElementById("view-dashboard");
+      if (!document.getElementById("dashPeriod")) {
+        el.innerHTML = `
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+            <select id="dashPeriod" onchange="renderDashboardList()" style="width:auto;">
+              <option value="day">Jour sélectionné</option>
+              <option value="week">7 derniers jours</option>
+              <option value="month">Mois en cours</option>
+            </select>
+            <input type="date" id="dashDate" onchange="renderDashboardList()" style="width:auto;" />
+          </div>
+          <div id="dashKpis" class="kpi-grid"></div>
+          <div id="dashRows" class="clients-list"></div>
+        `;
+        document.getElementById("dashDate").value = datePicker.value;
+      }
+      renderDashboardList();
+    }
+
+    window.renderDashboardList = () => {
+      const period = document.getElementById("dashPeriod")?.value || "day";
+      const baseDate = document.getElementById("dashDate")?.value || datePicker.value;
+      const baseDt = new Date(`${baseDate}T00:00:00`);
+
+      const rows = allAppointmentsList.filter(a => {
+        if (a.status === "cancelled") return false;
+        const dStr = String(a.start_at).slice(0, 10);
+        if (period === "day") return dStr === baseDate;
+        const dt = new Date(`${dStr}T00:00:00`);
+        if (period === "week") {
+          const diffDays = (baseDt - dt) / 86400000;
+          return diffDays >= 0 && diffDays < 7;
+        }
+        return dStr.slice(0, 7) === baseDate.slice(0, 7);
+      });
+
+      const revenue = rows.reduce((sum, a) => sum + Number(a.price || 0), 0);
+      const uniqueClients = new Set(rows.map(a => a.client_id).filter(Boolean)).size;
+      const completedCount = rows.filter(a => a.status === "completed").length;
+
+      const srvCounts = {};
+      rows.forEach(a => {
+        (a.multiServices || [a.services]).filter(Boolean).forEach(s => {
+          srvCounts[s.name] = (srvCounts[s.name] || 0) + 1;
+        });
+      });
+      const topSrv = Object.entries(srvCounts).sort((x, y) => y[1] - x[1])[0];
+
+      document.getElementById("dashKpis").innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">Recettes</span><span class="kpi-value">${revenue.toFixed(1)} DT</span></div>
+        <div class="kpi-card"><span class="kpi-label">Clients / RDV</span><span class="kpi-value">${uniqueClients} / ${rows.length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Effectués</span><span class="kpi-value">${completedCount}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:16px;">${topSrv ? `${topSrv[0]} (${topSrv[1]})` : "—"}</span></div>
+      `;
+
+      document.getElementById("dashRows").innerHTML = rows.map(a => {
+        const d = new Date(a.start_at);
+        const name = a.memberDisplayName || a.clients?.full_name || "Client passager";
+        const srvs = (a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation";
+        return `
+          <div class="client-row" style="cursor:pointer;" onclick="openApptDetail('${a.id}')">
+            <div class="client-meta">
+              <strong>${name} · ${srvs}</strong>
+              <span style="font-size:12px; color:var(--muted);">${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ${a.staff?.name || ""}</span>
+            </div>
+            <div class="client-actions">
+              <span class="tag">${a.status === "completed" ? "Effectué" : "Réservé"}</span>
+              <strong>${Number(a.price || 0).toFixed(1)} DT</strong>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="card">Aucune activité sur cette période.</div>`;
     };
 
     window.deleteSelectedClients = async () => {
@@ -1928,6 +2034,8 @@
       updatePageTitle();
       const cDay = document.getElementById("clientDayFilter");
       if (cDay && !cDay.dataset.manual) cDay.value = datePicker.value;
+      const dDay = document.getElementById("dashDate");
+      if (dDay) dDay.value = datePicker.value;
       loadData();
     };
     updatePageTitle();
