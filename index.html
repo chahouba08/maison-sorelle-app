@@ -24,6 +24,16 @@
     body { display: flex; }
     body.modal-open { overflow: hidden; touch-action: none; }
 
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, .38);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+    body.mobile-open .sidebar-backdrop { display: block; }
+
     .sidebar {
       width: var(--sidebar-w);
       background: var(--surface);
@@ -147,7 +157,13 @@
       width: 100%;
       min-width: 0;
     }
-    .topbar-right select, .topbar-right input[type="date"] { width: auto; height: 38px; }
+    .topbar-right select, .topbar-right input[type="date"] {
+      width: auto;
+      height: 40px;
+      line-height: 1.2;
+      -webkit-appearance: none;
+      appearance: none;
+    }
     select:focus, input:focus, textarea:focus { border-color: var(--ink); }
 
     .content { padding: 16px; max-width: 1600px; width: 100%; }
@@ -333,12 +349,19 @@
     .mobile-menu-btn { display: none; }
     @media (max-width: 860px) {
       .mobile-menu-btn { display: grid; }
-      .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
+      #collapseBtn { display: none; }
+      .sidebar { position: fixed; left: 0; transform: translateX(-100%); width: 252px; box-shadow: 0 18px 40px rgba(17,24,39,.18); }
       body.mobile-open .sidebar { transform: translateX(0); }
       .topbar { padding: 10px 12px; }
-      .topbar-right { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-      .topbar-right select, .topbar-right input[type="date"] { width: 100%; max-width: 100%; min-width: 0; }
-      #openApptBtn { grid-column: 1 / -1; justify-content: center; }
+      .topbar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .topbar-right select, .topbar-right input[type="date"] {
+        width: 100%;
+        height: 40px;
+        padding: 8px 10px;
+        font-size: 13px;
+        text-align: center;
+      }
+      #openApptBtn { grid-column: 1 / -1; justify-content: center; height: 42px; }
       .row-2, .row-3, .member-grid, .sub-edit-row, .drawer-grid { grid-template-columns: 1fr; }
       .drawer-left { border-right: 0; border-bottom: 1px solid var(--line); }
       .detail-opt-card { margin-left: 10px; }
@@ -348,7 +371,8 @@
   </style>
 </head>
 <body>
-  <aside class="sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-title">Maison Sorelle</span>
       <button class="icon-btn" id="collapseBtn" title="Réduire le menu">☰</button>
@@ -692,12 +716,24 @@
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
 
+    function closeMobileDrawer() { document.body.classList.remove("mobile-open"); }
+    document.getElementById("sidebarBackdrop").onclick = closeMobileDrawer;
+    document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
+    document.getElementById("mobileBtn").onclick = () => document.body.classList.toggle("mobile-open");
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMobileDrawer();
+        document.querySelectorAll(".backdrop.open").forEach(bd => closeBackdrop(bd));
+      }
+    });
+
     function syncBodyScrollLock() {
       const anyOpen = [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open"));
       document.body.classList.toggle("modal-open", anyOpen);
     }
 
-    function openBackdrop(bd) { bd.classList.add("open"); syncBodyScrollLock(); }
+    function openBackdrop(bd) { closeMobileDrawer(); bd.classList.add("open"); syncBodyScrollLock(); }
     function closeBackdrop(bd) { bd.classList.remove("open"); syncBodyScrollLock(); }
 
     function getDayLabelFr(dateStr) {
@@ -722,9 +758,6 @@
       bd.addEventListener("click", (e) => { if (e.target === bd) closeBackdrop(bd); });
     });
 
-    document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
-    document.getElementById("mobileBtn").onclick = () => document.body.classList.toggle("mobile-open");
-
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.onclick = () => {
         currentView = btn.dataset.view;
@@ -736,7 +769,7 @@
         document.getElementById("view-services").style.display = currentView === "services" ? "block" : "none";
         document.getElementById("view-clients").style.display = currentView === "clients" ? "block" : "none";
         document.getElementById("view-templates").style.display = currentView === "templates" ? "block" : "none";
-        document.body.classList.remove("mobile-open");
+        closeMobileDrawer();
       };
     });
 
@@ -906,7 +939,6 @@
       document.getElementById("detailTotalDur").textContent = `${durSum} min`;
       document.getElementById("detailTotalPrice").textContent = `${Number(a.price || 0).toFixed(1)} DT`;
 
-      // Group each service with its own matching options (so options stay under their service)
       const usedAddonIdx = new Set();
       const groupedHtml = srvs.map(s => {
         const srvSubs = getServiceSubs(s.id).map(sub => sub.name.toLowerCase());
