@@ -116,6 +116,21 @@
     .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
+    .opt-chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .opt-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
     select, input[type="date"], input[type="text"], input[type="time"], input[type="number"], input[type="color"], textarea {
       border: 1px solid var(--line);
       background: var(--surface);
@@ -199,12 +214,13 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: grid;
+      gap: 8px;
       margin-bottom: 8px;
     }
+    .srv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sub-srv-list { display: grid; gap: 5px; padding-left: 12px; border-left: 2px solid var(--line); }
+    .sub-srv-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
     .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: #fff; }
     .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
     .history-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
@@ -220,6 +236,7 @@
     .guest-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
     .srv-pick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
     .addon-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: center; }
+    .sub-edit-row { display: grid; grid-template-columns: 1fr 85px 85px auto; gap: 6px; align-items: center; }
 
     .backdrop {
       position: fixed;
@@ -257,7 +274,7 @@
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
-      .row-2, .row-3, .member-grid, .addon-row { grid-template-columns: 1fr; }
+      .row-2, .row-3, .member-grid, .addon-row, .sub-edit-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -339,6 +356,7 @@
           <button type="button" class="btn" id="addSoloServiceBtn">+ Service</button>
         </div>
         <div id="soloServicesList" style="display:grid; gap:6px;"></div>
+        <div id="presetSubSrvChips" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
       </div>
 
       <label>Options personnalisées
@@ -477,7 +495,7 @@
     </form>
   </div>
 
-  <!-- Modal Prestation -->
+  <!-- Modal Prestation + Sous-prestations (Options) -->
   <div id="srvModal" class="backdrop">
     <form id="srvForm" class="modal">
       <h3 style="margin:0; font-size:16px;">Prestation</h3>
@@ -489,6 +507,15 @@
         <label>Durée (min)<input type="number" id="srvDuration" value="60" required /></label>
       </div>
       <label>Couleur<input type="color" id="srvColor" value="#6B7280" /></label>
+
+      <div class="guest-box">
+        <div class="guest-head">
+          <span>Sous-prestations / Options liées</span>
+          <button type="button" class="btn" onclick="addSubSrvEditRow('', 15, 10)">+ Option</button>
+        </div>
+        <div id="srvSubListEdit" style="display:grid; gap:6px;"></div>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-danger" id="deleteSrvBtn" style="display:none;">Supprimer</button>
         <div class="right-actions">
@@ -531,10 +558,12 @@
     let clientsList = [];
     let categoriesList = JSON.parse(localStorage.getItem("ms_categories") || "null") || [...DEFAULT_CATEGORIES];
     let serviceCategoryMap = JSON.parse(localStorage.getItem("ms_srv_cat_map") || "{}");
+    let serviceSubMap = JSON.parse(localStorage.getItem("ms_srv_sub_map") || "{}");
     let templates = JSON.parse(localStorage.getItem("ms_templates") || "null") || DEFAULT_TEMPLATES;
     let apptMeta = JSON.parse(localStorage.getItem("ms_appt_meta") || "{}");
     let matchedClientId = null;
     let selectedClientIds = new Set();
+    let activePresetSubIds = new Set();
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -557,11 +586,8 @@
       }
     }
 
-    // Fermer n'importe quelle fenêtre en cliquant sur la zone extérieure (backdrop)
     document.querySelectorAll(".backdrop").forEach(bd => {
-      bd.addEventListener("click", (e) => {
-        if (e.target === bd) bd.classList.remove("open");
-      });
+      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
     });
 
     document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
@@ -584,8 +610,10 @@
 
     function saveCategories() { localStorage.setItem("ms_categories", JSON.stringify(categoriesList)); }
     function saveSrvCatMap() { localStorage.setItem("ms_srv_cat_map", JSON.stringify(serviceCategoryMap)); }
+    function saveSrvSubMap() { localStorage.setItem("ms_srv_sub_map", JSON.stringify(serviceSubMap)); }
     function saveApptMeta() { localStorage.setItem("ms_appt_meta", JSON.stringify(apptMeta)); }
     function getServiceCategory(s) { return s.category || serviceCategoryMap[s.id] || "Autre"; }
+    function getServiceSubs(srvId) { return Array.isArray(serviceSubMap[srvId]) ? serviceSubMap[srvId] : []; }
 
     function syncCategoriesFromServices() {
       const set = new Set([...categoriesList, ...DEFAULT_CATEGORIES]);
@@ -702,6 +730,7 @@
       const wrap = document.getElementById("soloServicesList");
       wrap.innerHTML = "";
       list.forEach((id, idx) => addSoloServiceRow(id, idx > 0));
+      renderPresetSubSrvChips();
       recalcSoloTotal();
     }
 
@@ -710,13 +739,44 @@
       const row = document.createElement("div");
       row.className = "srv-pick-row";
       row.innerHTML = `
-        <select class="solo-srv-select" onchange="recalcSoloTotal()">${buildServiceOptionsHtml(selectedId)}</select>
-        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); recalcSoloTotal();">✕</button>` : ""}
+        <select class="solo-srv-select" onchange="renderPresetSubSrvChips(); recalcSoloTotal();">${buildServiceOptionsHtml(selectedId)}</select>
+        ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); renderPresetSubSrvChips(); recalcSoloTotal();">✕</button>` : ""}
       `;
       wrap.appendChild(row);
     }
 
-    document.getElementById("addSoloServiceBtn").onclick = () => addSoloServiceRow(servicesList[0]?.id || "", true);
+    function renderPresetSubSrvChips() {
+      const wrap = document.getElementById("presetSubSrvChips");
+      const srvIds = [...new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean))];
+      const chips = [];
+      srvIds.forEach(sid => {
+        const srv = servicesList.find(s => s.id === sid);
+        const subs = getServiceSubs(sid);
+        subs.forEach(sub => {
+          const key = `${sid}::${sub.id}`;
+          const isActive = activePresetSubIds.has(key);
+          chips.push(`
+            <button type="button" class="opt-chip ${isActive ? "active" : ""}" onclick="togglePresetSub('${key}')">
+              ${sub.name} (+${sub.price} DT · ${sub.duration}m)${srvIds.length > 1 ? ` · ${srv?.name || ""}` : ""}
+            </button>
+          `);
+        });
+      });
+      wrap.innerHTML = chips.join("");
+    }
+
+    window.togglePresetSub = (key) => {
+      if (activePresetSubIds.has(key)) activePresetSubIds.delete(key);
+      else activePresetSubIds.add(key);
+      renderPresetSubSrvChips();
+      recalcSoloTotal();
+    };
+
+    document.getElementById("addSoloServiceBtn").onclick = () => {
+      addSoloServiceRow(servicesList[0]?.id || "", true);
+      renderPresetSubSrvChips();
+      recalcSoloTotal();
+    };
 
     function setAddonRows(addons = []) {
       const wrap = document.getElementById("addonsPickList");
@@ -737,12 +797,23 @@
       recalcSoloTotal();
     };
 
+    function getSelectedPresetSubs() {
+      const out = [];
+      activePresetSubIds.forEach(key => {
+        const [sid, subId] = key.split("::");
+        const sub = getServiceSubs(sid).find(x => x.id === subId);
+        if (sub) out.push({ ...sub, serviceId: sid });
+      });
+      return out;
+    }
+
     window.recalcSoloTotal = () => {
       let sum = 0;
       document.querySelectorAll(".solo-srv-select").forEach(sel => {
         const s = servicesList.find(x => x.id === sel.value);
         if (s) sum += Number(s.price || 0);
       });
+      getSelectedPresetSubs().forEach(sub => { sum += Number(sub.price || 0); });
       document.querySelectorAll(".addon-price").forEach(inp => { sum += Number(inp.value || 0); });
       document.getElementById("priceInput").value = sum.toFixed(1);
     };
@@ -1015,17 +1086,29 @@
           html += `<div class="tag" style="margin-bottom:8px;">Aucune prestation dans cette catégorie</div>`;
         } else {
           items.forEach(s => {
+            const subs = getServiceSubs(s.id);
+            const subsHtml = subs.length
+              ? `<div class="sub-srv-list">` + subs.map(sub => `
+                  <div class="sub-srv-row">
+                    <span>↳ ${sub.name}</span>
+                    <span>${sub.duration} min · <strong>+${sub.price} DT</strong></span>
+                  </div>
+                `).join("") + `</div>`
+              : "";
             html += `
               <div class="srv-item">
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                  <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
-                  <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
-                  <strong>${s.price} DT</strong>
+                <div class="srv-top">
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="pill" style="background:${s.color || "#111827"}">${s.name}</span>
+                    <span style="font-size:13px; color:var(--muted);">${s.duration_minutes} min</span>
+                    <strong>${s.price} DT</strong>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn" onclick="openEditSrv('${s.id}')">Modifier</button>
+                    <button class="btn btn-danger" onclick="deleteServiceById('${s.id}')">Supprimer</button>
+                  </div>
                 </div>
-                <div style="display:flex; gap:8px;">
-                  <button class="btn" onclick="openEditSrv('${s.id}')">Modifier</button>
-                  <button class="btn btn-danger" onclick="deleteServiceById('${s.id}')">Supprimer</button>
-                </div>
+                ${subsHtml}
               </div>`;
           });
         }
@@ -1042,7 +1125,9 @@
         if (fallback.error) return alert(fallback.error.message);
       }
       delete serviceCategoryMap[id];
+      delete serviceSubMap[id];
       saveSrvCatMap();
+      saveSrvSubMap();
       srvModal.classList.remove("open");
       loadData();
     };
@@ -1268,6 +1353,7 @@
       document.getElementById("apptDate").value = date;
       document.getElementById("startTime").value = time;
       matchedClientId = null;
+      activePresetSubIds = new Set();
       document.getElementById("matchedClientBadge").style.display = "none";
       document.getElementById("apptHistoryBtn").style.display = "none";
       setAddonRows([]);
@@ -1292,6 +1378,7 @@
 
       const meta = apptMeta[a.id] || {};
       const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
+      activePresetSubIds = new Set(Array.isArray(meta.presetSubKeys) ? meta.presetSubKeys : []);
       setSoloServiceRows(srvIds);
       setAddonRows(Array.isArray(meta.addons) ? meta.addons : []);
 
@@ -1341,12 +1428,19 @@
 
       const srvIds = [...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean);
       const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
-      const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) || 60;
+      const selectedSubs = getSelectedPresetSubs();
+      const subDur = selectedSubs.reduce((acc, sub) => acc + Number(sub.duration || 0), 0);
+      const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 60), 0) + subDur || 60;
 
-      const addons = [...document.querySelectorAll(".addon-row")].map(row => ({
+      const customAddons = [...document.querySelectorAll(".addon-row")].map(row => ({
         label: row.querySelector(".addon-label")?.value.trim() || "",
         price: Number(row.querySelector(".addon-price")?.value || 0)
       })).filter(x => x.label || x.price > 0);
+
+      const allAddons = [
+        ...selectedSubs.map(sub => ({ label: sub.name, price: Number(sub.price || 0) })),
+        ...customAddons
+      ];
 
       const totalPrice = Number(document.getElementById("priceInput").value) || 0;
       const startAt = new Date(`${apptDate}T${timeVal}:00`);
@@ -1367,11 +1461,11 @@
         if (id) {
           const res = await sb.from("appointments").update(payload).eq("id", id);
           if (res.error) return alert(explainDbError(res.error.message));
-          apptMeta[id] = { ...(apptMeta[id] || {}), serviceIds: srvIds, addons };
+          apptMeta[id] = { ...(apptMeta[id] || {}), serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds] };
         } else {
           const { data: inserted, error } = await sb.from("appointments").insert(payload).select().single();
           if (error) return alert(explainDbError(error.message));
-          if (inserted?.id) apptMeta[inserted.id] = { serviceIds: srvIds, addons };
+          if (inserted?.id) apptMeta[inserted.id] = { serviceIds: srvIds, addons: allAddons, presetSubKeys: [...activePresetSubIds] };
         }
         saveApptMeta();
         datePicker.value = apptDate;
@@ -1424,6 +1518,20 @@
       const id = document.getElementById("srvId").value;
       if (id) await window.deleteServiceById(id);
     };
+
+    window.addSubSrvEditRow = (name = "", duration = 15, price = 10) => {
+      const wrap = document.getElementById("srvSubListEdit");
+      const row = document.createElement("div");
+      row.className = "sub-edit-row";
+      row.innerHTML = `
+        <input type="text" class="sub-name" value="${String(name).replace(/"/g, "&quot;")}" placeholder="Ex. Chablon gros orteil" />
+        <input type="number" class="sub-dur" value="${duration}" placeholder="Min" />
+        <input type="number" step="0.5" class="sub-price" value="${price}" placeholder="DT" />
+        <button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>
+      `;
+      wrap.appendChild(row);
+    };
+
     window.openEditSrv = (id = "") => {
       document.getElementById("srvId").value = id;
       const s = servicesList.find(x => x.id === id);
@@ -1434,8 +1542,13 @@
       document.getElementById("srvDuration").value = s?.duration_minutes ?? 60;
       document.getElementById("srvColor").value = s?.color || "#6B7280";
       document.getElementById("deleteSrvBtn").style.display = id ? "inline-flex" : "none";
+
+      const wrap = document.getElementById("srvSubListEdit");
+      wrap.innerHTML = "";
+      if (id) getServiceSubs(id).forEach(sub => addSubSrvEditRow(sub.name, sub.duration, sub.price));
       srvModal.classList.add("open");
     };
+
     document.getElementById("srvForm").onsubmit = async (e) => {
       e.preventDefault();
       const id = document.getElementById("srvId").value;
@@ -1464,6 +1577,18 @@
       } else if (res.data?.id) {
         serviceCategoryMap[res.data.id] = category;
         saveSrvCatMap();
+      }
+
+      const savedId = id || res.data?.id;
+      if (savedId) {
+        const subs = [...document.querySelectorAll("#srvSubListEdit .sub-edit-row")].map((row, idx) => ({
+          id: `sub_${savedId}_${idx}_${Date.now()}`,
+          name: row.querySelector(".sub-name")?.value.trim() || "",
+          duration: Number(row.querySelector(".sub-dur")?.value || 15),
+          price: Number(row.querySelector(".sub-price")?.value || 0)
+        })).filter(x => x.name);
+        serviceSubMap[savedId] = subs;
+        saveSrvSubMap();
       }
 
       srvModal.classList.remove("open");
