@@ -20,7 +20,9 @@
       --sidebar-collapsed-w: 72px;
     }
     * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+    body { display: flex; }
+    body.modal-open { overflow: hidden; touch-action: none; }
 
     .sidebar {
       width: var(--sidebar-w);
@@ -97,7 +99,7 @@
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .page-title { font-size: 16px; font-weight: 600; margin: 0; white-space: nowrap; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .btn {
       border: 1px solid var(--line);
@@ -143,8 +145,9 @@
       font-size: 13px;
       outline: none;
       width: 100%;
+      min-width: 0;
     }
-    .topbar-right select, .topbar-right input[type="date"] { width: auto; max-width: 170px; }
+    .topbar-right select, .topbar-right input[type="date"] { width: auto; height: 38px; }
     select:focus, input:focus, textarea:focus { border-color: var(--ink); }
 
     .content { padding: 16px; max-width: 1600px; width: 100%; }
@@ -243,13 +246,14 @@
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17,24,39,.48);
+      background: rgba(17,24,39,.52);
       backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 28px 18px;
       z-index: 60;
+      overflow: hidden;
     }
     .backdrop.open { display: flex; }
     .modal {
@@ -263,8 +267,12 @@
       gap: 12px;
       max-height: 82vh;
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
-    .modal-drawer { max-width: 920px; padding: 0; overflow: hidden; gap: 0; }
+    .modal-drawer { max-width: 920px; padding: 0; overflow-y: auto; overflow-x: hidden; gap: 0; }
     .drawer-grid { display: grid; grid-template-columns: 300px 1fr; min-height: 460px; }
     .drawer-left {
       background: var(--surface-2);
@@ -274,7 +282,7 @@
       align-content: start;
       gap: 12px;
     }
-    .drawer-right { padding: 20px; display: grid; align-content: start; gap: 14px; overflow-y: auto; }
+    .drawer-right { padding: 20px; display: grid; align-content: start; gap: 14px; }
     .avatar-circle {
       width: 60px;
       height: 60px;
@@ -287,6 +295,7 @@
       font-size: 19px;
       margin: 0 auto;
     }
+    .detail-group { display: grid; gap: 5px; }
     .detail-srv-card {
       border: 1px solid var(--line);
       border-left: 4px solid var(--brand);
@@ -302,17 +311,17 @@
       border: 1px dashed var(--line);
       border-left: 3px solid var(--muted);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       margin-left: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       background: var(--surface-2);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
     }
-    .detail-opt-card strong { color: var(--ink); font-size: 12px; }
+    .detail-opt-card strong { color: var(--ink); font-size: 11.5px; }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 8px; }
@@ -327,14 +336,14 @@
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
       .topbar { padding: 10px 12px; }
-      .topbar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-      .topbar-right select, .topbar-right input[type="date"] { width: 100%; max-width: none; }
+      .topbar-right { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+      .topbar-right select, .topbar-right input[type="date"] { width: 100%; max-width: 100%; min-width: 0; }
       #openApptBtn { grid-column: 1 / -1; justify-content: center; }
       .row-2, .row-3, .member-grid, .sub-edit-row, .drawer-grid { grid-template-columns: 1fr; }
       .drawer-left { border-right: 0; border-bottom: 1px solid var(--line); }
       .detail-opt-card { margin-left: 10px; }
-      .backdrop { padding: 26px 14px; }
-      .modal { max-height: 80vh; padding: 16px; }
+      .backdrop { padding: 28px 16px; }
+      .modal { max-height: 78vh; padding: 16px; }
     }
   </style>
 </head>
@@ -423,7 +432,7 @@
               <span>Prestations</span>
               <span id="detailTotalDur" class="tag">0 min</span>
             </div>
-            <div id="detailServicesList" style="display:grid; gap:7px;"></div>
+            <div id="detailServicesList" style="display:grid; gap:10px;"></div>
             <button type="button" class="btn" style="width:max-content;" id="detailAddSrvBtn">+ Ajouter une prestation</button>
           </div>
 
@@ -683,6 +692,14 @@
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
 
+    function syncBodyScrollLock() {
+      const anyOpen = [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open"));
+      document.body.classList.toggle("modal-open", anyOpen);
+    }
+
+    function openBackdrop(bd) { bd.classList.add("open"); syncBodyScrollLock(); }
+    function closeBackdrop(bd) { bd.classList.remove("open"); syncBodyScrollLock(); }
+
     function getDayLabelFr(dateStr) {
       if (!dateStr) return "";
       const [y, m, d] = dateStr.split("-").map(Number);
@@ -702,7 +719,7 @@
     }
 
     document.querySelectorAll(".backdrop").forEach(bd => {
-      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+      bd.addEventListener("click", (e) => { if (e.target === bd) closeBackdrop(bd); });
     });
 
     document.getElementById("collapseBtn").onclick = () => document.body.classList.toggle("collapsed");
@@ -819,22 +836,10 @@
     function setupRealtime() {
       try {
         sb.channel("studio-os-live")
-          .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => {
-            clearTimeout(realtimeTimer);
-            realtimeTimer = setTimeout(loadData, 200);
-          })
-          .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => {
-            clearTimeout(realtimeTimer);
-            realtimeTimer = setTimeout(loadData, 250);
-          })
-          .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => {
-            clearTimeout(realtimeTimer);
-            realtimeTimer = setTimeout(loadData, 250);
-          })
-          .on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => {
-            clearTimeout(realtimeTimer);
-            realtimeTimer = setTimeout(loadData, 250);
-          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 250); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 250); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 250); })
           .subscribe();
       } catch {}
     }
@@ -856,7 +861,7 @@
     }
 
     const detailModal = document.getElementById("apptDetailModal");
-    document.getElementById("closeDetailBtn").onclick = () => detailModal.classList.remove("open");
+    document.getElementById("closeDetailBtn").onclick = () => closeBackdrop(detailModal);
 
     window.openApptDetail = (id) => {
       const a = allAppointmentsList.find(x => x.id === id);
@@ -896,33 +901,58 @@
       document.getElementById("detailStatusBadge").textContent = a.status === "completed" ? "Effectué" : (a.status === "cancelled" ? "Annulé" : "Réservé");
 
       const srvs = a.multiServices || [];
+      const addons = a.addons || [];
       const durSum = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
       document.getElementById("detailTotalDur").textContent = `${durSum} min`;
       document.getElementById("detailTotalPrice").textContent = `${Number(a.price || 0).toFixed(1)} DT`;
 
-      const srvCards = srvs.map(s => `
-        <div class="detail-srv-card" style="border-left-color:${s.color || a.staff?.color || "#C87D65"};">
-          <div>
-            <strong>${s.name}</strong>
-            <div style="font-size:12px; color:var(--muted);">${timeStr} · ${s.duration_minutes} min · ${a.staff?.name || ""}</div>
+      // Group each service with its own matching options (so options stay under their service)
+      const usedAddonIdx = new Set();
+      const groupedHtml = srvs.map(s => {
+        const srvSubs = getServiceSubs(s.id).map(sub => sub.name.toLowerCase());
+        const matchingAddons = [];
+        addons.forEach((ad, idx) => {
+          if (usedAddonIdx.has(idx) || !ad.label) return;
+          if (srvSubs.includes(ad.label.toLowerCase())) {
+            matchingAddons.push(ad);
+            usedAddonIdx.add(idx);
+          }
+        });
+        const subsHtml = matchingAddons.map(ad => `
+          <div class="detail-opt-card">
+            <div>↳ <span>${ad.label}</span> <span style="opacity:.75;">(Option)</span></div>
+            <strong>+${ad.price} DT</strong>
           </div>
-          <strong>${s.price} DT</strong>
-        </div>
-      `).join("");
+        `).join("");
+        return `
+          <div class="detail-group">
+            <div class="detail-srv-card" style="border-left-color:${s.color || a.staff?.color || "#C87D65"};">
+              <div>
+                <strong>${s.name}</strong>
+                <div style="font-size:12px; color:var(--muted);">${timeStr} · ${s.duration_minutes} min · ${a.staff?.name || ""}</div>
+              </div>
+              <strong>${s.price} DT</strong>
+            </div>
+            ${subsHtml}
+          </div>
+        `;
+      }).join("");
 
-      const optCards = (a.addons || []).filter(x => x.label).map(ad => `
-        <div class="detail-opt-card">
-          <div>↳ <span>${ad.label}</span> <span style="opacity:.75;">(Option)</span></div>
-          <strong>+${ad.price} DT</strong>
-        </div>
-      `).join("");
+      const remainingAddonsHtml = addons
+        .filter((ad, idx) => !usedAddonIdx.has(idx) && ad.label)
+        .map(ad => `
+          <div class="detail-opt-card">
+            <div>↳ <span>${ad.label}</span> <span style="opacity:.75;">(Option)</span></div>
+            <strong>+${ad.price} DT</strong>
+          </div>
+        `).join("");
 
-      document.getElementById("detailServicesList").innerHTML = (srvCards + optCards) || `<div class="tag">Aucune prestation</div>`;
+      document.getElementById("detailServicesList").innerHTML = (groupedHtml + remainingAddonsHtml) || `<div class="tag">Aucune prestation</div>`;
 
-      document.getElementById("detailProfileBtn").onclick = () => { detailModal.classList.remove("open"); if (a.client_id) openClientFiche(a.client_id); };
-      document.getElementById("detailEditBtn").onclick = () => { detailModal.classList.remove("open"); openEditAppt(a.id); };
+      document.getElementById("detailProfileBtn").onclick = () => { closeBackdrop(detailModal); if (a.client_id) openClientFiche(a.client_id); };
+      document.getElementById("detailEditBtn").onclick = () => { closeBackdrop(detailModal); openEditAppt(a.id); };
       document.getElementById("detailAddSrvBtn").onclick = () => {
-        detailModal.classList.remove("open");
+        closeBackdrop(detailModal);
         openEditAppt(a.id);
         addSoloServiceRow(servicesList[0]?.id || "", true);
         renderPresetSubSrvChips();
@@ -933,16 +963,16 @@
         await sb.from("appointments").delete().eq("id", a.id);
         delete apptMeta[a.id];
         saveApptMeta();
-        detailModal.classList.remove("open");
+        closeBackdrop(detailModal);
         loadData();
       };
       document.getElementById("detailCheckoutBtn").onclick = async () => {
         await sb.from("appointments").update({ status: "completed" }).eq("id", a.id);
-        detailModal.classList.remove("open");
+        closeBackdrop(detailModal);
         loadData();
       };
 
-      detailModal.classList.add("open");
+      openBackdrop(detailModal);
     };
 
     window.onPhoneInput = () => {
@@ -992,6 +1022,7 @@
     window.onSoloServiceChange = () => {
       const currentIds = new Set([...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean));
       activePresetSubIds = new Set([...activePresetSubIds].filter(key => currentIds.has(key.split("::")[0])));
+      extraQuickOptions = extraQuickOptions.filter(ex => currentIds.has(ex.id.replace("extra_", "")));
       renderPresetSubSrvChips();
       recalcSoloTotal();
     };
@@ -1084,8 +1115,8 @@
       groupCounter = 0;
       addGroupMemberBox(ownerName, startTime);
       addGroupMemberBox("", "");
-      apptModal.classList.remove("open");
-      groupModal.classList.add("open");
+      closeBackdrop(apptModal);
+      openBackdrop(groupModal);
     }
 
     window.syncFirstMemberWithOwner = () => {
@@ -1096,8 +1127,8 @@
     };
 
     document.getElementById("openGroupFromApptBtn").onclick = openGroupModal;
-    document.getElementById("closeGroupBtn").onclick = () => groupModal.classList.remove("open");
-    document.getElementById("cancelGroupBtn").onclick = () => groupModal.classList.remove("open");
+    document.getElementById("closeGroupBtn").onclick = () => closeBackdrop(groupModal);
+    document.getElementById("cancelGroupBtn").onclick = () => closeBackdrop(groupModal);
 
     window.addGroupMemberBox = (defaultName = "", defaultTime = "") => {
       const idx = groupCounter++;
@@ -1186,7 +1217,7 @@
 
         saveApptMeta();
         datePicker.value = gDate;
-        groupModal.classList.remove("open");
+        closeBackdrop(groupModal);
         loadData();
       } catch (err) {
         alert(explainDbError(err.message));
@@ -1371,18 +1402,18 @@
       delete serviceSubMap[id];
       saveSrvCatMap();
       saveSrvSubMap();
-      srvModal.classList.remove("open");
+      closeBackdrop(srvModal);
       loadData();
     };
 
     const catModal = document.getElementById("catModal");
-    document.getElementById("closeCatBtn").onclick = () => catModal.classList.remove("open");
+    document.getElementById("closeCatBtn").onclick = () => closeBackdrop(catModal);
     window.openEditCat = (oldName = "") => {
       document.getElementById("catOldName").value = oldName;
       document.getElementById("catModalTitle").textContent = oldName ? "Modifier la catégorie" : "Nouvelle catégorie";
       document.getElementById("catNameInput").value = oldName;
       document.getElementById("deleteCatBtn").style.display = (oldName && oldName !== "Autre") ? "inline-flex" : "none";
-      catModal.classList.add("open");
+      openBackdrop(catModal);
     };
     document.getElementById("catForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -1398,7 +1429,7 @@
         }
       } else if (!categoriesList.includes(newName)) { categoriesList.push(newName); }
       saveCategories();
-      catModal.classList.remove("open");
+      closeBackdrop(catModal);
       loadData();
     };
     document.getElementById("deleteCatBtn").onclick = async () => {
@@ -1412,7 +1443,7 @@
       for (const s of servicesList.filter(x => getServiceCategory(x) === oldName)) {
         await sb.from("services").update({ category: "Autre" }).eq("id", s.id);
       }
-      catModal.classList.remove("open");
+      closeBackdrop(catModal);
       loadData();
     };
 
@@ -1527,7 +1558,7 @@
     window.saveTemplates = () => { localStorage.setItem("ms_templates", JSON.stringify(templates)); alert("Modèles enregistrés."); };
 
     const clientModal = document.getElementById("clientModal");
-    document.getElementById("closeClientBtn").onclick = () => clientModal.classList.remove("open");
+    document.getElementById("closeClientBtn").onclick = () => closeBackdrop(clientModal);
 
     window.openClientFiche = (clientId) => {
       const client = clientsList.find(c => c.id === clientId);
@@ -1580,7 +1611,7 @@
             </div>
           </div>`;
       }).join("") || `<div class="tag">Aucun historique.</div>`;
-      clientModal.classList.add("open");
+      openBackdrop(clientModal);
     };
 
     document.getElementById("copyMsgBtn").onclick = () => {
@@ -1605,10 +1636,10 @@
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
       setSoloServiceRows([]);
       onPhoneInput();
-      apptModal.classList.add("open");
+      openBackdrop(apptModal);
     }
     document.getElementById("openApptBtn").onclick = () => openNewAppt();
-    document.getElementById("closeApptBtn").onclick = () => apptModal.classList.remove("open");
+    document.getElementById("closeApptBtn").onclick = () => closeBackdrop(apptModal);
 
     window.openEditAppt = (id) => {
       const a = allAppointmentsList.find(x => x.id === id);
@@ -1632,7 +1663,7 @@
       document.getElementById("statusSelect").value = a.status;
       document.getElementById("deleteApptBtn").style.display = "inline-block";
       onPhoneInput();
-      apptModal.classList.add("open");
+      openBackdrop(apptModal);
     };
 
     async function getOrCreateClient(fullName, phone, useMatchedId = false) {
@@ -1712,7 +1743,7 @@
           await trySyncNotesMeta(savedId, mObj);
         }
         datePicker.value = apptDate;
-        apptModal.classList.remove("open");
+        closeBackdrop(apptModal);
         loadData();
       } catch (err) {
         alert(explainDbError(err.message));
@@ -1725,12 +1756,12 @@
       await sb.from("appointments").delete().eq("id", id);
       delete apptMeta[id];
       saveApptMeta();
-      apptModal.classList.remove("open");
+      closeBackdrop(apptModal);
       loadData();
     };
 
     const staffModal = document.getElementById("staffModal");
-    document.getElementById("closeStaffBtn").onclick = () => staffModal.classList.remove("open");
+    document.getElementById("closeStaffBtn").onclick = () => closeBackdrop(staffModal);
     window.openEditStaff = (id = "") => {
       document.getElementById("staffId").value = id;
       const s = staffList.find(x => x.id === id);
@@ -1738,7 +1769,7 @@
       document.getElementById("staffRole").value = s?.role || "stylist";
       document.getElementById("staffColor").value = s?.color || "#C87D65";
       document.getElementById("staffActive").checked = s ? s.is_active !== false : true;
-      staffModal.classList.add("open");
+      openBackdrop(staffModal);
     };
     document.getElementById("staffForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -1751,12 +1782,12 @@
       };
       const res = id ? await sb.from("staff").update(payload).eq("id", id) : await sb.from("staff").insert(payload);
       if (res.error) return alert(res.error.message);
-      staffModal.classList.remove("open");
+      closeBackdrop(staffModal);
       loadData();
     };
 
     const srvModal = document.getElementById("srvModal");
-    document.getElementById("closeSrvBtn").onclick = () => srvModal.classList.remove("open");
+    document.getElementById("closeSrvBtn").onclick = () => closeBackdrop(srvModal);
     document.getElementById("deleteSrvBtn").onclick = async () => {
       const id = document.getElementById("srvId").value;
       if (id) await window.deleteServiceById(id);
@@ -1789,7 +1820,7 @@
       const wrap = document.getElementById("srvSubListEdit");
       wrap.innerHTML = "";
       if (id) getServiceSubs(id).forEach(sub => addSubSrvEditRow(sub.name, sub.duration, sub.price));
-      srvModal.classList.add("open");
+      openBackdrop(srvModal);
     };
 
     document.getElementById("srvForm").onsubmit = async (e) => {
@@ -1834,7 +1865,7 @@
         saveSrvSubMap();
       }
 
-      srvModal.classList.remove("open");
+      closeBackdrop(srvModal);
       loadData();
     };
 
