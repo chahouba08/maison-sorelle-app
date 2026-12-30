@@ -712,6 +712,7 @@
     let activePresetSubIds = new Set();
     let extraQuickOptions = [];
     let realtimeTimer = null;
+    let isLoadingData = false;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -728,9 +729,12 @@
       }
     });
 
+    function anyModalOpen() {
+      return [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open"));
+    }
+
     function syncBodyScrollLock() {
-      const anyOpen = [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open"));
-      document.body.classList.toggle("modal-open", anyOpen);
+      document.body.classList.toggle("modal-open", anyModalOpen());
     }
 
     function openBackdrop(bd) { closeMobileDrawer(); bd.classList.add("open"); syncBodyScrollLock(); }
@@ -808,6 +812,8 @@
     document.getElementById("staffFilter").onchange = renderCalendar;
 
     async function loadData() {
+      if (isLoadingData) return;
+      isLoadingData = true;
       updatePageTitle();
       const stEl = document.getElementById("connStatus");
       try {
@@ -817,7 +823,7 @@
           sb.from("clients").select("*").order("created_at", { ascending: false }),
           sb.from("appointments").select("*").order("start_at", { ascending: false })
         ]);
-        if (e1 || e2 || e3 || e4) { stEl.textContent = "Erreur Supabase"; return; }
+        if (e1 || e2 || e3 || e4) { stEl.textContent = "Erreur Supabase"; isLoadingData = false; return; }
         stEl.textContent = "Temps réel actif";
         staffList = st || [];
         servicesList = (sv || []).map(s => ({ ...s, category: getServiceCategory(s) }));
@@ -830,8 +836,8 @@
 
         allAppointmentsList = (allAppts || []).map(a => {
           const notesMeta = parseNotesMeta(a.notes);
-          const meta = { ...(notesMeta || {}), ...(apptMeta[a.id] || {}) };
-          if (notesMeta && !apptMeta[a.id]) apptMeta[a.id] = notesMeta;
+          const meta = notesMeta || apptMeta[a.id] || {};
+          if (notesMeta) apptMeta[a.id] = notesMeta;
 
           const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
           const srvs = srvIds.map(id => srvMap[id]).filter(Boolean);
@@ -854,7 +860,7 @@
         const day = datePicker.value;
         appointmentsList = allAppointmentsList.filter(a => a.status !== "cancelled" && String(a.start_at).slice(0, 10) === day);
 
-        populateStaffSelect();
+        populateStaffSelect(false);
         renderStaffFilter();
         renderCalendar();
         renderTeam();
@@ -863,34 +869,46 @@
         renderTemplates();
       } catch {
         stEl.textContent = "Hors ligne";
+      } finally {
+        isLoadingData = false;
       }
     }
 
     function setupRealtime() {
       try {
         sb.channel("studio-os-live")
-          .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); })
-          .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 250); })
-          .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 250); })
-          .on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 250); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 150); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); })
           .subscribe();
       } catch {}
+
+      // Polling léger de secours pour garantir l'affichage instantané entre PC et téléphone
+      setInterval(() => {
+        if (!anyModalOpen() && document.visibilityState === "visible") {
+          loadData();
+        }
+      }, 4500);
     }
 
-    function populateStaffSelect() {
+    function populateStaffSelect(includePlaceholder = true) {
       const active = staffList.filter(s => s.is_active !== false);
-      document.getElementById("staffSelect").innerHTML = active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      const ph = includePlaceholder ? `<option value="" selected disabled>Ajouter une collaboratrice</option>` : `<option value="">Ajouter une collaboratrice</option>`;
+      document.getElementById("staffSelect").innerHTML = ph + active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
     }
 
-    function buildServiceOptionsHtml(selectedId = "") {
-      return servicesList.map(s =>
+    function buildServiceOptionsHtml(selectedId = "", includePlaceholder = true) {
+      const ph = includePlaceholder ? `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une prestation</option>` : "";
+      return ph + servicesList.map(s =>
         `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`
       ).join("");
     }
 
     function buildStaffOptionsHtml(selectedId = "") {
       const active = staffList.filter(s => s.is_active !== false);
-      return active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
+      return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` +
+        active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
     }
 
     const detailModal = document.getElementById("apptDetailModal");
@@ -945,10 +963,7 @@
         const matchingAddons = [];
         addons.forEach((ad, idx) => {
           if (usedAddonIdx.has(idx) || !ad.label) return;
-          if (srvSubs.includes(ad.label.toLowerCase())) {
-            matchingAddons.push(ad);
-            usedAddonIdx.add(idx);
-          }
+          if (srvSubs.includes(ad.label.toLowerCase())) { matchingAddons.push(ad); usedAddonIdx.add(idx); }
         });
         const subsHtml = matchingAddons.map(ad => `
           <div class="detail-opt-card">
@@ -986,7 +1001,7 @@
       document.getElementById("detailAddSrvBtn").onclick = () => {
         closeBackdrop(detailModal);
         openEditAppt(a.id);
-        addSoloServiceRow(servicesList[0]?.id || "", true);
+        addSoloServiceRow("", true);
         renderPresetSubSrvChips();
         recalcSoloTotal();
       };
@@ -1032,7 +1047,7 @@
     };
 
     function setSoloServiceRows(ids = []) {
-      const list = ids.length ? ids : [servicesList[0]?.id || ""];
+      const list = ids.length ? ids : [""];
       const wrap = document.getElementById("soloServicesList");
       wrap.innerHTML = "";
       list.forEach((id, idx) => addSoloServiceRow(id, idx > 0));
@@ -1045,7 +1060,7 @@
       const row = document.createElement("div");
       row.className = "srv-pick-row";
       row.innerHTML = `
-        <select class="solo-srv-select" onchange="onSoloServiceChange()">${buildServiceOptionsHtml(selectedId)}</select>
+        <select class="solo-srv-select" required onchange="onSoloServiceChange()">${buildServiceOptionsHtml(selectedId, true)}</select>
         ${removable ? `<button type="button" class="btn" onclick="this.parentElement.remove(); onSoloServiceChange();">✕</button>` : ""}
       `;
       wrap.appendChild(row);
@@ -1104,7 +1119,7 @@
     };
 
     document.getElementById("addSoloServiceBtn").onclick = () => {
-      addSoloServiceRow(servicesList[0]?.id || "", true);
+      addSoloServiceRow("", true);
       renderPresetSubSrvChips();
       recalcSoloTotal();
     };
@@ -1164,8 +1179,7 @@
 
     window.addGroupMemberBox = (defaultName = "", defaultTime = "") => {
       const idx = groupCounter++;
-      const active = staffList.filter(s => s.is_active !== false);
-      const selectedStaff = document.getElementById("staffSelect").value || active[0]?.id || "";
+      const selectedStaff = document.getElementById("staffSelect").value || "";
       const box = document.createElement("div");
       box.className = "guest-box";
       box.dataset.gidx = String(idx);
@@ -1176,7 +1190,7 @@
         </div>
         <div class="member-grid">
           <input type="text" class="g-member-name" value="${String(defaultName).replace(/"/g, "&quot;")}" placeholder="Nom (ex. Ahmed)" oninput="this.dataset.touched='1'" required />
-          <select class="g-member-staff">${buildStaffOptionsHtml(selectedStaff)}</select>
+          <select class="g-member-staff" required>${buildStaffOptionsHtml(selectedStaff)}</select>
           <input type="time" class="g-member-time" value="${defaultTime}" title="Heure (vide = à la suite)" />
         </div>
         <div class="g-member-srvs" style="display:grid; gap:6px;"></div>
@@ -1192,7 +1206,7 @@
       const row = document.createElement("div");
       row.className = "srv-pick-row";
       row.innerHTML = `
-        <select class="g-member-srv">${buildServiceOptionsHtml(servicesList[0]?.id || "")}</select>
+        <select class="g-member-srv" required>${buildServiceOptionsHtml("", true)}</select>
         <button type="button" class="btn" onclick="this.parentElement.remove()">✕</button>
       `;
       wrap.appendChild(row);
@@ -1664,9 +1678,10 @@
       document.getElementById("matchedClientBadge").style.display = "none";
       document.getElementById("apptHistoryBtn").style.display = "none";
       document.getElementById("deleteApptBtn").style.display = "none";
+      populateStaffSelect(true);
       const f = staffId || document.getElementById("staffFilter").value;
       if (f && f !== "all") document.getElementById("staffSelect").value = f;
-      setSoloServiceRows([]);
+      setSoloServiceRows([""]);
       onPhoneInput();
       openBackdrop(apptModal);
     }
@@ -1680,7 +1695,8 @@
       document.getElementById("apptModalTitle").textContent = "Modifier le rendez-vous";
       document.getElementById("clientPhone").value = a.clients?.phone || "";
       document.getElementById("clientName").value = a.clients?.full_name || "";
-      document.getElementById("staffSelect").value = a.staff_id;
+      populateStaffSelect(true);
+      document.getElementById("staffSelect").value = a.staff_id || "";
 
       const meta = apptMeta[a.id] || {};
       const srvIds = Array.isArray(meta.serviceIds) && meta.serviceIds.length ? meta.serviceIds : [a.service_id];
@@ -1728,11 +1744,13 @@
       const phone = document.getElementById("clientPhone").value.trim() || null;
       const primaryName = document.getElementById("clientName").value.trim() || "Client passager";
       const staffId = document.getElementById("staffSelect").value;
+      if (!staffId) return alert("Veuillez choisir une collaboratrice.");
       const apptDate = document.getElementById("apptDate").value;
       const timeVal = document.getElementById("startTime").value;
       const status = document.getElementById("statusSelect").value;
 
       const srvIds = [...document.querySelectorAll(".solo-srv-select")].map(s => s.value).filter(Boolean);
+      if (!srvIds.length) return alert("Veuillez choisir une prestation.");
       const srvs = srvIds.map(sid => servicesList.find(s => s.id === sid)).filter(Boolean);
       const selectedSubs = getSelectedPresetSubs();
       const subDur = selectedSubs.reduce((acc, sub) => acc + Number(sub.duration || 0), 0);
