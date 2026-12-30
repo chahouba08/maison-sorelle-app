@@ -57,6 +57,7 @@
       display: grid;
       place-items: center;
       font-size: 14px;
+      flex-shrink: 0;
     }
     .nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .nav-item {
@@ -80,21 +81,22 @@
 
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: 64px;
-      background: rgba(255,255,255,.9);
+      min-height: 64px;
+      background: rgba(255,255,255,.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 0 20px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .page-title { font-size: 17px; font-weight: 600; margin: 0; white-space: nowrap; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .page-title { font-size: 16px; font-weight: 600; margin: 0; white-space: nowrap; }
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
@@ -102,7 +104,7 @@
       background: var(--surface);
       color: var(--ink);
       border-radius: 10px;
-      padding: 8px 13px;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -110,6 +112,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .btn:hover { background: var(--surface-2); }
     .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
@@ -136,15 +139,15 @@
       background: var(--surface);
       color: var(--ink);
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 8px 10px;
       font-size: 13px;
       outline: none;
       width: 100%;
     }
-    .topbar-right select, .topbar-right input[type="date"] { width: auto; }
+    .topbar-right select, .topbar-right input[type="date"] { width: auto; max-width: 170px; }
     select:focus, input:focus, textarea:focus { border-color: var(--ink); }
 
-    .content { padding: 20px; max-width: 1600px; width: 100%; }
+    .content { padding: 16px; max-width: 1600px; width: 100%; }
 
     .cal-shell {
       background: var(--surface);
@@ -152,9 +155,9 @@
       border-radius: 14px;
       overflow-x: auto;
     }
-    .cal-head, .cal-body { display: grid; min-width: 780px; }
+    .cal-head, .cal-body { display: grid; min-width: 760px; }
     .cal-head { border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 13px; font-weight: 600; }
-    .cal-cell { padding: 12px; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+    .cal-cell { padding: 11px 12px; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
     .staff-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .staff-col {
       position: relative;
@@ -240,12 +243,12 @@
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17,24,39,.45);
+      background: rgba(17,24,39,.48);
       backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 28px 18px;
       z-index: 60;
     }
     .backdrop.open { display: flex; }
@@ -258,7 +261,7 @@
       padding: 20px;
       display: grid;
       gap: 12px;
-      max-height: 90vh;
+      max-height: 82vh;
       overflow-y: auto;
     }
     .modal-drawer { max-width: 920px; padding: 0; overflow: hidden; gap: 0; }
@@ -266,22 +269,22 @@
     .drawer-left {
       background: var(--surface-2);
       border-right: 1px solid var(--line);
-      padding: 22px;
+      padding: 20px;
       display: grid;
       align-content: start;
       gap: 12px;
     }
-    .drawer-right { padding: 22px; display: grid; align-content: start; gap: 14px; }
+    .drawer-right { padding: 20px; display: grid; align-content: start; gap: 14px; overflow-y: auto; }
     .avatar-circle {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 999px;
       background: #E5E7EB;
       color: var(--ink);
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 20px;
+      font-size: 19px;
       margin: 0 auto;
     }
     .detail-srv-card {
@@ -323,9 +326,15 @@
       .mobile-menu-btn { display: grid; }
       .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
       body.mobile-open .sidebar { transform: translateX(0); }
+      .topbar { padding: 10px 12px; }
+      .topbar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .topbar-right select, .topbar-right input[type="date"] { width: 100%; max-width: none; }
+      #openApptBtn { grid-column: 1 / -1; justify-content: center; }
       .row-2, .row-3, .member-grid, .sub-edit-row, .drawer-grid { grid-template-columns: 1fr; }
       .drawer-left { border-right: 0; border-bottom: 1px solid var(--line); }
       .detail-opt-card { margin-left: 10px; }
+      .backdrop { padding: 26px 14px; }
+      .modal { max-height: 80vh; padding: 16px; }
     }
   </style>
 </head>
@@ -343,7 +352,7 @@
       <button class="nav-item" data-view="templates"><span>💬</span><span class="nav-label">Messages types</span></button>
     </nav>
     <div class="sidebar-foot">
-      <span class="dot"></span><span id="connStatus">Connexion...</span>
+      <span class="dot"></span><span id="connStatus">Temps réel...</span>
     </div>
   </aside>
 
@@ -356,7 +365,6 @@
       <div class="topbar-right">
         <input type="date" id="datePicker" />
         <select id="staffFilter"></select>
-        <button class="btn" id="reloadBtn">Actualiser</button>
         <button class="btn btn-primary" id="openApptBtn">+ Nouveau RDV</button>
       </div>
     </header>
@@ -670,6 +678,7 @@
     let selectedClientIds = new Set();
     let activePresetSubIds = new Set();
     let extraQuickOptions = [];
+    let realtimeTimer = null;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = new Date().toISOString().slice(0, 10);
@@ -723,20 +732,12 @@
 
     function parseNotesMeta(notes) {
       if (!notes || typeof notes !== "string") return null;
-      try {
-        const parsed = JSON.parse(notes);
-        return (parsed && typeof parsed === "object") ? parsed : null;
-      } catch {
-        return null;
-      }
+      try { const parsed = JSON.parse(notes); return (parsed && typeof parsed === "object") ? parsed : null; }
+      catch { return null; }
     }
 
     async function trySyncNotesMeta(apptId, metaObj) {
-      try {
-        await sb.from("appointments").update({ notes: JSON.stringify(metaObj) }).eq("id", apptId);
-      } catch {
-        // Ignorer si la colonne notes n'existe pas encore
-      }
+      try { await sb.from("appointments").update({ notes: JSON.stringify(metaObj) }).eq("id", apptId); } catch {}
     }
 
     function syncCategoriesFromServices() {
@@ -767,7 +768,7 @@
           sb.from("appointments").select("*").order("start_at", { ascending: false })
         ]);
         if (e1 || e2 || e3 || e4) { stEl.textContent = "Erreur Supabase"; return; }
-        stEl.textContent = "Supabase actif";
+        stEl.textContent = "Temps réel actif";
         staffList = st || [];
         servicesList = (sv || []).map(s => ({ ...s, category: getServiceCategory(s) }));
         clientsList = cl || [];
@@ -815,6 +816,29 @@
       }
     }
 
+    function setupRealtime() {
+      try {
+        sb.channel("studio-os-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => {
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(loadData, 200);
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => {
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(loadData, 250);
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => {
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(loadData, 250);
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => {
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(loadData, 250);
+          })
+          .subscribe();
+      } catch {}
+    }
+
     function populateStaffSelect() {
       const active = staffList.filter(s => s.is_active !== false);
       document.getElementById("staffSelect").innerHTML = active.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
@@ -831,7 +855,6 @@
       return active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join("");
     }
 
-    // Drawer Détails RDV (Style Fresha)
     const detailModal = document.getElementById("apptDetailModal");
     document.getElementById("closeDetailBtn").onclick = () => detailModal.classList.remove("open");
 
@@ -866,9 +889,7 @@
 
       const hist = allAppointmentsList.filter(x => x.client_id === a.client_id);
       const prevVisit = hist.find(x => x.id !== a.id);
-      document.getElementById("detailLastVisit").textContent = prevVisit
-        ? new Date(prevVisit.start_at).toLocaleDateString("fr-FR")
-        : "Première visite";
+      document.getElementById("detailLastVisit").textContent = prevVisit ? new Date(prevVisit.start_at).toLocaleDateString("fr-FR") : "Première visite";
 
       document.getElementById("detailDateTitle").textContent = d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
       document.getElementById("detailTimeSub").textContent = `${timeStr} · ${a.staff?.name || ""}`;
@@ -898,14 +919,8 @@
 
       document.getElementById("detailServicesList").innerHTML = (srvCards + optCards) || `<div class="tag">Aucune prestation</div>`;
 
-      document.getElementById("detailProfileBtn").onclick = () => {
-        detailModal.classList.remove("open");
-        if (a.client_id) openClientFiche(a.client_id);
-      };
-      document.getElementById("detailEditBtn").onclick = () => {
-        detailModal.classList.remove("open");
-        openEditAppt(a.id);
-      };
+      document.getElementById("detailProfileBtn").onclick = () => { detailModal.classList.remove("open"); if (a.client_id) openClientFiche(a.client_id); };
+      document.getElementById("detailEditBtn").onclick = () => { detailModal.classList.remove("open"); openEditAppt(a.id); };
       document.getElementById("detailAddSrvBtn").onclick = () => {
         detailModal.classList.remove("open");
         openEditAppt(a.id);
@@ -1000,9 +1015,7 @@
         });
         const extraId = `extra_${sid}`;
         const extra = extraQuickOptions.find(x => x.id === extraId);
-        if (extra) {
-          chips.push(`<span class="opt-chip active">${extra.label} (+${extra.price} DT)</span>`);
-        }
+        if (extra) chips.push(`<span class="opt-chip active">${extra.label} (+${extra.price} DT)</span>`);
         chips.push(`<button type="button" class="opt-chip" onclick="addQuickExtraForService('${sid}')">+</button>`);
       });
 
@@ -1054,7 +1067,6 @@
       document.getElementById("priceInput").value = sum.toFixed(1);
     };
 
-    // Modal Groupe dédié
     const groupModal = document.getElementById("groupModal");
     let groupCounter = 0;
 
@@ -1080,9 +1092,7 @@
       const ownerVal = document.getElementById("groupOwnerName").value;
       const firstBox = document.querySelector("#groupMembersList .guest-box");
       const firstNameInp = firstBox?.querySelector(".g-member-name");
-      if (firstNameInp && (!firstNameInp.dataset.touched || firstNameInp.value === "")) {
-        firstNameInp.value = ownerVal;
-      }
+      if (firstNameInp && (!firstNameInp.dataset.touched || firstNameInp.value === "")) firstNameInp.value = ownerVal;
     };
 
     document.getElementById("openGroupFromApptBtn").onclick = openGroupModal;
@@ -1828,7 +1838,6 @@
       loadData();
     };
 
-    document.getElementById("reloadBtn").onclick = loadData;
     datePicker.onchange = () => {
       updatePageTitle();
       const cDay = document.getElementById("clientDayFilter");
@@ -1837,6 +1846,7 @@
     };
     updatePageTitle();
     loadData();
+    setupRealtime();
   </script>
 </body>
 </html>
