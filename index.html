@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maison Sorelle — Studio OS v1.7</title>
+  <title>Maison Sorelle — Studio OS v1.8</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -229,28 +229,28 @@
     .pack-picker-bar { display: none; gap: 0.4rem; align-items: center; flex-wrap: wrap; padding: 0.45rem; background: var(--surface); border: 1px dashed var(--gold); border-radius: var(--radius-sm); }
     .pack-picker-bar.open { display: flex; }
 
-    /* Report Overlay */
+    /* Report Overlay - v1.8 */
     .report-overlay { position: fixed; inset: 0; z-index: 150; background: #EEF0F3; display: none; flex-direction: column; overflow: hidden; }
     .report-overlay.open { display: flex; }
     .report-bar { background: var(--surface); border-bottom: 1px solid var(--line); padding: 0.6rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    .report-scroll { flex: 1; overflow: auto; padding: var(--space-md); -webkit-overflow-scrolling: touch; }
-    .report-sheet { width: min(100%, 62rem); margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(0.9rem, 3vw, 1.65rem); box-shadow: 0 12px 32px rgba(20, 20, 24, 0.06); display: grid; gap: 0.95rem; }
+    .report-scroll { flex: 1; overflow: auto; padding: clamp(0.4rem, 2vw, 1.1rem); -webkit-overflow-scrolling: touch; }
+    .report-sheet { width: min(100%, 62rem); margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(0.65rem, 2.5vw, 1.5rem); box-shadow: 0 12px 32px rgba(20, 20, 24, 0.06); display: grid; gap: 0.75rem; }
     .report-sheet.bw { filter: grayscale(100%); }
-    .report-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding-bottom: 0.75rem; border-bottom: 2px solid var(--gold); }
-    .report-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
-    .report-kpi { background: var(--gold-soft); border: 1px solid rgba(198, 156, 59, 0.35); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; }
-    .report-table-wrap { overflow-x: auto; }
-    .report-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .report-table th { background: #141418; color: #FDE68A; text-align: left; padding: 0.58rem 0.6rem; font-weight: 700; white-space: nowrap; }
-    .report-table td { border-bottom: 1px solid var(--line); padding: 0.55rem 0.6rem; vertical-align: middle; }
+    .report-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-bottom: 0.6rem; border-bottom: 2px solid var(--gold); }
+
+    .report-kpis { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.45rem; }
+    .report-kpi { background: var(--gold-soft); border: 1px solid rgba(198, 156, 59, 0.35); border-radius: var(--radius-sm); padding: clamp(0.4rem, 1.5vw, 0.65rem) clamp(0.45rem, 1.5vw, 0.75rem); }
+    .report-kpi .kpi-label { font-size: clamp(0.62rem, 1.9vw, 0.75rem); }
+    .report-kpi .kpi-value { font-size: clamp(0.85rem, 2.5vw, 1.25rem); }
+
+    .report-table-wrap { display: block !important; width: 100%; overflow: hidden; }
+    .report-cards-mobile { display: none !important; }
+    .report-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(0.56rem, 1.9vw, 0.82rem); }
+    .report-table th { background: #141418; color: #FDE68A; text-align: left; padding: clamp(0.28rem, 1vw, 0.55rem) clamp(0.18rem, 0.8vw, 0.55rem); font-weight: 700; word-wrap: break-word; }
+    .report-table td { border-bottom: 1px solid var(--line); padding: clamp(0.28rem, 1vw, 0.52rem) clamp(0.18rem, 0.8vw, 0.55rem); vertical-align: middle; word-wrap: break-word; }
     .report-table tr:nth-child(even) td { background: #FAFAFB; }
 
-    /* Mobile Report Cards (no horizontal scroll) */
-    .report-cards-mobile { display: none; gap: 0.55rem; }
-    .rep-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.7rem 0.8rem; background: #FAFAFB; display: grid; gap: 0.25rem; font-size: 0.8rem; }
-    .rep-card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
-
-    .st-badge { display: inline-block; padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .st-badge { display: inline-block; padding: 0.1rem 0.38rem; border-radius: 999px; font-size: clamp(0.52rem, 1.7vw, 0.72rem); font-weight: 700; }
     .st-badge.paid { background: rgba(21, 128, 61, 0.14); color: #166534; }
     .st-badge.booked { background: rgba(198, 156, 59, 0.22); color: #7A5810; }
     .st-badge.cancelled { background: rgba(185, 28, 28, 0.14); color: #991B1B; }
@@ -299,9 +299,6 @@
       .topbar-right #openApptBtn, .topbar-right #openPassagerBtn { grid-column: 1 / -1; width: 100%; }
       .row-2, .row-3, .member-grid, .sub-edit-row { grid-template-columns: 1fr; }
       .detail-opt-card { margin-left: 0.5rem; }
-      .report-table-wrap { display: none; }
-      .report-cards-mobile { display: grid; }
-      .report-kpis { grid-template-columns: 1fr; }
     }
 
     @page { size: A4 portrait; margin: 10mm; }
@@ -312,8 +309,10 @@
       .report-bar { display: none !important; }
       .report-scroll { padding: 0 !important; overflow: visible !important; }
       .report-sheet { width: 100% !important; max-width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .report-kpis { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
       .report-table-wrap { display: block !important; overflow: visible !important; }
       .report-cards-mobile { display: none !important; }
+      .report-table { font-size: 11px !important; table-layout: auto !important; }
       .report-table th { background: #141418 !important; color: #FDE68A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .st-badge, .report-kpi { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -322,7 +321,6 @@
 <body>
   <div id="dragGhost" class="drag-ghost"></div>
 
-  <!-- In-App Report Preview Overlay -->
   <div id="reportOverlay" class="report-overlay">
     <div class="report-bar">
       <button type="button" class="btn btn-dark" id="closeReportBtn">← Retour</button>
@@ -341,7 +339,7 @@
       <div class="login-brand">
         <div class="login-badge"><img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" /></div>
         <div>
-          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.7</span></h1>
+          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.8</span></h1>
           <p class="login-sub">Connexion par nom d'utilisateur · Studio OS</p>
         </div>
       </div>
@@ -384,7 +382,7 @@
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" id="mobileBtn">☰</button>
         <h1 class="page-title" id="pageTitle">Agenda</h1>
-        <span class="ver-pill">v1.7</span>
+        <span class="ver-pill">v1.8</span>
       </div>
       <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
@@ -405,7 +403,6 @@
     </main>
   </div>
 
-  <!-- Custom In-App Confirmation Modal -->
   <div id="appConfirmModal" class="backdrop" style="z-index:90;">
     <div class="modal confirm-modal">
       <div class="confirm-icon" id="confirmIcon">✓</div>
@@ -418,7 +415,6 @@
     </div>
   </div>
 
-  <!-- Drawer Détails RDV -->
   <div id="apptDetailModal" class="backdrop">
     <div class="modal modal-drawer">
       <div class="drawer-grid">
@@ -493,7 +489,6 @@
     </div>
   </div>
 
-  <!-- Modal SMS -->
   <div id="messageModal" class="backdrop" style="z-index:85;">
     <div class="modal" style="width:min(100%, 29rem);">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -509,7 +504,6 @@
     </div>
   </div>
 
-  <!-- Modal Historique Client -->
   <div id="clientModal" class="backdrop">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -521,7 +515,6 @@
     </div>
   </div>
 
-  <!-- Modal Passager Rapide -->
   <div id="passagerModal" class="backdrop">
     <form id="passagerForm" class="modal" style="width:min(100%, 30rem);">
       <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:0.98rem;">Nouveau RDV Passager</h3><button type="button" class="icon-btn" id="closePassagerBtn">✕</button></div>
@@ -533,7 +526,6 @@
     </form>
   </div>
 
-  <!-- Modal RDV -->
   <div id="apptModal" class="backdrop">
     <form id="apptForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
@@ -584,7 +576,6 @@
     </form>
   </div>
 
-  <!-- Modal Pack -->
   <div id="packModal" class="backdrop">
     <form id="packForm" class="modal" style="width:min(100%, 32rem);">
       <div style="display:flex; justify-content:space-between; align-items:center;"><h3 id="packModalTitle" style="margin:0; font-size:0.98rem;">Pack de prestations</h3><button type="button" class="icon-btn" id="closePackBtn">✕</button></div>
@@ -605,7 +596,6 @@
     </form>
   </div>
 
-  <!-- Modal Groupe -->
   <div id="groupModal" class="backdrop">
     <form id="groupForm" class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="margin:0; font-size:0.98rem;">Réservation groupe</h3><button type="button" class="icon-btn" id="closeGroupBtn">✕</button></div>
@@ -624,7 +614,6 @@
     </form>
   </div>
 
-  <!-- Modal Catégorie -->
   <div id="catModal" class="backdrop">
     <form id="catForm" class="modal" style="width:min(100%, 26rem);">
       <h3 id="catModalTitle" style="margin:0; font-size:0.98rem;">Catégorie</h3>
@@ -634,7 +623,6 @@
     </form>
   </div>
 
-  <!-- Modal Collaboratrice -->
   <div id="staffModal" class="backdrop">
     <form id="staffForm" class="modal">
       <h3 style="margin:0; font-size:0.98rem;">Collaboratrice & accès</h3>
@@ -653,7 +641,6 @@
     </form>
   </div>
 
-  <!-- Modal Prestation -->
   <div id="srvModal" class="backdrop">
     <form id="srvForm" class="modal">
       <h3 style="margin:0; font-size:0.98rem;">Prestation</h3>
@@ -741,7 +728,6 @@
 
     function saveAuthConfig() { localStorage.setItem("ms_auth_config", JSON.stringify(authConfig)); }
     function isAdmin() { return sessionUser?.role === "admin"; }
-
     function forceLogoutInactive(msg = "Votre compte est désactivé.") { sessionUser = null; localStorage.removeItem("ms_session"); document.getElementById("loginErr").textContent = msg; applyRolePermissions(); }
 
     function applyRolePermissions() {
@@ -865,17 +851,15 @@
     function buildPassagerChoiceHtml() { const srvOpts = servicesList.map(s => `<option value="srv:${s.id}">${s.name} (${formatDT(s.price)})</option>`).join(""); const packOpts = packsList.map(p => `<option value="pack:${p.id}">🎁 Pack: ${p.name} (${formatDT(p.price)})</option>`).join(""); return `<option value="" selected disabled>Choisir prestation ou pack</option>` + (packOpts ? `<optgroup label="Packs">${packOpts}</optgroup>` : "") + `<optgroup label="Prestations">${srvOpts}</optgroup>`; }
     function buildStaffOptionsHtml(selectedId = "") { const active = staffList.filter(s => s.is_active !== false); return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join(""); }
 
-    // Drag & Drop
     const dragGhost = document.getElementById("dragGhost");
     function cancelDrag() { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding, .appt.dragging").forEach(el => el.classList.remove("holding", "dragging")); document.querySelectorAll(".staff-col.drop-target").forEach(el => el.classList.remove("drop-target")); document.querySelectorAll(".drop-preview").forEach(el => { el.style.display = "none"; }); dragGhost.style.display = "none"; document.body.classList.remove("dragging-appt"); dragState = null; }
-    function activateDrag(apptId, clientX, clientY, cardEl) { const a = allAppointmentsList.find(x => x.id === apptId); if (!a || (!isAdmin() && a.status === "completed")) return; const srvs = a.multiServices || [], dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60; const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager"; cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging"); document.body.classList.add("dragging-appt"); try { navigator.vibrate?.(30); } catch {} dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null }; dragGhost.style.display = "grid"; dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`; updateDragPosition(clientX, clientY); }
+    function activateDrag(apptId, clientX, clientY, cardEl) { const a = allAppointmentsList.find(x => x.id === apptId); if (!a || (!isAdmin() && a.status === "completed")) return; const srvs = a.multiServices || [], dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60, displayName = a.memberDisplayName || a.clients?.full_name || "Client passager"; cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging"); document.body.classList.add("dragging-appt"); try { navigator.vibrate?.(30); } catch {} dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null }; dragGhost.style.display = "grid"; dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`; updateDragPosition(clientX, clientY); }
     function updateDragPosition(clientX, clientY) { if (!dragState) return; dragGhost.style.left = `${Math.min(window.innerWidth - 170, Math.max(8, clientX + 12))}px`; dragGhost.style.top = `${Math.max(8, clientY - 22)}px`; const { pxPerMin } = getCalMetrics(), cols = [...document.querySelectorAll(".staff-col")]; let matchedCol = null; for (const col of cols) { const r = col.getBoundingClientRect(); if (clientX >= r.left && clientX <= r.right) { matchedCol = col; break; } } cols.forEach(c => { c.classList.remove("drop-target"); const p = c.querySelector(".drop-preview"); if (p) p.style.display = "none"; }); if (!matchedCol) return; matchedCol.classList.add("drop-target"); const r = matchedCol.getBoundingClientRect(), rawMins = START_HOUR * 60 + Math.max(0, clientY - r.top) / pxPerMin, snappedMins = Math.min(END_HOUR * 60 - 30, Math.max(START_HOUR * 60, Math.round(rawMins / 15) * 15)), hh = String(Math.floor(snappedMins / 60)).padStart(2, "0"), mm = String(snappedMins % 60).padStart(2, "0"); dragState.targetStaffId = matchedCol.dataset.staffId; dragState.targetMins = snappedMins; const prev = matchedCol.querySelector(".drop-preview"); if (prev) { prev.style.display = "block"; prev.style.top = `${(snappedMins - START_HOUR * 60) * pxPerMin}px`; prev.style.height = `${Math.max(dragState.dur * pxPerMin, 30)}px`; prev.innerHTML = `<span class="drop-preview-label">${hh}:${mm}</span>`; } dragGhost.innerHTML = `<span>${dragState.displayName}</span><span style="font-size:0.72rem; color:#7A5810;">${hh}:${mm}</span>`; }
     async function commitDragDrop() { if (!dragState) return; const { appt: a, targetStaffId, targetMins, displayName } = dragState; cancelDrag(); suppressNextClick = true; setTimeout(() => { suppressNextClick = false; }, 260); if (!targetStaffId || targetMins == null) return; const newDate = new Date(`${datePicker.value}T00:00:00`); newDate.setHours(Math.floor(targetMins / 60), targetMins % 60, 0, 0); const oldDate = new Date(a.start_at); if (targetStaffId === a.staff_id && oldDate.getHours() === newDate.getHours() && oldDate.getMinutes() === newDate.getMinutes()) return; const staffObj = staffList.find(s => s.id === targetStaffId), timeLabel = newDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); const ok = await showAppConfirm({ title: "Confirmer le déplacement", message: `Déplacer ${displayName} vers ${staffObj?.name || "la collaboratrice"} à ${timeLabel} ?`, okLabel: "OK, confirmer" }); if (!ok) { if (pendingRealtimeReload) { pendingRealtimeReload = false; loadData(); } return; } const durMs = Math.max(15, (new Date(a.end_at).getTime() - oldDate.getTime()) || (a.services?.duration_minutes || 60) * 60000); const { error } = await sb.from("appointments").update({ staff_id: targetStaffId, start_at: newDate.toISOString(), end_at: new Date(newDate.getTime() + durMs).toISOString() }).eq("id", a.id); if (error) return alert(error.message); pendingRealtimeReload = false; loadData(); }
     window.addEventListener("pointermove", (e) => { if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 10) { if (holdOrigin.pointerType === "mouse") { const id = holdOrigin.apptId, el = holdOrigin.cardEl; clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; activateDrag(id, e.clientX, e.clientY, el); return; } clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); } if (dragState) { e.preventDefault(); updateDragPosition(e.clientX, e.clientY); } }, { passive: false });
     window.addEventListener("pointerup", () => { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); if (dragState) commitDragDrop(); });
     window.addEventListener("pointercancel", cancelDrag);
 
-    // Packs CRUD
     const packModal = document.getElementById("packModal"); document.getElementById("closePackBtn").onclick = () => closeBackdrop(packModal); document.getElementById("closePackCancelBtn").onclick = () => closeBackdrop(packModal);
     function renderPacks() { const el = document.getElementById("view-packs"); el.innerHTML = `<div class="filter-bar"><button type="button" class="btn btn-primary" onclick="openEditPack()">+ Nouveau pack</button></div><div class="grid-cards">` + (packsList.map(p => { const names = (p.serviceIds || []).map(id => servicesList.find(s => s.id === id)?.name).filter(Boolean).join(" + "); return `<div class="card" style="cursor:pointer;" onclick="openEditPack('${p.id}')"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;"><strong>🎁 ${p.name}</strong><strong style="color:var(--brand);">${formatDT(p.price)}</strong></div><div style="font-size:0.78rem; color:var(--muted);">${names || "Prestations"} · ${p.duration || 60} min</div></div>`; }).join("") || `<div class="card">Aucun pack créé.</div>`) + `</div>`; }
     window.openEditPack = (id = "") => { const p = packsList.find(x => x.id === id); document.getElementById("packId").value = id; document.getElementById("packModalTitle").textContent = id ? "Modifier le pack" : "Nouveau pack"; document.getElementById("packName").value = p?.name || ""; document.getElementById("packPrice").value = p ? formatNum(p.price) : "80"; document.getElementById("packDuration").value = p?.duration ?? 120; const selected = new Set(p?.serviceIds || []); document.getElementById("packServicesChecks").innerHTML = servicesList.map(s => `<label class="check-pill"><input type="checkbox" class="pack-srv-chk" value="${s.id}" ${selected.has(s.id) ? "checked" : ""} style="width:auto;" />${s.name}</label>`).join("") || `<span style="font-size:0.78rem; color:var(--muted);">Ajoutez des prestations d'abord</span>`; document.getElementById("deletePackBtn").style.display = id ? "inline-flex" : "none"; openBackdrop(packModal); };
@@ -1023,19 +1007,12 @@
       const total = rows.reduce((s, a) => s + Number(a.price || 0), 0);
       const paidTotal = rows.filter(a => a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0);
       const staffName = dashStaffFilter === "all" ? "Toute l'équipe" : (staffList.find(s => s.id === dashStaffFilter)?.name || "");
-
       const rowsHtml = rows.map(a => {
         const d = new Date(a.start_at), stCls = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "cancelled" : "booked"), stLbl = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"), cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
         return `<tr><td>${getLocalDateStr(d)}</td><td>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td><td><strong>${a.staff?.name || ""}</strong></td><td>${cl}</td><td>${getApptServiceLabel(a)}</td><td><span class="st-badge ${stCls}">${stLbl}</span></td><td><strong>${formatDT(a.price)}</strong></td></tr>`;
       }).join("");
-
-      const cardsHtml = rows.map(a => {
-        const d = new Date(a.start_at), stCls = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "cancelled" : "booked"), stLbl = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"), cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
-        return `<div class="rep-card"><div class="rep-card-top"><strong>${cl}</strong><span class="st-badge ${stCls}">${stLbl}</span></div><div style="color:var(--brand); font-weight:700;">${a.staff?.name || ""} · ${formatDT(a.price)}</div><div>${getApptServiceLabel(a)}</div><div style="color:var(--muted); font-size:0.74rem;">${getLocalDateStr(d)} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div>`;
-      }).join("");
-
       reportSheet.classList.remove("bw");
-      reportSheet.innerHTML = `<div class="report-header"><div><h2 style="margin:0; font-size:1.25rem; letter-spacing:0.05em;">MAISON SORELLE — RAPPORT</h2><div style="font-size:0.8rem; color:var(--muted); margin-top:0.2rem;">Période : ${period} · Date : ${baseDate} · Équipe : ${staffName} · Prestation : ${dashServiceFilter}</div></div><span class="ver-pill">Studio OS v1.7</span></div><div class="report-kpis"><div class="report-kpi"><div class="kpi-label">Lignes</div><div class="kpi-value">${rows.length}</div></div><div class="report-kpi"><div class="kpi-label">Payé</div><div class="kpi-value">${formatDT(paidTotal)}</div></div><div class="report-kpi"><div class="kpi-label">Total rapport</div><div class="kpi-value">${formatDT(total)}</div></div></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="7">Aucune ligne</td></tr>`}</tbody></table></div><div class="report-cards-mobile">${cardsHtml || `<div class="rep-card">Aucune ligne</div>`}</div>`;
+      reportSheet.innerHTML = `<div class="report-header"><div><h2 style="margin:0; font-size:1.15rem; letter-spacing:0.05em;">MAISON SORELLE — RAPPORT</h2><div style="font-size:0.78rem; color:var(--muted); margin-top:0.2rem;">Période : ${period} · Date : ${baseDate} · Équipe : ${staffName} · Prestation : ${dashServiceFilter}</div></div><span class="ver-pill">Studio OS v1.8</span></div><div class="report-kpis"><div class="report-kpi"><div class="kpi-label">Lignes</div><div class="kpi-value">${rows.length}</div></div><div class="report-kpi"><div class="kpi-label">Payé</div><div class="kpi-value">${formatDT(paidTotal)}</div></div><div class="report-kpi"><div class="kpi-label">Total rapport</div><div class="kpi-value">${formatDT(total)}</div></div></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="7">Aucune ligne</td></tr>`}</tbody></table></div>`;
       reportOverlay.classList.add("open"); syncBodyScrollLock();
     };
 
