@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maison Sorelle — Studio OS</title>
+  <title>Maison Sorelle — Studio OS v1.2</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -43,7 +43,13 @@
     }
 
     body { display: flex; font-size: clamp(0.875rem, 0.35vw + 0.8rem, 1rem); }
-    body.modal-open { overflow: hidden; touch-action: none; }
+    body.modal-open, body.dragging-appt { overflow: hidden; touch-action: none; }
+
+    .ver-pill {
+      display: inline-flex; align-items: center; padding: 0.15rem 0.5rem;
+      border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      background: var(--gold-soft); color: #7A5810; border: 1px solid rgba(198, 156, 59, 0.55);
+    }
 
     .login-screen {
       position: fixed; inset: 0; z-index: 120;
@@ -60,7 +66,7 @@
     }
     .login-brand { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
     .login-badge { width: clamp(3rem, 12vw, 3.5rem); aspect-ratio: 1; border-radius: var(--radius-md); background: var(--surface); border: 1.5px solid var(--gold); display: grid; place-items: center; flex-shrink: 0; overflow: hidden; padding: 0.125rem; }
-    .login-title { margin: 0; font-size: clamp(1rem, 3.2vw, 1.2rem); font-weight: 700; letter-spacing: 0.04em; }
+    .login-title { margin: 0; font-size: clamp(1rem, 3.2vw, 1.2rem); font-weight: 700; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
     .login-sub { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--muted); }
     .login-field { display: grid; gap: 0.35rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
     .login-err { color: var(--danger); font-size: 0.8rem; font-weight: 600; min-height: 1.1rem; }
@@ -96,7 +102,7 @@
 
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar { min-height: 3.85rem; background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: var(--space-xs) var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
-    .topbar-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex-wrap: wrap; }
     .page-title { font-size: clamp(0.95rem, 1.4vw, 1.06rem); font-weight: 700; margin: 0; white-space: nowrap; }
     .topbar-right { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 
@@ -127,37 +133,17 @@
     .cal-cell { padding: 0.55rem 0.6rem; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .staff-dot { width: 0.48rem; height: 0.48rem; border-radius: 50%; flex-shrink: 0; }
     .staff-col { position: relative; border-right: 1px solid var(--line); cursor: crosshair; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour-h, 64px) - 1px), #ECEEF2 var(--hour-h, 64px)); }
-    .staff-col.drop-target { background-color: rgba(198, 156, 59, 0.08); }
+    .staff-col.drop-target { background-color: rgba(198, 156, 59, 0.1); }
     .hour-slot { padding: 0.25rem 0.35rem; font-size: 0.72rem; font-weight: 700; color: #374151; border-bottom: 1px solid #ECEEF2; text-align: center; }
 
     .appt {
-      position: absolute;
-      border-radius: var(--radius-sm);
-      padding: 0.38rem 0.5rem;
-      color: #0F172A;
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.28;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.1);
-      overflow: hidden;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      border: 1.5px solid rgba(15, 23, 42, 0.22);
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-x pan-y;
+      position: absolute; border-radius: var(--radius-sm); padding: 0.38rem 0.5rem; color: #0F172A; font-size: 0.78rem; font-weight: 700; line-height: 1.28; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.1); overflow: hidden; z-index: 2; display: flex; flex-direction: column; gap: 0.15rem;
+      border: 1.5px solid rgba(15, 23, 42, 0.22); user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .appt.holding {
-      outline: 2px dashed var(--gold);
-      transform: scale(1.015);
-    }
-    .appt.dragging {
-      opacity: 0.45;
-      touch-action: none;
-    }
+    .appt.holding { outline: 2.5px dashed var(--gold); transform: scale(1.015); }
+    .appt.dragging { opacity: 0.35; pointer-events: none; }
     .appt.done { border-color: rgba(21, 128, 61, 0.65); }
     .appt.cancelled { opacity: 0.62; }
     .appt.cancelled .appt-title, .appt.cancelled .appt-sub { text-decoration: line-through; }
@@ -171,21 +157,7 @@
     .appt-sub { font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.73rem; }
     .appt-opt { font-size: 0.69rem; font-weight: 700; color: #1F2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .drag-ghost {
-      position: fixed;
-      pointer-events: none;
-      z-index: 140;
-      border-radius: var(--radius-sm);
-      padding: 0.45rem 0.65rem;
-      background: var(--surface);
-      border: 2px solid var(--gold);
-      box-shadow: 0 18px 36px rgba(20, 20, 24, 0.24);
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--ink);
-      display: none;
-      gap: 0.2rem;
-    }
+    .drag-ghost { position: fixed; pointer-events: none; z-index: 140; border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; background: var(--surface); border: 2px solid var(--gold); box-shadow: 0 18px 36px rgba(20, 20, 24, 0.24); font-size: 0.78rem; font-weight: 800; color: var(--ink); display: none; gap: 0.2rem; }
     .drop-preview { position: absolute; left: 0.2rem; right: 0.2rem; border: 2px dashed var(--gold); background: rgba(198, 156, 59, 0.18); border-radius: var(--radius-sm); z-index: 12; pointer-events: none; display: none; }
     .drop-preview-label { position: absolute; top: 0.15rem; left: 0.35rem; font-size: 0.68rem; font-weight: 800; color: #7A5810; background: rgba(255, 255, 255, 0.92); padding: 0.05rem 0.35rem; border-radius: 0.3rem; }
 
@@ -307,7 +279,7 @@
       <div class="login-brand">
         <div class="login-badge"><img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" /></div>
         <div>
-          <h1 class="login-title">MAISON SORELLE</h1>
+          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.2</span></h1>
           <p class="login-sub">Connexion par nom d'utilisateur · Studio OS</p>
         </div>
       </div>
@@ -350,6 +322,7 @@
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" id="mobileBtn">☰</button>
         <h1 class="page-title" id="pageTitle">Agenda</h1>
+        <span class="ver-pill">v1.2</span>
       </div>
       <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
@@ -660,17 +633,8 @@
     ];
 
     const START_HOUR = 8, END_HOUR = 21;
-    function getLocalDateStr(dt = new Date()) {
-      const y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, "0"), d = String(dt.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-    function getCalMetrics() {
-      const w = window.innerWidth;
-      if (w < 420) return { pxPerMin: 0.98, timeW: 48, colMin: 136 };
-      if (w < 768) return { pxPerMin: 1.04, timeW: 54, colMin: 152 };
-      if (w < 1100) return { pxPerMin: 1.12, timeW: 64, colMin: 185 };
-      return { pxPerMin: 1.18, timeW: 72, colMin: 215 };
-    }
+    function getLocalDateStr(dt = new Date()) { const y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, "0"), d = String(dt.getDate()).padStart(2, "0"); return `${y}-${m}-${d}`; }
+    function getCalMetrics() { const w = window.innerWidth; if (w < 420) return { pxPerMin: 0.98, timeW: 48, colMin: 136 }; if (w < 768) return { pxPerMin: 1.04, timeW: 54, colMin: 152 }; if (w < 1100) return { pxPerMin: 1.12, timeW: 64, colMin: 185 }; return { pxPerMin: 1.18, timeW: 72, colMin: 215 }; }
 
     let currentView = "calendar", staffList = [], servicesList = [], appointmentsList = [], allAppointmentsList = [], clientsList = [];
     let packsList = JSON.parse(localStorage.getItem("ms_packs") || "[]");
@@ -691,25 +655,15 @@
 
     function savePacks() { localStorage.setItem("ms_packs", JSON.stringify(packsList)); }
 
-    // Double-click / Double-tap confirmation modal (Annuler left, OK right)
     function showAppConfirm({ title, message, okLabel = "OK, confirmer", danger = false }) {
       return new Promise((resolve) => {
         const bd = document.getElementById("appConfirmModal"), icon = document.getElementById("confirmIcon"), okBtn = document.getElementById("confirmOkBtn"), cancelBtn = document.getElementById("confirmCancelBtn");
         document.getElementById("confirmTitle").textContent = title; document.getElementById("confirmMessage").textContent = message;
         icon.textContent = danger ? "!" : "✓"; icon.className = danger ? "confirm-icon warn" : "confirm-icon";
         okBtn.textContent = okLabel; okBtn.className = danger ? "btn btn-danger" : "btn btn-save";
-
         let lastTapOk = 0, lastTapCancel = 0, settled = false;
-        const finish = (val) => {
-          if (settled) return;
-          settled = true;
-          closeBackdrop(bd);
-          okBtn.ondblclick = null; cancelBtn.ondblclick = null;
-          okBtn.onclick = null; cancelBtn.onclick = null;
-          resolve(val);
-        };
-        okBtn.ondblclick = () => finish(true);
-        cancelBtn.ondblclick = () => finish(false);
+        const finish = (val) => { if (settled) return; settled = true; closeBackdrop(bd); okBtn.ondblclick = null; cancelBtn.ondblclick = null; okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
+        okBtn.ondblclick = () => finish(true); cancelBtn.ondblclick = () => finish(false);
         okBtn.onclick = () => { const now = Date.now(); if (now - lastTapOk < 420) finish(true); lastTapOk = now; };
         cancelBtn.onclick = () => { const now = Date.now(); if (now - lastTapCancel < 420) finish(false); lastTapCancel = now; };
         openBackdrop(bd);
@@ -837,107 +791,73 @@
     function buildPassagerChoiceHtml() { const srvOpts = servicesList.map(s => `<option value="srv:${s.id}">${s.name} (${s.price} DT)</option>`).join(""); const packOpts = packsList.map(p => `<option value="pack:${p.id}">🎁 Pack: ${p.name} (${p.price} DT)</option>`).join(""); return `<option value="" selected disabled>Choisir prestation ou pack</option>` + (packOpts ? `<optgroup label="Packs">${packOpts}</optgroup>` : "") + `<optgroup label="Prestations">${srvOpts}</optgroup>`; }
     function buildStaffOptionsHtml(selectedId = "") { const active = staffList.filter(s => s.is_active !== false); return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join(""); }
 
-    // Long-press drag on entire appointment card (3s)
+    // 3s hold on entire card (no handle)
     const dragGhost = document.getElementById("dragGhost");
-
     function cancelDrag() {
       clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
       document.querySelectorAll(".appt.holding, .appt.dragging").forEach(el => el.classList.remove("holding", "dragging"));
       document.querySelectorAll(".staff-col.drop-target").forEach(el => el.classList.remove("drop-target"));
       document.querySelectorAll(".drop-preview").forEach(el => { el.style.display = "none"; });
       dragGhost.style.display = "none";
+      document.body.classList.remove("dragging-appt");
       dragState = null;
     }
-
     function activateDrag(apptId, clientX, clientY, cardEl) {
       const a = allAppointmentsList.find(x => x.id === apptId);
       if (!a || (!isAdmin() && a.status === "completed")) return;
-      const srvs = a.multiServices || [];
-      const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
+      const srvs = a.multiServices || [], dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
       const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager";
-      cardEl?.classList.remove("holding");
-      cardEl?.classList.add("dragging");
+      cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging");
+      document.body.classList.add("dragging-appt");
       try { navigator.vibrate?.(35); } catch {}
       dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null };
       dragGhost.style.display = "grid";
       dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`;
       updateDragPosition(clientX, clientY);
     }
-
     function updateDragPosition(clientX, clientY) {
       if (!dragState) return;
       dragGhost.style.left = `${Math.min(window.innerWidth - 170, Math.max(8, clientX + 12))}px`;
       dragGhost.style.top = `${Math.max(8, clientY - 22)}px`;
-      const { pxPerMin } = getCalMetrics();
-      const cols = [...document.querySelectorAll(".staff-col")];
+      const { pxPerMin } = getCalMetrics(), cols = [...document.querySelectorAll(".staff-col")];
       let matchedCol = null;
       for (const col of cols) { const r = col.getBoundingClientRect(); if (clientX >= r.left && clientX <= r.right) { matchedCol = col; break; } }
       cols.forEach(c => { c.classList.remove("drop-target"); const p = c.querySelector(".drop-preview"); if (p) p.style.display = "none"; });
       if (!matchedCol) return;
       matchedCol.classList.add("drop-target");
-      const r = matchedCol.getBoundingClientRect();
-      const rawMins = START_HOUR * 60 + Math.max(0, clientY - r.top) / pxPerMin;
+      const r = matchedCol.getBoundingClientRect(), rawMins = START_HOUR * 60 + Math.max(0, clientY - r.top) / pxPerMin;
       const snappedMins = Math.min(END_HOUR * 60 - 30, Math.max(START_HOUR * 60, Math.round(rawMins / 15) * 15));
       const hh = String(Math.floor(snappedMins / 60)).padStart(2, "0"), mm = String(snappedMins % 60).padStart(2, "0");
-      dragState.targetStaffId = matchedCol.dataset.staffId;
-      dragState.targetMins = snappedMins;
+      dragState.targetStaffId = matchedCol.dataset.staffId; dragState.targetMins = snappedMins;
       const prev = matchedCol.querySelector(".drop-preview");
-      if (prev) {
-        prev.style.display = "block";
-        prev.style.top = `${(snappedMins - START_HOUR * 60) * pxPerMin}px`;
-        prev.style.height = `${Math.max(dragState.dur * pxPerMin, 30)}px`;
-        prev.innerHTML = `<span class="drop-preview-label">${hh}:${mm}</span>`;
-      }
+      if (prev) { prev.style.display = "block"; prev.style.top = `${(snappedMins - START_HOUR * 60) * pxPerMin}px`; prev.style.height = `${Math.max(dragState.dur * pxPerMin, 30)}px`; prev.innerHTML = `<span class="drop-preview-label">${hh}:${mm}</span>`; }
       dragGhost.innerHTML = `<span>${dragState.displayName}</span><span style="font-size:0.72rem; color:#7A5810;">${hh}:${mm}</span>`;
     }
-
     async function commitDragDrop() {
       if (!dragState) return;
       const { appt: a, targetStaffId, targetMins, displayName } = dragState;
-      cancelDrag();
-      suppressNextClick = true;
-      setTimeout(() => { suppressNextClick = false; }, 250);
+      cancelDrag(); suppressNextClick = true; setTimeout(() => { suppressNextClick = false; }, 260);
       if (!targetStaffId || targetMins == null) return;
-      const newDate = new Date(`${datePicker.value}T00:00:00`);
-      newDate.setHours(Math.floor(targetMins / 60), targetMins % 60, 0, 0);
+      const newDate = new Date(`${datePicker.value}T00:00:00`); newDate.setHours(Math.floor(targetMins / 60), targetMins % 60, 0, 0);
       const oldDate = new Date(a.start_at);
       if (targetStaffId === a.staff_id && oldDate.getHours() === newDate.getHours() && oldDate.getMinutes() === newDate.getMinutes()) return;
-
-      const staffObj = staffList.find(s => s.id === targetStaffId);
-      const timeLabel = newDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      const ok = await showAppConfirm({
-        title: "Confirmer le déplacement",
-        message: `Déplacer ${displayName} vers ${staffObj?.name || "la collaboratrice"} à ${timeLabel} ?`,
-        okLabel: "OK, confirmer"
-      });
+      const staffObj = staffList.find(s => s.id === targetStaffId), timeLabel = newDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const ok = await showAppConfirm({ title: "Confirmer le déplacement", message: `Déplacer ${displayName} vers ${staffObj?.name || "la collaboratrice"} à ${timeLabel} ?`, okLabel: "OK, confirmer" });
       if (!ok) { if (pendingRealtimeReload) { pendingRealtimeReload = false; loadData(); } return; }
-
       const durMs = Math.max(15, (new Date(a.end_at).getTime() - oldDate.getTime()) || (a.services?.duration_minutes || 60) * 60000);
-      const endDate = new Date(newDate.getTime() + durMs);
-      const { error } = await sb.from("appointments").update({ staff_id: targetStaffId, start_at: newDate.toISOString(), end_at: endDate.toISOString() }).eq("id", a.id);
+      const { error } = await sb.from("appointments").update({ staff_id: targetStaffId, start_at: newDate.toISOString(), end_at: new Date(newDate.getTime() + durMs).toISOString() }).eq("id", a.id);
       if (error) return alert(error.message);
       pendingRealtimeReload = false; loadData();
     }
-
     window.addEventListener("pointermove", (e) => {
-      if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 12) {
-        clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
-        document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
-      }
+      if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 12) { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); }
       if (dragState) { e.preventDefault(); updateDragPosition(e.clientX, e.clientY); }
     }, { passive: false });
-
-    window.addEventListener("pointerup", () => {
-      clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
-      document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
-      if (dragState) commitDragDrop();
-    });
+    window.addEventListener("pointerup", () => { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); if (dragState) commitDragDrop(); });
     window.addEventListener("pointercancel", cancelDrag);
 
     // Packs CRUD
-    const packModal = document.getElementById("packModal");
-    document.getElementById("closePackBtn").onclick = () => closeBackdrop(packModal);
-    document.getElementById("closePackCancelBtn").onclick = () => closeBackdrop(packModal);
+    const packModal = document.getElementById("packModal"); document.getElementById("closePackBtn").onclick = () => closeBackdrop(packModal); document.getElementById("closePackCancelBtn").onclick = () => closeBackdrop(packModal);
     function renderPacks() { const el = document.getElementById("view-packs"); el.innerHTML = `<div class="filter-bar"><button type="button" class="btn btn-primary" onclick="openEditPack()">+ Nouveau pack</button></div><div class="grid-cards">` + (packsList.map(p => { const names = (p.serviceIds || []).map(id => servicesList.find(s => s.id === id)?.name).filter(Boolean).join(" + "); return `<div class="card" style="cursor:pointer;" onclick="openEditPack('${p.id}')"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;"><strong>🎁 ${p.name}</strong><strong style="color:var(--brand);">${Number(p.price || 0).toFixed(1)} DT</strong></div><div style="font-size:0.78rem; color:var(--muted);">${names || "Prestations"} · ${p.duration || 60} min</div></div>`; }).join("") || `<div class="card">Aucun pack créé.</div>`) + `</div>`; }
     window.openEditPack = (id = "") => { const p = packsList.find(x => x.id === id); document.getElementById("packId").value = id; document.getElementById("packModalTitle").textContent = id ? "Modifier le pack" : "Nouveau pack"; document.getElementById("packName").value = p?.name || ""; document.getElementById("packPrice").value = p?.price ?? 80; document.getElementById("packDuration").value = p?.duration ?? 120; const selected = new Set(p?.serviceIds || []); document.getElementById("packServicesChecks").innerHTML = servicesList.map(s => `<label class="check-pill"><input type="checkbox" class="pack-srv-chk" value="${s.id}" ${selected.has(s.id) ? "checked" : ""} style="width:auto;" />${s.name}</label>`).join("") || `<span style="font-size:0.78rem; color:var(--muted);">Ajoutez des prestations d'abord</span>`; document.getElementById("deletePackBtn").style.display = id ? "inline-flex" : "none"; openBackdrop(packModal); };
     document.getElementById("deletePackBtn").onclick = async () => { const id = document.getElementById("packId").value; if (!id) return; const ok = await showAppConfirm({ title: "Supprimer le pack", message: "Voulez-vous vraiment supprimer ce pack ?", okLabel: "Supprimer", danger: true }); if (!ok) return; packsList = packsList.filter(x => x.id !== id); savePacks(); closeBackdrop(packModal); renderPacks(); };
@@ -1038,11 +958,10 @@
       }).join("");
       body.innerHTML = `<div>${hours}</div>` + colsHtml;
 
-      // 3s hold on full appointment card to drag
       body.querySelectorAll(".appt").forEach(cardEl => {
         const apptId = cardEl.dataset.apptId;
         cardEl.addEventListener("pointerdown", (e) => {
-          if (e.button !== undefined && e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
           clearTimeout(holdTimer);
           holdOrigin = { x: e.clientX, y: e.clientY };
           cardEl.classList.add("holding");
