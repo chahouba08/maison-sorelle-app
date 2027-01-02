@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maison Sorelle — Studio OS v1.6</title>
+  <title>Maison Sorelle — Studio OS v1.7</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -176,15 +176,11 @@
     .status-pill-active { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; background: rgba(21, 128, 61, 0.12); color: #166534; }
     .status-pill-inactive { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; background: rgba(185, 28, 28, 0.12); color: var(--danger); }
 
-    /* Dashboard v1.6 Mobile-first Grid */
-    .dash-filters {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-      gap: 0.45rem;
-      margin-bottom: var(--space-sm);
-    }
+    .dash-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0.45rem; margin-bottom: var(--space-sm); }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-sm); margin-bottom: var(--space-sm); }
     .kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.75rem 0.9rem; display: grid; gap: 0.15rem; text-align: left; }
+    .kpi-card.paid-tone { background: rgba(21, 128, 61, 0.07); border-color: rgba(21, 128, 61, 0.35); }
+    .kpi-card.gold-tone { background: var(--gold-soft); border-color: rgba(198, 156, 59, 0.45); }
     .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
     .kpi-value { font-size: clamp(1rem, 2.2vw, 1.35rem); font-weight: 800; color: var(--ink); }
     .kpi-sub { font-size: 0.7rem; color: var(--muted); }
@@ -193,11 +189,7 @@
     .focus-summary-card.open { display: grid; }
     .focus-metrics { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
 
-    .selection-bar {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
-      padding: 0.6rem 0.8rem; margin-bottom: var(--space-sm);
-      display: flex; justify-content: space-between; align-items: center; gap: 0.55rem; flex-wrap: wrap;
-    }
+    .selection-bar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.6rem 0.8rem; margin-bottom: var(--space-sm); display: flex; justify-content: space-between; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
 
     .clients-list { display: grid; gap: 0.45rem; }
     .client-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.7rem 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
@@ -237,38 +229,30 @@
     .pack-picker-bar { display: none; gap: 0.4rem; align-items: center; flex-wrap: wrap; padding: 0.45rem; background: var(--surface); border: 1px dashed var(--gold); border-radius: var(--radius-sm); }
     .pack-picker-bar.open { display: flex; }
 
-    /* In-App Report Preview Overlay (easy Back on Mobile) */
-    .report-overlay {
-      position: fixed; inset: 0; z-index: 150;
-      background: #EEF0F3; display: none; flex-direction: column;
-      overflow: hidden;
-    }
+    /* Report Overlay */
+    .report-overlay { position: fixed; inset: 0; z-index: 150; background: #EEF0F3; display: none; flex-direction: column; overflow: hidden; }
     .report-overlay.open { display: flex; }
-    .report-bar {
-      background: var(--surface); border-bottom: 1px solid var(--line);
-      padding: 0.6rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
-    }
+    .report-bar { background: var(--surface); border-bottom: 1px solid var(--line); padding: 0.6rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .report-scroll { flex: 1; overflow: auto; padding: var(--space-md); -webkit-overflow-scrolling: touch; }
-    .report-sheet {
-      width: min(100%, 56rem); margin: 0 auto; background: var(--surface);
-      border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1rem, 3vw, 1.75rem);
-      box-shadow: 0 12px 32px rgba(20, 20, 24, 0.06); display: grid; gap: 1rem;
-    }
+    .report-sheet { width: min(100%, 62rem); margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(0.9rem, 3vw, 1.65rem); box-shadow: 0 12px 32px rgba(20, 20, 24, 0.06); display: grid; gap: 0.95rem; }
     .report-sheet.bw { filter: grayscale(100%); }
-    .report-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-      padding-bottom: 0.85rem; border-bottom: 2px solid var(--gold);
-    }
-    .report-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; }
-    .report-kpi { background: var(--gold-soft); border: 1px solid rgba(198, 156, 59, 0.35); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; }
+    .report-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding-bottom: 0.75rem; border-bottom: 2px solid var(--gold); }
+    .report-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+    .report-kpi { background: var(--gold-soft); border: 1px solid rgba(198, 156, 59, 0.35); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; }
     .report-table-wrap { overflow-x: auto; }
     .report-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .report-table th { background: #141418; color: #FDE68A; text-align: left; padding: 0.6rem 0.65rem; font-weight: 700; white-space: nowrap; }
-    .report-table td { border-bottom: 1px solid var(--line); padding: 0.58rem 0.65rem; vertical-align: middle; }
+    .report-table th { background: #141418; color: #FDE68A; text-align: left; padding: 0.58rem 0.6rem; font-weight: 700; white-space: nowrap; }
+    .report-table td { border-bottom: 1px solid var(--line); padding: 0.55rem 0.6rem; vertical-align: middle; }
     .report-table tr:nth-child(even) td { background: #FAFAFB; }
+
+    /* Mobile Report Cards (no horizontal scroll) */
+    .report-cards-mobile { display: none; gap: 0.55rem; }
+    .rep-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.7rem 0.8rem; background: #FAFAFB; display: grid; gap: 0.25rem; font-size: 0.8rem; }
+    .rep-card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+
     .st-badge { display: inline-block; padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .st-badge.paid { background: rgba(21, 128, 61, 0.14); color: #166534; }
-    .st-badge.booked { background: rgba(198, 156, 59, 0.2); color: #7A5810; }
+    .st-badge.booked { background: rgba(198, 156, 59, 0.22); color: #7A5810; }
     .st-badge.cancelled { background: rgba(185, 28, 28, 0.14); color: #991B1B; }
 
     .backdrop { position: fixed; inset: 0; background: rgba(20, 20, 24, 0.45); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: var(--space-sm); z-index: 60; overflow: hidden; }
@@ -315,15 +299,23 @@
       .topbar-right #openApptBtn, .topbar-right #openPassagerBtn { grid-column: 1 / -1; width: 100%; }
       .row-2, .row-3, .member-grid, .sub-edit-row { grid-template-columns: 1fr; }
       .detail-opt-card { margin-left: 0.5rem; }
+      .report-table-wrap { display: none; }
+      .report-cards-mobile { display: grid; }
+      .report-kpis { grid-template-columns: 1fr; }
     }
 
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
+      html, body { background: #fff !important; width: 100% !important; min-height: auto !important; overflow: visible !important; }
       body > *:not(#reportOverlay) { display: none !important; }
-      #reportOverlay { display: block !important; position: static !important; background: #fff !important; }
+      #reportOverlay { display: block !important; position: static !important; background: #fff !important; width: 100% !important; height: auto !important; overflow: visible !important; }
       .report-bar { display: none !important; }
       .report-scroll { padding: 0 !important; overflow: visible !important; }
-      .report-sheet { border: none !important; box-shadow: none !important; width: 100% !important; padding: 0 !important; }
-      .report-table th { background: #141418 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .report-sheet { width: 100% !important; max-width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .report-table-wrap { display: block !important; overflow: visible !important; }
+      .report-cards-mobile { display: none !important; }
+      .report-table th { background: #141418 !important; color: #FDE68A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .st-badge, .report-kpi { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -349,7 +341,7 @@
       <div class="login-brand">
         <div class="login-badge"><img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" /></div>
         <div>
-          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.6</span></h1>
+          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.7</span></h1>
           <p class="login-sub">Connexion par nom d'utilisateur · Studio OS</p>
         </div>
       </div>
@@ -392,7 +384,7 @@
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" id="mobileBtn">☰</button>
         <h1 class="page-title" id="pageTitle">Agenda</h1>
-        <span class="ver-pill">v1.6</span>
+        <span class="ver-pill">v1.7</span>
       </div>
       <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
@@ -726,10 +718,9 @@
     const datePicker = document.getElementById("datePicker");
     datePicker.value = getLocalDateStr();
 
-    // Report Overlay Controls
     const reportOverlay = document.getElementById("reportOverlay");
     const reportSheet = document.getElementById("reportSheet");
-    document.getElementById("closeReportBtn").onclick = () => { reportOverlay.classList.remove("open"); document.body.classList.remove("modal-open"); };
+    document.getElementById("closeReportBtn").onclick = () => { reportOverlay.classList.remove("open"); syncBodyScrollLock(); };
     document.getElementById("toggleReportBwBtn").onclick = () => reportSheet.classList.toggle("bw");
     document.getElementById("triggerPrintBtn").onclick = () => window.print();
 
@@ -799,7 +790,7 @@
       new ResizeObserver(() => { if (currentView !== "calendar" || dragState) return; clearTimeout(roTimer); roTimer = setTimeout(renderCalendar, 90); }).observe(calShellEl);
     }
     window.addEventListener("resize", () => { if (currentView === "calendar" && !dragState) renderCalendar(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { reportOverlay.classList.remove("open"); cancelDrag(); closeMobileDrawer(); document.querySelectorAll(".backdrop.open").forEach(bd => closeBackdrop(bd)); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { reportOverlay.classList.remove("open"); syncBodyScrollLock(); cancelDrag(); closeMobileDrawer(); document.querySelectorAll(".backdrop.open").forEach(bd => closeBackdrop(bd)); } });
 
     function anyModalOpen() { return [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open")); }
     function syncBodyScrollLock() { document.body.classList.toggle("modal-open", anyModalOpen() || reportOverlay.classList.contains("open")); }
@@ -877,7 +868,7 @@
     // Drag & Drop
     const dragGhost = document.getElementById("dragGhost");
     function cancelDrag() { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding, .appt.dragging").forEach(el => el.classList.remove("holding", "dragging")); document.querySelectorAll(".staff-col.drop-target").forEach(el => el.classList.remove("drop-target")); document.querySelectorAll(".drop-preview").forEach(el => { el.style.display = "none"; }); dragGhost.style.display = "none"; document.body.classList.remove("dragging-appt"); dragState = null; }
-    function activateDrag(apptId, clientX, clientY, cardEl) { const a = allAppointmentsList.find(x => x.id === apptId); if (!a || (!isAdmin() && a.status === "completed")) return; const srvs = a.multiServices || [], dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60, displayName = a.memberDisplayName || a.clients?.full_name || "Client passager"; cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging"); document.body.classList.add("dragging-appt"); try { navigator.vibrate?.(30); } catch {} dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null }; dragGhost.style.display = "grid"; dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`; updateDragPosition(clientX, clientY); }
+    function activateDrag(apptId, clientX, clientY, cardEl) { const a = allAppointmentsList.find(x => x.id === apptId); if (!a || (!isAdmin() && a.status === "completed")) return; const srvs = a.multiServices || [], dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60; const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager"; cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging"); document.body.classList.add("dragging-appt"); try { navigator.vibrate?.(30); } catch {} dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null }; dragGhost.style.display = "grid"; dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`; updateDragPosition(clientX, clientY); }
     function updateDragPosition(clientX, clientY) { if (!dragState) return; dragGhost.style.left = `${Math.min(window.innerWidth - 170, Math.max(8, clientX + 12))}px`; dragGhost.style.top = `${Math.max(8, clientY - 22)}px`; const { pxPerMin } = getCalMetrics(), cols = [...document.querySelectorAll(".staff-col")]; let matchedCol = null; for (const col of cols) { const r = col.getBoundingClientRect(); if (clientX >= r.left && clientX <= r.right) { matchedCol = col; break; } } cols.forEach(c => { c.classList.remove("drop-target"); const p = c.querySelector(".drop-preview"); if (p) p.style.display = "none"; }); if (!matchedCol) return; matchedCol.classList.add("drop-target"); const r = matchedCol.getBoundingClientRect(), rawMins = START_HOUR * 60 + Math.max(0, clientY - r.top) / pxPerMin, snappedMins = Math.min(END_HOUR * 60 - 30, Math.max(START_HOUR * 60, Math.round(rawMins / 15) * 15)), hh = String(Math.floor(snappedMins / 60)).padStart(2, "0"), mm = String(snappedMins % 60).padStart(2, "0"); dragState.targetStaffId = matchedCol.dataset.staffId; dragState.targetMins = snappedMins; const prev = matchedCol.querySelector(".drop-preview"); if (prev) { prev.style.display = "block"; prev.style.top = `${(snappedMins - START_HOUR * 60) * pxPerMin}px`; prev.style.height = `${Math.max(dragState.dur * pxPerMin, 30)}px`; prev.innerHTML = `<span class="drop-preview-label">${hh}:${mm}</span>`; } dragGhost.innerHTML = `<span>${dragState.displayName}</span><span style="font-size:0.72rem; color:#7A5810;">${hh}:${mm}</span>`; }
     async function commitDragDrop() { if (!dragState) return; const { appt: a, targetStaffId, targetMins, displayName } = dragState; cancelDrag(); suppressNextClick = true; setTimeout(() => { suppressNextClick = false; }, 260); if (!targetStaffId || targetMins == null) return; const newDate = new Date(`${datePicker.value}T00:00:00`); newDate.setHours(Math.floor(targetMins / 60), targetMins % 60, 0, 0); const oldDate = new Date(a.start_at); if (targetStaffId === a.staff_id && oldDate.getHours() === newDate.getHours() && oldDate.getMinutes() === newDate.getMinutes()) return; const staffObj = staffList.find(s => s.id === targetStaffId), timeLabel = newDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); const ok = await showAppConfirm({ title: "Confirmer le déplacement", message: `Déplacer ${displayName} vers ${staffObj?.name || "la collaboratrice"} à ${timeLabel} ?`, okLabel: "OK, confirmer" }); if (!ok) { if (pendingRealtimeReload) { pendingRealtimeReload = false; loadData(); } return; } const durMs = Math.max(15, (new Date(a.end_at).getTime() - oldDate.getTime()) || (a.services?.duration_minutes || 60) * 60000); const { error } = await sb.from("appointments").update({ staff_id: targetStaffId, start_at: newDate.toISOString(), end_at: new Date(newDate.getTime() + durMs).toISOString() }).eq("id", a.id); if (error) return alert(error.message); pendingRealtimeReload = false; loadData(); }
     window.addEventListener("pointermove", (e) => { if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 10) { if (holdOrigin.pointerType === "mouse") { const id = holdOrigin.apptId, el = holdOrigin.cardEl; clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; activateDrag(id, e.clientX, e.clientY, el); return; } clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); } if (dragState) { e.preventDefault(); updateDragPosition(e.clientX, e.clientY); } }, { passive: false });
@@ -992,12 +983,7 @@
 
     window.openSlotAppt = (staffId, e) => { if (dragState) return; const rect = e.currentTarget.getBoundingClientRect(), totalMins = START_HOUR * 60 + Math.floor(Math.max(0, e.clientY - rect.top) / getCalMetrics().pxPerMin / 30) * 30; openNewAppt({ staffId, date: datePicker.value, time: `${String(Math.min(20, Math.floor(totalMins / 60))).padStart(2, "0")}:${String(totalMins % 60).padStart(2, "0")}` }); };
 
-    function renderTeam() {
-      const el = document.getElementById("view-team");
-      el.innerHTML = `<div class="filter-bar"><button type="button" class="btn btn-primary" onclick="openEditStaff()">+ Ajouter une collaboratrice</button></div><div class="grid-cards">` +
-        staffList.map(s => { const isAct = s.is_active !== false, visCount = (authConfig.staffAccounts?.[s.id]?.visibleStaffIds || []).length; return `<div class="team-card" onclick="openEditStaff('${s.id}')"><div class="team-top"><div class="team-avatar">${(s.name || "MS").slice(0, 2).toUpperCase()}</div><div style="min-width:0; flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;"><strong>${s.name}</strong><span class="${isAct ? "status-pill-active" : "status-pill-inactive"}">${isAct ? "Actif" : "Inactif"}</span></div><div style="font-size:0.78rem; color:var(--muted); margin-top:0.2rem;">${s.role}${visCount ? ` · +${visCount} collègue(s)` : ""}</div></div></div></div>`; }).join("") + `</div>`;
-    }
-
+    function renderTeam() { const el = document.getElementById("view-team"); el.innerHTML = `<div class="filter-bar"><button type="button" class="btn btn-primary" onclick="openEditStaff()">+ Ajouter une collaboratrice</button></div><div class="grid-cards">` + staffList.map(s => { const isAct = s.is_active !== false, visCount = (authConfig.staffAccounts?.[s.id]?.visibleStaffIds || []).length; return `<div class="team-card" onclick="openEditStaff('${s.id}')"><div class="team-top"><div class="team-avatar">${(s.name || "MS").slice(0, 2).toUpperCase()}</div><div style="min-width:0; flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;"><strong>${s.name}</strong><span class="${isAct ? "status-pill-active" : "status-pill-inactive"}">${isAct ? "Actif" : "Inactif"}</span></div><div style="font-size:0.78rem; color:var(--muted); margin-top:0.2rem;">${s.role}${visCount ? ` · +${visCount} collègue(s)` : ""}</div></div></div></div>`; }).join("") + `</div>`; }
     function renderServices() { const el = document.getElementById("view-services"), groups = {}; categoriesList.forEach(c => groups[c] = []); servicesList.forEach(s => { const cat = getServiceCategory(s); if (!groups[cat]) groups[cat] = []; groups[cat].push(s); }); let html = `<div class="filter-bar"><button class="btn btn-primary" onclick="openEditSrv()">+ Nouvelle prestation</button><button class="btn" onclick="openEditCat()">+ Nouvelle catégorie</button></div>`; Object.keys(groups).forEach(cat => { const items = groups[cat], safeCat = cat.replace(/'/g, "\\'"); html += `<div class="cat-block"><div class="cat-head"><div style="display:flex; align-items:center; gap:0.45rem;"><span>${cat} (${items.length})</span><button type="button" class="icon-btn" onclick="openEditCat('${safeCat}')">✎</button></div></div>`; html += items.length ? items.map(s => { const subs = getServiceSubs(s.id); return `<div class="srv-item" onclick="openEditSrv('${s.id}')"><div class="srv-top"><div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;"><span class="pill" style="background:${s.color || "#F9C6D3"}">${s.name}</span><span style="font-size:0.8rem; color:var(--muted);">${s.duration_minutes} min</span><strong>${formatDT(s.price)}</strong></div></div>${subs.length ? `<div class="sub-srv-list">${subs.map(sub => `<div class="sub-srv-row"><span>↳ ${sub.name}</span><span>${sub.duration}m · <strong>+${formatDT(sub.price)}</strong></span></div>`).join("")}</div>` : ""}</div>`; }).join("") : `<div class="tag">Aucune prestation</div>`; html += `</div>`; }); el.innerHTML = html; }
     window.deleteServiceById = async (id) => { if (!confirm("Supprimer cette prestation ?")) return; const { error } = await sb.from("services").delete().eq("id", id); if (error) { const fb = await sb.from("services").update({ is_active: false }).eq("id", id); if (fb.error) return alert(fb.error.message); } delete serviceCategoryMap[id]; delete serviceSubMap[id]; saveSrvCatMap(); saveSrvSubMap(); closeBackdrop(srvModal); loadData(); };
     const catModal = document.getElementById("catModal"); document.getElementById("closeCatBtn").onclick = () => closeBackdrop(catModal);
@@ -1017,28 +1003,7 @@
     function renderDashboard() {
       const el = document.getElementById("view-dashboard");
       if (!document.getElementById("dashPeriod")) {
-        el.innerHTML = `
-          <div class="dash-filters">
-            <select id="dashPeriod" onchange="renderDashboardList()"><option value="day">Jour</option><option value="week">Semaine (7j)</option><option value="month">Mois</option></select>
-            <input type="date" id="dashDate" onchange="renderDashboardList()" />
-            <select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();"></select>
-            <select id="dashServiceSelect" onchange="dashServiceFilter = this.value; renderDashboardList();"></select>
-            <select id="dashStatusSelect" onchange="dashStatusFilter = this.value; renderDashboardList();"><option value="all">Tous statuts</option><option value="completed">Payé</option><option value="booked">Réservé</option><option value="cancelled">Pas venue</option></select>
-          </div>
-          <div id="dashKpis" class="kpi-grid"></div>
-          <div id="dashFocusSummary" class="focus-summary-card"></div>
-          <div class="selection-bar">
-            <div class="client-actions">
-              <button type="button" class="btn" id="dashSelectAllBtn" onclick="toggleSelectAllDash()">Tout sélectionner</button>
-              <span class="tag" id="dashSelectedSummary">0 sélectionné · 0 DT</span>
-            </div>
-            <div class="client-actions">
-              <button type="button" class="btn btn-dark" onclick="exportDashboardCsv()">Export CSV</button>
-              <button type="button" class="btn btn-gold" onclick="openReportPreview()">Aperçu / Imprimer</button>
-            </div>
-          </div>
-          <div id="dashRows" class="clients-list"></div>
-        `;
+        el.innerHTML = `<div class="dash-filters"><select id="dashPeriod" onchange="renderDashboardList()"><option value="day">Jour</option><option value="week">Semaine (7j)</option><option value="month">Mois</option></select><input type="date" id="dashDate" onchange="renderDashboardList()" /><select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();"></select><select id="dashServiceSelect" onchange="dashServiceFilter = this.value; renderDashboardList();"></select><select id="dashStatusSelect" onchange="dashStatusFilter = this.value; renderDashboardList();"><option value="all">Tous statuts</option><option value="completed">Payé</option><option value="booked">Réservé</option><option value="cancelled">Pas venue</option></select></div><div id="dashKpis" class="kpi-grid"></div><div id="dashFocusSummary" class="focus-summary-card"></div><div class="selection-bar"><div class="client-actions"><button type="button" class="btn" id="dashSelectAllBtn" onclick="toggleSelectAllDash()">Tout sélectionner</button><span class="tag" id="dashSelectedSummary">0 sélectionné · 0 DT</span></div><div class="client-actions"><button type="button" class="btn btn-dark" onclick="exportDashboardCsv()">Export CSV</button><button type="button" class="btn btn-gold" onclick="openReportPreview()">Aperçu / Imprimer</button></div></div><div id="dashRows" class="clients-list"></div>`;
         document.getElementById("dashDate").value = datePicker.value;
       }
       const staffSel = document.getElementById("dashStaffSelect"); if (staffSel) staffSel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join("");
@@ -1046,15 +1011,7 @@
       renderDashboardList();
     }
 
-    function getDashboardData() {
-      const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`), monthKey = baseDate.slice(0, 7);
-      const dayRows = allAppointmentsList.filter(a => getLocalDateStr(new Date(a.start_at)) === baseDate);
-      const monthRows = allAppointmentsList.filter(a => getLocalDateStr(new Date(a.start_at)).slice(0, 7) === monthKey);
-      const periodRows = allAppointmentsList.filter(a => { const dStr = getLocalDateStr(new Date(a.start_at)); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === monthKey; });
-      const filtered = periodRows.filter(a => (dashStaffFilter === "all" || a.staff_id === dashStaffFilter) && (dashServiceFilter === "all" || getApptServiceLabel(a) === dashServiceFilter) && (dashStatusFilter === "all" || a.status === dashStatusFilter));
-      return { period, baseDate, monthKey, dayRows, monthRows, periodRows, filtered };
-    }
-
+    function getDashboardData() { const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`), monthKey = baseDate.slice(0, 7); const dayRows = allAppointmentsList.filter(a => getLocalDateStr(new Date(a.start_at)) === baseDate); const monthRows = allAppointmentsList.filter(a => getLocalDateStr(new Date(a.start_at)).slice(0, 7) === monthKey); const periodRows = allAppointmentsList.filter(a => { const dStr = getLocalDateStr(new Date(a.start_at)); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === monthKey; }); const filtered = periodRows.filter(a => (dashStaffFilter === "all" || a.staff_id === dashStaffFilter) && (dashServiceFilter === "all" || getApptServiceLabel(a) === dashServiceFilter) && (dashStatusFilter === "all" || a.status === dashStatusFilter)); return { period, baseDate, monthKey, dayRows, monthRows, periodRows, filtered }; }
     window.toggleDashRowSelection = (id, checked) => { if (checked) dashSelectedIds.add(id); else dashSelectedIds.delete(id); updateDashSelectionSummary(); };
     window.toggleSelectAllDash = () => { const { filtered } = getDashboardData(), allSelected = filtered.length && filtered.every(a => dashSelectedIds.has(a.id)); if (allSelected) filtered.forEach(a => dashSelectedIds.delete(a.id)); else filtered.forEach(a => dashSelectedIds.add(a.id)); renderDashboardList(); };
     function updateDashSelectionSummary() { const { filtered } = getDashboardData(), chosen = filtered.filter(a => dashSelectedIds.has(a.id)), sum = chosen.reduce((s, a) => s + Number(a.price || 0), 0); const el = document.getElementById("dashSelectedSummary"); if (el) el.textContent = `${chosen.length} sélectionné · ${formatDT(sum)}`; }
@@ -1068,36 +1025,18 @@
       const staffName = dashStaffFilter === "all" ? "Toute l'équipe" : (staffList.find(s => s.id === dashStaffFilter)?.name || "");
 
       const rowsHtml = rows.map(a => {
-        const d = new Date(a.start_at);
-        const stCls = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "cancelled" : "booked");
-        const stLbl = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé");
-        const cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
+        const d = new Date(a.start_at), stCls = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "cancelled" : "booked"), stLbl = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"), cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
         return `<tr><td>${getLocalDateStr(d)}</td><td>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td><td><strong>${a.staff?.name || ""}</strong></td><td>${cl}</td><td>${getApptServiceLabel(a)}</td><td><span class="st-badge ${stCls}">${stLbl}</span></td><td><strong>${formatDT(a.price)}</strong></td></tr>`;
       }).join("");
 
+      const cardsHtml = rows.map(a => {
+        const d = new Date(a.start_at), stCls = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "cancelled" : "booked"), stLbl = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"), cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
+        return `<div class="rep-card"><div class="rep-card-top"><strong>${cl}</strong><span class="st-badge ${stCls}">${stLbl}</span></div><div style="color:var(--brand); font-weight:700;">${a.staff?.name || ""} · ${formatDT(a.price)}</div><div>${getApptServiceLabel(a)}</div><div style="color:var(--muted); font-size:0.74rem;">${getLocalDateStr(d)} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div>`;
+      }).join("");
+
       reportSheet.classList.remove("bw");
-      reportSheet.innerHTML = `
-        <div class="report-header">
-          <div>
-            <h2 style="margin:0; font-size:1.25rem; letter-spacing:0.05em;">MAISON SORELLE — RAPPORT</h2>
-            <div style="font-size:0.8rem; color:var(--muted); margin-top:0.2rem;">Période : ${period} · Date : ${baseDate} · Équipe : ${staffName} · Prestation : ${dashServiceFilter}</div>
-          </div>
-          <span class="ver-pill">Studio OS v1.6</span>
-        </div>
-        <div class="report-kpis">
-          <div class="report-kpi"><div class="kpi-label">Lignes</div><div class="kpi-value">${rows.length}</div></div>
-          <div class="report-kpi"><div class="kpi-label">Payé</div><div class="kpi-value">${formatDT(paidTotal)}</div></div>
-          <div class="report-kpi"><div class="kpi-label">Total rapport</div><div class="kpi-value">${formatDT(total)}</div></div>
-        </div>
-        <div class="report-table-wrap">
-          <table class="report-table">
-            <thead><tr><th>Date</th><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead>
-            <tbody>${rowsHtml || `<tr><td colspan="7">Aucune ligne</td></tr>`}</tbody>
-          </table>
-        </div>
-      `;
-      reportOverlay.classList.add("open");
-      document.body.classList.add("modal-open");
+      reportSheet.innerHTML = `<div class="report-header"><div><h2 style="margin:0; font-size:1.25rem; letter-spacing:0.05em;">MAISON SORELLE — RAPPORT</h2><div style="font-size:0.8rem; color:var(--muted); margin-top:0.2rem;">Période : ${period} · Date : ${baseDate} · Équipe : ${staffName} · Prestation : ${dashServiceFilter}</div></div><span class="ver-pill">Studio OS v1.7</span></div><div class="report-kpis"><div class="report-kpi"><div class="kpi-label">Lignes</div><div class="kpi-value">${rows.length}</div></div><div class="report-kpi"><div class="kpi-label">Payé</div><div class="kpi-value">${formatDT(paidTotal)}</div></div><div class="report-kpi"><div class="kpi-label">Total rapport</div><div class="kpi-value">${formatDT(total)}</div></div></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="7">Aucune ligne</td></tr>`}</tbody></table></div><div class="report-cards-mobile">${cardsHtml || `<div class="rep-card">Aucune ligne</div>`}</div>`;
+      reportOverlay.classList.add("open"); syncBodyScrollLock();
     };
 
     window.exportDashboardCsv = () => { const { baseDate, filtered } = getDashboardData(), chosen = filtered.filter(a => dashSelectedIds.has(a.id)), rows = chosen.length ? chosen : filtered, lines = ["Date,Heure,Collaboratrice,Client,Prestation,Statut,Prix (DT)"]; rows.forEach(a => { const d = new Date(a.start_at), st = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"), cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; lines.push([getLocalDateStr(d), d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), a.staff?.name || "", cl, getApptServiceLabel(a), st, formatNum(a.price)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")); }); const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `maison-sorelle-${baseDate}.csv`; a.click(); URL.revokeObjectURL(url); };
@@ -1106,7 +1045,7 @@
       const { dayRows, monthRows, periodRows, filtered } = getDashboardData();
       const dayPaid = dayRows.filter(a => a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0), dayBooked = dayRows.filter(a => a.status === "booked").reduce((s, a) => s + Number(a.price || 0), 0), monthPaid = monthRows.filter(a => a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0);
       const counts = {}; periodRows.filter(a => a.status !== "cancelled").forEach(a => { const lbl = getApptServiceLabel(a); counts[lbl] = (counts[lbl] || 0) + 1; }); const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-      document.getElementById("dashKpis").innerHTML = `<div class="kpi-card"><span class="kpi-label">Recette du jour (Payé)</span><span class="kpi-value">${formatDT(dayPaid)}</span><span class="kpi-sub">Prévu : ${formatDT(dayBooked)}</span></div><div class="kpi-card"><span class="kpi-label">Recette du mois (Payé)</span><span class="kpi-value">${formatDT(monthPaid)}</span><span class="kpi-sub">${monthRows.filter(a => a.status === "completed").length} payé(s)</span></div><div class="kpi-card"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:0.95rem;">${top ? `${top[0]} (${top[1]})` : "—"}</span><span class="kpi-sub">Période sélectionnée</span></div>`;
+      document.getElementById("dashKpis").innerHTML = `<div class="kpi-card paid-tone"><span class="kpi-label">Recette du jour (Payé)</span><span class="kpi-value">${formatDT(dayPaid)}</span><span class="kpi-sub">Prévu : ${formatDT(dayBooked)}</span></div><div class="kpi-card gold-tone"><span class="kpi-label">Recette du mois (Payé)</span><span class="kpi-value">${formatDT(monthPaid)}</span><span class="kpi-sub">${monthRows.filter(a => a.status === "completed").length} payé(s)</span></div><div class="kpi-card"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:0.95rem;">${top ? `${top[0]} (${top[1]})` : "—"}</span><span class="kpi-sub">Période sélectionnée</span></div>`;
       const focusEl = document.getElementById("dashFocusSummary");
       if (dashStaffFilter !== "all") {
         const st = staffList.find(s => s.id === dashStaffFilter), stPeriodPaid = periodRows.filter(a => a.staff_id === dashStaffFilter && a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0), stMonthPaid = monthRows.filter(a => a.staff_id === dashStaffFilter && a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0), stClients = new Set(periodRows.filter(a => a.staff_id === dashStaffFilter && a.status !== "cancelled").map(a => a.client_id).filter(Boolean)).size, stCounts = {};
@@ -1117,7 +1056,7 @@
         srvRows.forEach(a => { const k = a.staff?.name || "Équipe"; byStaff[k] = (byStaff[k] || 0) + 1; });
         focusEl.className = "focus-summary-card open"; focusEl.innerHTML = `<strong>Répartition · ${dashServiceFilter}</strong><div class="focus-metrics">${Object.entries(byStaff).map(([k, v]) => `<span class="tag">${k} : ${v}</span>`).join("") || `<span class="tag">Aucune</span>`}</div>`;
       } else { focusEl.className = "focus-summary-card"; focusEl.innerHTML = ""; }
-      document.getElementById("dashRows").innerHTML = filtered.map(a => { const d = new Date(a.start_at), stLabel = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"); return `<div class="dash-row"><div class="dash-row-left"><input type="checkbox" ${dashSelectedIds.has(a.id) ? "checked" : ""} onchange="event.stopPropagation(); toggleDashRowSelection('${a.id}', this.checked)" style="width:auto; margin-top:0.2rem;" /><div style="flex:1; min-width:0; cursor:pointer;" onclick="openApptDetail('${a.id}')"><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${getApptServiceLabel(a)}</div><div class="dash-time">${getLocalDateStr(d)} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div></div><div class="dash-right"><strong>${formatDT(a.price)}</strong><span class="tag">${stLabel}</span></div></div>`; }).join("") || `<div class="card">Aucune activité.</div>`;
+      document.getElementById("dashRows").innerHTML = filtered.map(a => { const d = new Date(a.start_at), stCls = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "cancelled" : "booked"), stLabel = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé"); return `<div class="dash-row"><div class="dash-row-left"><input type="checkbox" ${dashSelectedIds.has(a.id) ? "checked" : ""} onchange="event.stopPropagation(); toggleDashRowSelection('${a.id}', this.checked)" style="width:auto; margin-top:0.2rem;" /><div style="flex:1; min-width:0; cursor:pointer;" onclick="openApptDetail('${a.id}')"><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${getApptServiceLabel(a)}</div><div class="dash-time">${getLocalDateStr(d)} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div></div><div class="dash-right"><strong>${formatDT(a.price)}</strong><span class="st-badge ${stCls}">${stLabel}</span></div></div>`; }).join("") || `<div class="card">Aucune activité.</div>`;
       updateDashSelectionSummary();
     };
 
