@@ -43,7 +43,7 @@
     }
 
     body { display: flex; font-size: clamp(0.875rem, 0.35vw + 0.8rem, 1rem); }
-    body.modal-open, body.dragging-appt { overflow: hidden; touch-action: none; }
+    body.modal-open { overflow: hidden; touch-action: none; }
 
     .login-screen {
       position: fixed; inset: 0; z-index: 120;
@@ -127,6 +127,7 @@
     .cal-cell { padding: 0.55rem 0.6rem; border-right: 1px solid var(--line); display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .staff-dot { width: 0.48rem; height: 0.48rem; border-radius: 50%; flex-shrink: 0; }
     .staff-col { position: relative; border-right: 1px solid var(--line); cursor: crosshair; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour-h, 64px) - 1px), #ECEEF2 var(--hour-h, 64px)); }
+    .staff-col.drop-target { background-color: rgba(198, 156, 59, 0.08); }
     .hour-slot { padding: 0.25rem 0.35rem; font-size: 0.72rem; font-weight: 700; color: #374151; border-bottom: 1px solid #ECEEF2; text-align: center; }
 
     .appt {
@@ -137,7 +138,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       line-height: 1.28;
-      cursor: grab;
+      cursor: pointer;
       box-shadow: 0 2px 8px rgba(17, 24, 39, 0.1);
       overflow: hidden;
       z-index: 2;
@@ -147,21 +148,21 @@
       border: 1.5px solid rgba(15, 23, 42, 0.22);
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .appt.armed {
-      cursor: grabbing;
-      z-index: 25;
-      transform: scale(1.03);
-      box-shadow: 0 14px 28px rgba(20, 20, 24, 0.24);
-      border-color: var(--ink);
-      outline: 2px solid var(--gold);
-    }
+    .appt.dragging { opacity: 0.45; }
     .appt.done { border-color: rgba(21, 128, 61, 0.65); }
     .appt.cancelled { opacity: 0.62; }
     .appt.cancelled .appt-title, .appt.cancelled .appt-sub { text-decoration: line-through; }
     .appt-top { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; }
     .appt-title { font-weight: 800; font-size: 0.8rem; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .appt-handle {
+      display: inline-grid; place-items: center;
+      width: 1.35rem; height: 1.35rem; border-radius: 0.35rem;
+      background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(15, 23, 42, 0.2);
+      color: #0F172A; font-size: 0.72rem; font-weight: 900; cursor: grab;
+      touch-action: none; flex-shrink: 0;
+    }
+    .appt-handle:active { cursor: grabbing; background: var(--gold-soft); border-color: var(--gold); }
     .appt-status { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.66rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(15, 23, 42, 0.18); color: #0F172A; white-space: nowrap; flex-shrink: 0; }
     .st-dot { width: 0.36rem; height: 0.36rem; border-radius: 999px; display: inline-block; }
     .st-dot.paid { background: var(--ok); }
@@ -195,6 +196,17 @@
       z-index: 12;
       pointer-events: none;
       display: none;
+    }
+    .drop-preview-label {
+      position: absolute;
+      top: 0.15rem;
+      left: 0.35rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #7A5810;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.3rem;
     }
 
     .pastel-groups { display: grid; gap: 0.5rem; }
@@ -690,8 +702,8 @@
     let sessionUser = JSON.parse(sessionStorage.getItem("ms_session") || "null");
 
     let matchedClientId = null, selectedClientIds = new Set(), activePresetSubIds = new Set(), extraQuickOptions = [], activePackOverride = null;
-    let realtimeTimer = null, isLoadingData = false, dashStatusFilter = "all", dashStaffFilter = "all";
-    let dragState = null, suppressNextClickId = null;
+    let realtimeTimer = null, pendingRealtimeReload = false, isLoadingData = false, dashStatusFilter = "all", dashStaffFilter = "all";
+    let dragState = null, suppressNextClick = false;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = getLocalDateStr();
@@ -755,15 +767,19 @@
     const calShellEl = document.getElementById("view-calendar");
     if (window.ResizeObserver && calShellEl) {
       let roTimer = null;
-      new ResizeObserver(() => { if (currentView !== "calendar") return; clearTimeout(roTimer); roTimer = setTimeout(renderCalendar, 80); }).observe(calShellEl);
+      new ResizeObserver(() => { if (currentView !== "calendar" || dragState) return; clearTimeout(roTimer); roTimer = setTimeout(renderCalendar, 90); }).observe(calShellEl);
     }
-    window.addEventListener("resize", () => { if (currentView === "calendar") renderCalendar(); });
+    window.addEventListener("resize", () => { if (currentView === "calendar" && !dragState) renderCalendar(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cancelDrag(); closeMobileDrawer(); document.querySelectorAll(".backdrop.open").forEach(bd => closeBackdrop(bd)); } });
 
     function anyModalOpen() { return [...document.querySelectorAll(".backdrop")].some(bd => bd.classList.contains("open")); }
     function syncBodyScrollLock() { document.body.classList.toggle("modal-open", anyModalOpen()); }
     function openBackdrop(bd) { closeMobileDrawer(); bd.classList.add("open"); syncBodyScrollLock(); }
-    function closeBackdrop(bd) { bd.classList.remove("open"); syncBodyScrollLock(); }
+    function closeBackdrop(bd) {
+      bd.classList.remove("open");
+      syncBodyScrollLock();
+      if (!anyModalOpen() && pendingRealtimeReload) { pendingRealtimeReload = false; loadData(); }
+    }
 
     function getDayLabelFr(dateStr) { if (!dateStr) return ""; const [y, m, d] = dateStr.split("-").map(Number); const raw = new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "long" }); return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : ""; }
     function updatePageTitle() {
@@ -797,7 +813,9 @@
     document.getElementById("staffFilter").onchange = renderCalendar;
 
     async function loadData() {
-      if (isLoadingData) return; isLoadingData = true; updatePageTitle(); const stEl = document.getElementById("connStatus");
+      if (isLoadingData) return;
+      if (dragState || anyModalOpen()) { pendingRealtimeReload = true; return; }
+      isLoadingData = true; updatePageTitle(); const stEl = document.getElementById("connStatus");
       try {
         const [{ data: st, error: e1 }, { data: sv, error: e2 }, { data: cl, error: e3 }, { data: allAppts, error: e4 }] = await Promise.all([
           sb.from("staff").select("*").order("name"), sb.from("services").select("*").eq("is_active", true).order("name"),
@@ -818,53 +836,50 @@
     }
 
     function setupRealtime() {
-      try { sb.channel("studio-os-live").on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 150); }).on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); }).on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); }).on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 200); }).subscribe(); } catch {}
-      setInterval(() => { if (sessionUser && !anyModalOpen() && !dragState && document.visibilityState === "visible") loadData(); }, 4500);
+      try { sb.channel("studio-os-live").on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 180); }).on("postgres_changes", { event: "*", schema: "public", table: "clients" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 220); }).on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 220); }).on("postgres_changes", { event: "*", schema: "public", table: "staff" }, () => { clearTimeout(realtimeTimer); realtimeTimer = setTimeout(loadData, 220); }).subscribe(); } catch {}
+      setInterval(() => { if (sessionUser && !anyModalOpen() && !dragState && document.visibilityState === "visible") loadData(); }, 6000);
     }
 
     function populateStaffSelect(includePlaceholder = true) { const active = staffList.filter(s => s.is_active !== false); const ph = includePlaceholder ? `<option value="" selected disabled>Ajouter une collaboratrice</option>` : `<option value="">Ajouter une collaboratrice</option>`; document.getElementById("staffSelect").innerHTML = ph + active.map(s => `<option value="${s.id}">${s.name}</option>`).join(""); }
     function buildServiceOptionsHtml(selectedId = "", includePlaceholder = true) { const ph = includePlaceholder ? `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une prestation</option>` : ""; return ph + servicesList.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name} (${s.duration_minutes} min)</option>`).join(""); }
-    function buildPassagerChoiceHtml() {
-      const srvOpts = servicesList.map(s => `<option value="srv:${s.id}">${s.name} (${s.price} DT)</option>`).join("");
-      const packOpts = packsList.map(p => `<option value="pack:${p.id}">🎁 Pack: ${p.name} (${p.price} DT)</option>`).join("");
-      return `<option value="" selected disabled>Choisir prestation ou pack</option>` + (packOpts ? `<optgroup label="Packs">${packOpts}</optgroup>` : "") + `<optgroup label="Prestations">${srvOpts}</optgroup>`;
-    }
+    function buildPassagerChoiceHtml() { const srvOpts = servicesList.map(s => `<option value="srv:${s.id}">${s.name} (${s.price} DT)</option>`).join(""); const packOpts = packsList.map(p => `<option value="pack:${p.id}">🎁 Pack: ${p.name} (${p.price} DT)</option>`).join(""); return `<option value="" selected disabled>Choisir prestation ou pack</option>` + (packOpts ? `<optgroup label="Packs">${packOpts}</optgroup>` : "") + `<optgroup label="Prestations">${srvOpts}</optgroup>`; }
     function buildStaffOptionsHtml(selectedId = "") { const active = staffList.filter(s => s.is_active !== false); return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join(""); }
 
-    // Drag & Drop (Double-click on desktop, Long-press on mobile)
+    // Smooth Pointer Drag & Drop via Handle
     const dragGhost = document.getElementById("dragGhost");
-    let holdTimer = null, holdStart = null;
 
     function cancelDrag() {
-      clearTimeout(holdTimer); holdTimer = null; holdStart = null;
-      document.querySelectorAll(".appt.armed").forEach(el => el.classList.remove("armed"));
+      if (dragState?.pointerId != null && dragState.handleEl?.releasePointerCapture) {
+        try { dragState.handleEl.releasePointerCapture(dragState.pointerId); } catch {}
+      }
+      document.querySelectorAll(".appt.dragging").forEach(el => el.classList.remove("dragging"));
+      document.querySelectorAll(".staff-col.drop-target").forEach(el => el.classList.remove("drop-target"));
       document.querySelectorAll(".drop-preview").forEach(el => { el.style.display = "none"; });
       dragGhost.style.display = "none";
-      document.body.classList.remove("dragging-appt");
       dragState = null;
     }
 
-    function armAppointmentDrag(apptId, clientX, clientY, sourceEl) {
+    function startDragFromHandle(e, apptId, handleEl) {
       const a = allAppointmentsList.find(x => x.id === apptId);
       if (!a) return;
       if (!isAdmin() && a.status === "completed") return;
+      const cardEl = handleEl.closest(".appt");
       const srvs = a.multiServices || [];
       const dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
       const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager";
-      cancelDrag();
-      sourceEl?.classList.add("armed");
-      document.body.classList.add("dragging-appt");
-      try { navigator.vibrate?.(25); } catch {}
-      dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null };
+      try { handleEl.setPointerCapture(e.pointerId); } catch {}
+      try { navigator.vibrate?.(20); } catch {}
+      cardEl?.classList.add("dragging");
+      dragState = { appt: a, dur, displayName, pointerId: e.pointerId, handleEl, targetStaffId: a.staff_id, targetMins: null };
       dragGhost.style.display = "grid";
       dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`;
-      updateDragPosition(clientX, clientY);
+      updateDragPosition(e.clientX, e.clientY);
     }
 
     function updateDragPosition(clientX, clientY) {
       if (!dragState) return;
-      dragGhost.style.left = `${clientX + 10}px`;
-      dragGhost.style.top = `${clientY - 18}px`;
+      dragGhost.style.left = `${Math.min(window.innerWidth - 170, Math.max(8, clientX + 12))}px`;
+      dragGhost.style.top = `${Math.max(8, clientY - 22)}px`;
       const { pxPerMin } = getCalMetrics();
       const cols = [...document.querySelectorAll(".staff-col")];
       let matchedCol = null;
@@ -872,8 +887,13 @@
         const r = col.getBoundingClientRect();
         if (clientX >= r.left && clientX <= r.right) { matchedCol = col; break; }
       }
-      cols.forEach(c => { const p = c.querySelector(".drop-preview"); if (p) p.style.display = "none"; });
+      cols.forEach(c => {
+        c.classList.remove("drop-target");
+        const p = c.querySelector(".drop-preview");
+        if (p) p.style.display = "none";
+      });
       if (!matchedCol) return;
+      matchedCol.classList.add("drop-target");
       const r = matchedCol.getBoundingClientRect();
       const rawMins = START_HOUR * 60 + Math.max(0, clientY - r.top) / pxPerMin;
       const snappedMins = Math.min(END_HOUR * 60 - 30, Math.max(START_HOUR * 60, Math.round(rawMins / 15) * 15));
@@ -886,21 +906,23 @@
         prev.style.display = "block";
         prev.style.top = `${(snappedMins - START_HOUR * 60) * pxPerMin}px`;
         prev.style.height = `${Math.max(dragState.dur * pxPerMin, 30)}px`;
+        prev.innerHTML = `<span class="drop-preview-label">${hh}:${mm}</span>`;
       }
       dragGhost.innerHTML = `<span>${dragState.displayName}</span><span style="font-size:0.72rem; color:#7A5810;">${hh}:${mm}</span>`;
     }
 
-    async function commitDragDrop() {
-      if (!dragState) return;
+    async function finishDragFromHandle(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      updateDragPosition(e.clientX, e.clientY);
       const { appt: a, targetStaffId, targetMins, displayName } = dragState;
       cancelDrag();
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 220);
       if (!targetStaffId || targetMins == null) return;
       const newDate = new Date(`${datePicker.value}T00:00:00`);
       newDate.setHours(Math.floor(targetMins / 60), targetMins % 60, 0, 0);
       const oldDate = new Date(a.start_at);
-      const sameStaff = targetStaffId === a.staff_id;
-      const sameTime = oldDate.getHours() === newDate.getHours() && oldDate.getMinutes() === newDate.getMinutes();
-      if (sameStaff && sameTime) return;
+      if (targetStaffId === a.staff_id && oldDate.getHours() === newDate.getHours() && oldDate.getMinutes() === newDate.getMinutes()) return;
 
       const staffObj = staffList.find(s => s.id === targetStaffId);
       const timeLabel = newDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -909,32 +931,18 @@
         message: `Déplacer ${displayName} vers ${staffObj?.name || "la collaboratrice"} à ${timeLabel} ?`,
         okLabel: "OK, confirmer"
       });
-      if (!ok) return;
+      if (!ok) {
+        if (pendingRealtimeReload) { pendingRealtimeReload = false; loadData(); }
+        return;
+      }
 
       const durMs = Math.max(15, (new Date(a.end_at).getTime() - oldDate.getTime()) || (a.services?.duration_minutes || 60) * 60000);
       const endDate = new Date(newDate.getTime() + durMs);
-      const { error } = await sb.from("appointments").update({
-        staff_id: targetStaffId,
-        start_at: newDate.toISOString(),
-        end_at: endDate.toISOString()
-      }).eq("id", a.id);
+      const { error } = await sb.from("appointments").update({ staff_id: targetStaffId, start_at: newDate.toISOString(), end_at: endDate.toISOString() }).eq("id", a.id);
       if (error) return alert(error.message);
-      suppressNextClickId = a.id;
+      pendingRealtimeReload = false;
       loadData();
     }
-
-    window.addEventListener("pointermove", (e) => {
-      if (holdStart && Math.hypot(e.clientX - holdStart.x, e.clientY - holdStart.y) > 10) {
-        clearTimeout(holdTimer); holdTimer = null; holdStart = null;
-      }
-      if (dragState) { e.preventDefault(); updateDragPosition(e.clientX, e.clientY); }
-    }, { passive: false });
-
-    window.addEventListener("pointerup", () => {
-      clearTimeout(holdTimer); holdTimer = null; holdStart = null;
-      if (dragState) commitDragDrop();
-    });
-    window.addEventListener("pointercancel", cancelDrag);
 
     // Packs CRUD
     const packModal = document.getElementById("packModal");
@@ -943,64 +951,19 @@
     function renderPacks() {
       const el = document.getElementById("view-packs");
       el.innerHTML = `<div class="filter-bar"><button type="button" class="btn btn-primary" onclick="openEditPack()">+ Nouveau pack</button></div><div class="grid-cards">` +
-        (packsList.map(p => {
-          const names = (p.serviceIds || []).map(id => servicesList.find(s => s.id === id)?.name).filter(Boolean).join(" + ");
-          return `<div class="card" style="cursor:pointer;" onclick="openEditPack('${p.id}')"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;"><strong>🎁 ${p.name}</strong><strong style="color:var(--brand);">${Number(p.price || 0).toFixed(1)} DT</strong></div><div style="font-size:0.78rem; color:var(--muted);">${names || "Prestations"} · ${p.duration || 60} min</div></div>`;
-        }).join("") || `<div class="card">Aucun pack créé.</div>`) + `</div>`;
+        (packsList.map(p => { const names = (p.serviceIds || []).map(id => servicesList.find(s => s.id === id)?.name).filter(Boolean).join(" + "); return `<div class="card" style="cursor:pointer;" onclick="openEditPack('${p.id}')"><div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;"><strong>🎁 ${p.name}</strong><strong style="color:var(--brand);">${Number(p.price || 0).toFixed(1)} DT</strong></div><div style="font-size:0.78rem; color:var(--muted);">${names || "Prestations"} · ${p.duration || 60} min</div></div>`; }).join("") || `<div class="card">Aucun pack créé.</div>`) + `</div>`;
     }
-    window.openEditPack = (id = "") => {
-      const p = packsList.find(x => x.id === id);
-      document.getElementById("packId").value = id; document.getElementById("packModalTitle").textContent = id ? "Modifier le pack" : "Nouveau pack";
-      document.getElementById("packName").value = p?.name || ""; document.getElementById("packPrice").value = p?.price ?? 80; document.getElementById("packDuration").value = p?.duration ?? 120;
-      const selected = new Set(p?.serviceIds || []);
-      document.getElementById("packServicesChecks").innerHTML = servicesList.map(s => `<label class="check-pill"><input type="checkbox" class="pack-srv-chk" value="${s.id}" ${selected.has(s.id) ? "checked" : ""} style="width:auto;" />${s.name}</label>`).join("") || `<span style="font-size:0.78rem; color:var(--muted);">Ajoutez des prestations d'abord</span>`;
-      document.getElementById("deletePackBtn").style.display = id ? "inline-flex" : "none"; openBackdrop(packModal);
-    };
-    document.getElementById("deletePackBtn").onclick = async () => {
-      const id = document.getElementById("packId").value; if (!id) return;
-      const ok = await showAppConfirm({ title: "Supprimer le pack", message: "Voulez-vous vraiment supprimer ce pack ?", okLabel: "Supprimer", danger: true });
-      if (!ok) return;
-      packsList = packsList.filter(x => x.id !== id); savePacks(); closeBackdrop(packModal); renderPacks();
-    };
-    document.getElementById("packForm").onsubmit = (e) => {
-      e.preventDefault();
-      const id = document.getElementById("packId").value || `pack_${Date.now()}`;
-      const serviceIds = [...document.querySelectorAll(".pack-srv-chk:checked")].map(c => c.value);
-      const item = { id, name: document.getElementById("packName").value.trim(), price: Number(document.getElementById("packPrice").value) || 0, duration: Number(document.getElementById("packDuration").value) || 60, serviceIds };
-      const idx = packsList.findIndex(x => x.id === id); if (idx >= 0) packsList[idx] = item; else packsList.push(item);
-      savePacks(); closeBackdrop(packModal); renderPacks();
-    };
+    window.openEditPack = (id = "") => { const p = packsList.find(x => x.id === id); document.getElementById("packId").value = id; document.getElementById("packModalTitle").textContent = id ? "Modifier le pack" : "Nouveau pack"; document.getElementById("packName").value = p?.name || ""; document.getElementById("packPrice").value = p?.price ?? 80; document.getElementById("packDuration").value = p?.duration ?? 120; const selected = new Set(p?.serviceIds || []); document.getElementById("packServicesChecks").innerHTML = servicesList.map(s => `<label class="check-pill"><input type="checkbox" class="pack-srv-chk" value="${s.id}" ${selected.has(s.id) ? "checked" : ""} style="width:auto;" />${s.name}</label>`).join("") || `<span style="font-size:0.78rem; color:var(--muted);">Ajoutez des prestations d'abord</span>`; document.getElementById("deletePackBtn").style.display = id ? "inline-flex" : "none"; openBackdrop(packModal); };
+    document.getElementById("deletePackBtn").onclick = async () => { const id = document.getElementById("packId").value; if (!id) return; const ok = await showAppConfirm({ title: "Supprimer le pack", message: "Voulez-vous vraiment supprimer ce pack ?", okLabel: "Supprimer", danger: true }); if (!ok) return; packsList = packsList.filter(x => x.id !== id); savePacks(); closeBackdrop(packModal); renderPacks(); };
+    document.getElementById("packForm").onsubmit = (e) => { e.preventDefault(); const id = document.getElementById("packId").value || `pack_${Date.now()}`; const serviceIds = [...document.querySelectorAll(".pack-srv-chk:checked")].map(c => c.value); const item = { id, name: document.getElementById("packName").value.trim(), price: Number(document.getElementById("packPrice").value) || 0, duration: Number(document.getElementById("packDuration").value) || 60, serviceIds }; const idx = packsList.findIndex(x => x.id === id); if (idx >= 0) packsList[idx] = item; else packsList.push(item); savePacks(); closeBackdrop(packModal); renderPacks(); };
 
     const packPickerBar = document.getElementById("packPickerBar"), packSelectDropdown = document.getElementById("packSelectDropdown");
-    document.getElementById("addPackToApptBtn").onclick = () => {
-      if (!packsList.length) return alert("Créez d'abord un pack dans l'onglet Packs.");
-      packSelectDropdown.innerHTML = `<option value="">Choisir un pack...</option>` + packsList.map(p => `<option value="${p.id}">🎁 ${p.name} — ${Number(p.price || 0).toFixed(1)} DT (${p.duration || 60}m)</option>`).join("");
-      packPickerBar.classList.toggle("open");
-    };
+    document.getElementById("addPackToApptBtn").onclick = () => { if (!packsList.length) return alert("Créez d'abord un pack dans l'onglet Packs."); packSelectDropdown.innerHTML = `<option value="">Choisir un pack...</option>` + packsList.map(p => `<option value="${p.id}">🎁 ${p.name} — ${Number(p.price || 0).toFixed(1)} DT (${p.duration || 60}m)</option>`).join(""); packPickerBar.classList.toggle("open"); };
     document.getElementById("closePackPickerBtn").onclick = () => packPickerBar.classList.remove("open");
-    document.getElementById("applyPackBtn").onclick = () => {
-      const pack = packsList.find(x => x.id === packSelectDropdown.value); if (!pack) return;
-      activePackOverride = { name: pack.name, price: Number(pack.price || 0), duration: Number(pack.duration || 60) };
-      setSoloServiceRows(pack.serviceIds?.length ? pack.serviceIds : [servicesList[0]?.id || ""]);
-      document.getElementById("priceInput").value = Number(pack.price || 0).toFixed(1);
-      packPickerBar.classList.remove("open");
-    };
+    document.getElementById("applyPackBtn").onclick = () => { const pack = packsList.find(x => x.id === packSelectDropdown.value); if (!pack) return; activePackOverride = { name: pack.name, price: Number(pack.price || 0), duration: Number(pack.duration || 60) }; setSoloServiceRows(pack.serviceIds?.length ? pack.serviceIds : [servicesList[0]?.id || ""]); document.getElementById("priceInput").value = Number(pack.price || 0).toFixed(1); packPickerBar.classList.remove("open"); };
 
     const messageModal = document.getElementById("messageModal"); document.getElementById("closeMsgModalBtn").onclick = () => closeBackdrop(messageModal);
-    window.openMessageModal = ({ name, phone, service, date, time, staff }) => {
-      const cleanPhone = (phone || "").replace(/[^0-9]/g, ""), waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : "");
-      document.getElementById("msgClientTitle").textContent = `Message · ${name || "Client"}`;
-      let activeIdx = 0; const chipsWrap = document.getElementById("msgTypeChips"), txtEl = document.getElementById("msgModalText"), waBtn = document.getElementById("msgWaBtn");
-      const renderMsg = () => {
-        const msg = (templates[activeIdx]?.text || "").replaceAll("{name}", name || "").replaceAll("{service}", service || "votre soin").replaceAll("{date}", date || "").replaceAll("{time}", time || "").replaceAll("{staff}", staff || "");
-        txtEl.value = msg; waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#"; waBtn.style.opacity = waPhone ? "1" : ".45";
-        chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="opt-chip ${i === activeIdx ? "active" : ""}" onclick="window.__setMsgTpl(${i})">${t.label}</button>`).join("");
-      };
-      window.__setMsgTpl = (i) => { activeIdx = i; renderMsg(); };
-      txtEl.oninput = () => { waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(txtEl.value)}` : "#"; };
-      document.getElementById("msgCopyBtn").onclick = () => { navigator.clipboard?.writeText(txtEl.value); alert("Copié."); };
-      renderMsg(); openBackdrop(messageModal);
-    };
+    window.openMessageModal = ({ name, phone, service, date, time, staff }) => { const cleanPhone = (phone || "").replace(/[^0-9]/g, ""), waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : ""); document.getElementById("msgClientTitle").textContent = `Message · ${name || "Client"}`; let activeIdx = 0; const chipsWrap = document.getElementById("msgTypeChips"), txtEl = document.getElementById("msgModalText"), waBtn = document.getElementById("msgWaBtn"); const renderMsg = () => { const msg = (templates[activeIdx]?.text || "").replaceAll("{name}", name || "").replaceAll("{service}", service || "votre soin").replaceAll("{date}", date || "").replaceAll("{time}", time || "").replaceAll("{staff}", staff || ""); txtEl.value = msg; waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#"; waBtn.style.opacity = waPhone ? "1" : ".45"; chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="opt-chip ${i === activeIdx ? "active" : ""}" onclick="window.__setMsgTpl(${i})">${t.label}</button>`).join(""); }; window.__setMsgTpl = (i) => { activeIdx = i; renderMsg(); }; txtEl.oninput = () => { waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(txtEl.value)}` : "#"; }; document.getElementById("msgCopyBtn").onclick = () => { navigator.clipboard?.writeText(txtEl.value); alert("Copié."); }; renderMsg(); openBackdrop(messageModal); };
 
     window.togglePassagerName = () => { const hasName = document.getElementById("passagerHasName").checked; document.getElementById("passagerNameWrap").style.display = hasName ? "grid" : "none"; if (hasName) document.getElementById("passagerNameInput").focus(); else document.getElementById("passagerNameInput").value = ""; };
     const passagerModal = document.getElementById("passagerModal"); document.getElementById("closePassagerBtn").onclick = () => closeBackdrop(passagerModal); document.getElementById("cancelPassagerBtn").onclick = () => closeBackdrop(passagerModal);
@@ -1010,7 +973,7 @@
 
     const detailModal = document.getElementById("apptDetailModal"); document.getElementById("closeDetailBtn").onclick = () => closeBackdrop(detailModal);
     window.openApptDetail = (id) => {
-      if (suppressNextClickId === id) { suppressNextClickId = null; return; }
+      if (suppressNextClick) return;
       const a = allAppointmentsList.find(x => x.id === id); if (!a) return;
       const client = a.clients, name = a.memberDisplayName || client?.full_name || "Client passager", phone = client?.phone || "", cleanPhone = phone.replace(/[^0-9]/g, "");
       document.getElementById("detailAvatar").textContent = name.slice(0, 2).toUpperCase(); document.getElementById("detailClientName").textContent = name; document.getElementById("detailPhoneText").textContent = phone || "Sans numéro";
@@ -1083,22 +1046,33 @@
           const d = new Date(a.start_at), top = ((d.getHours() - START_HOUR) * 60 + d.getMinutes()) * px, bg = a.status === "cancelled" ? "#E5E7EB" : (a.services?.color || "#F9C6D3"), displayName = a.memberDisplayName || a.clients?.full_name || "Client passager", srvs = a.multiServices || [], srvText = a.packLabel ? `🎁 ${a.packLabel}` : (srvs.length ? srvs.map(s => s.name).join(" + ") : (a.services?.name || "Prestation")), optText = (a.addons || []).filter(x => x.label).map(x => `${x.label} (+${x.price} DT)`).join(", "), widthPct = 100 / totalLanes, leftPct = lane * widthPct;
           const stLabel = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé");
           const dotClass = a.status === "completed" ? "paid" : (a.status === "cancelled" ? "noshow" : "booked");
-          return `<div class="appt ${a.status === "completed" ? "done" : (a.status === "cancelled" ? "cancelled" : "")}" data-appt-id="${a.id}" onclick="event.stopPropagation(); openApptDetail('${a.id}')" ondblclick="event.stopPropagation(); armAppointmentDrag('${a.id}', event.clientX, event.clientY, this);" style="top:${top}px; height:${Math.max(dur * px - 3, 52)}px; left:calc(${leftPct}% + 3px); width:calc(${widthPct}% - 6px); background:${bg};"><div class="appt-top"><span class="appt-title">${displayName} · ${a.price} DT</span><span class="appt-status"><span class="st-dot ${dotClass}"></span>${stLabel}</span></div><div class="appt-sub">${srvText} (${dur}m)</div>${optText ? `<div class="appt-opt">${optText}</div>` : ""}</div>`;
+          const canDrag = isAdmin() || a.status !== "completed";
+          return `<div class="appt ${a.status === "completed" ? "done" : (a.status === "cancelled" ? "cancelled" : "")}" data-appt-id="${a.id}" onclick="event.stopPropagation(); openApptDetail('${a.id}')" style="top:${top}px; height:${Math.max(dur * px - 3, 52)}px; left:calc(${leftPct}% + 3px); width:calc(${widthPct}% - 6px); background:${bg};"><div class="appt-top"><span class="appt-title">${displayName} · ${a.price} DT</span>${canDrag ? `<span class="appt-handle" title="Glisser pour déplacer">⋮⋮</span>` : ""}<span class="appt-status"><span class="st-dot ${dotClass}"></span>${stLabel}</span></div><div class="appt-sub">${srvText} (${dur}m)</div>${optText ? `<div class="appt-opt">${optText}</div>` : ""}</div>`;
         }).join("");
-        return `<div class="staff-col" data-staff-id="${staff.id}" style="min-height:${colH}px;" onclick="if(isAdmin()) openSlotAppt('${staff.id}', event)"><div class="drop-preview"></div>${cards}</div>`;
+        return `<div class="staff-col" data-staff-id="${staff.id}" style="min-height:${colH}px;" onclick="if(isAdmin() && !dragState) openSlotAppt('${staff.id}', event)"><div class="drop-preview"></div>${cards}</div>`;
       }).join("");
       body.innerHTML = `<div>${hours}</div>` + colsHtml;
 
-      // Long-press drag support for touch screens
-      body.querySelectorAll(".appt").forEach(el => {
-        el.addEventListener("pointerdown", (e) => {
-          if (e.pointerType === "mouse" && e.button !== 0) return;
-          if (e.pointerType === "touch") {
-            const id = el.dataset.apptId;
-            holdStart = { x: e.clientX, y: e.clientY };
-            holdTimer = setTimeout(() => armAppointmentDrag(id, e.clientX, e.clientY, el), 420);
+      body.querySelectorAll(".appt-handle").forEach(handle => {
+        const apptId = handle.closest(".appt")?.dataset.apptId;
+        handle.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          startDragFromHandle(e, apptId, handle);
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (dragState && e.pointerId === dragState.pointerId) {
+            e.preventDefault();
+            updateDragPosition(e.clientX, e.clientY);
           }
         });
+        handle.addEventListener("pointerup", (e) => {
+          if (dragState && e.pointerId === dragState.pointerId) {
+            e.stopPropagation();
+            finishDragFromHandle(e);
+          }
+        });
+        handle.addEventListener("pointercancel", cancelDrag);
       });
     }
 
@@ -1117,66 +1091,14 @@
     window.toggleClientSelection = (id, checked) => { if (checked) selectedClientIds.add(id); else selectedClientIds.delete(id); updateDeleteSelectedBtn(); };
     function updateDeleteSelectedBtn() { const b = document.getElementById("deleteSelectedClientsBtn"); if (b) b.textContent = `Supprimer (${selectedClientIds.size})`; }
     function getFilteredClients() { const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim(), day = document.getElementById("clientDayFilter")?.value || "", att = document.getElementById("clientAttendanceFilter")?.value || "all", stats = {}; allAppointmentsList.forEach(a => { if (a.client_id && a.status !== "cancelled") stats[a.client_id] = (stats[a.client_id] || 0) + 1; }); return clientsList.filter(c => { if (!((c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q))) return false; if (!day || att === "all") return true; const has = allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && getLocalDateStr(new Date(a.start_at)) === day); return att === "visited" ? has : !has; }).sort((a, b) => (stats[b.id] || 0) - (stats[a.id] || 0)); }
-    window.renderClientsList = () => {
-      const day = document.getElementById("clientDayFilter")?.value || "";
-      document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => {
-        const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length;
-        const visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && getLocalDateStr(new Date(a.start_at)) === day) : false;
-        const phone = (c.phone || "").replace(/[^0-9]/g, "");
-        const lastA = allAppointmentsList.find(a => a.client_id === c.id);
-        const ld = lastA ? new Date(lastA.start_at) : null;
-        const safeName = (c.full_name || "").replace(/'/g, "\\'"), safePhone = (c.phone || "").replace(/'/g, "\\'"), safeSrv = (lastA?.packLabel || lastA?.services?.name || "votre soin").replace(/'/g, "\\'"), safeDate = ld ? ld.toLocaleDateString("fr-FR") : "", safeTime = ld ? ld.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "", safeStaff = (lastA?.staff?.name || "").replace(/'/g, "\\'");
-        return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:0.78rem;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">📞 Appeler</a>` : ""}<button type="button" class="btn btn-gold" onclick="openMessageModal({ name: '${safeName}', phone: '${safePhone}', service: '${safeSrv}', date: '${safeDate}', time: '${safeTime}', staff: '${safeStaff}' })">💬 Message</button><button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`;
-      }).join("") || `<div class="card">Aucune cliente.</div>`;
-      updateDeleteSelectedBtn();
-    };
+    window.renderClientsList = () => { const day = document.getElementById("clientDayFilter")?.value || ""; document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => { const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length, visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && getLocalDateStr(new Date(a.start_at)) === day) : false, phone = (c.phone || "").replace(/[^0-9]/g, ""), lastA = allAppointmentsList.find(a => a.client_id === c.id), ld = lastA ? new Date(lastA.start_at) : null, safeName = (c.full_name || "").replace(/'/g, "\\'"), safePhone = (c.phone || "").replace(/'/g, "\\'"), safeSrv = (lastA?.packLabel || lastA?.services?.name || "votre soin").replace(/'/g, "\\'"), safeDate = ld ? ld.toLocaleDateString("fr-FR") : "", safeTime = ld ? ld.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "", safeStaff = (lastA?.staff?.name || "").replace(/'/g, "\\'"); return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:0.78rem;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">📞 Appeler</a>` : ""}<button type="button" class="btn btn-gold" onclick="openMessageModal({ name: '${safeName}', phone: '${safePhone}', service: '${safeSrv}', date: '${safeDate}', time: '${safeTime}', staff: '${safeStaff}' })">💬 Message</button><button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`; }).join("") || `<div class="card">Aucune cliente.</div>`; updateDeleteSelectedBtn(); };
 
-    function renderDashboard() {
-      const el = document.getElementById("view-dashboard");
-      if (!document.getElementById("dashPeriod")) {
-        el.innerHTML = `<div class="filter-bar"><select id="dashPeriod" onchange="renderDashboardList()"><option value="day">Jour</option><option value="week">7 jours</option><option value="month">Mois</option></select><input type="date" id="dashDate" onchange="renderDashboardList()" /><select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();"></select><button type="button" class="btn btn-dark" onclick="exportDashboardCsv()">Export CSV</button><button type="button" class="btn btn-gold" onclick="printDashboardReport()">Imprimer N&amp;B</button></div><div id="dashKpis" class="kpi-grid"></div><div id="dashStaffSummary" class="staff-summary-grid"></div><div id="dashRows" class="clients-list"></div>`;
-        document.getElementById("dashDate").value = datePicker.value;
-      }
-      const sel = document.getElementById("dashStaffSelect"); if (sel) sel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join("");
-      renderDashboardList();
-    }
-
-    function getDashboardRowsData() {
-      const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`);
-      const periodRows = allAppointmentsList.filter(a => { if (a.status === "cancelled") return false; const dStr = getLocalDateStr(new Date(a.start_at)); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === baseDate.slice(0, 7); });
-      const baseFiltered = dashStaffFilter === "all" ? periodRows : periodRows.filter(a => a.staff_id === dashStaffFilter);
-      return { period, baseDate, periodRows, baseFiltered };
-    }
-
-    window.printDashboardReport = () => {
-      const { baseDate, periodRows, baseFiltered } = getDashboardRowsData();
-      const done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked");
-      const rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0);
-      const staffHtml = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<tr><td>${st.name}</td><td>${stDone.length}</td><td>${stRows.filter(a => a.status === "booked").length}</td><td>${stDone.reduce((sum, a) => sum + Number(a.price || 0), 0).toFixed(1)} DT</td></tr>`; }).join("");
-      const rowsHtml = baseFiltered.map(a => { const d = new Date(a.start_at), srv = a.packLabel ? `Pack: ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || ""), cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; return `<tr><td>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td><td>${a.staff?.name || ""}</td><td>${cl}</td><td>${srv}</td><td>${a.status === "completed" ? "Payé" : "Réservé"}</td><td>${Number(a.price || 0).toFixed(1)} DT</td></tr>`; }).join("");
-      const win = window.open("", "_blank");
-      if (!win) return alert("Autorisez les pop-ups pour imprimer.");
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport ${baseDate}</title><style>body{font-family:sans-serif;color:#000;background:#fff;padding:16px;}h1{font-size:18px;margin:0 0 4px;}p{margin:0 0 12px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;}th,td{border:1px solid #000;padding:6px;text-align:left;}.kpi{display:flex;gap:12px;margin-bottom:14px;}.kpi div{border:1px solid #000;padding:8px 12px;flex:1;}</style></head><body><h1>Maison Sorelle — Rapport Journalier</h1><p>Date : ${baseDate}</p><div class="kpi"><div><strong>Recette Payé:</strong> ${rev.toFixed(1)} DT</div><div><strong>Prévu:</strong> ${exp.toFixed(1)} DT</div><div><strong>Payés:</strong> ${done.length}</div><div><strong>Total RDV:</strong> ${baseFiltered.length}</div></div><h3>Performance Équipe</h3><table><thead><tr><th>Nom</th><th>Payés</th><th>Prévus</th><th>Recette</th></tr></thead><tbody>${staffHtml}</tbody></table><h3>Détail des rendez-vous</h3><table><thead><tr><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="6">Aucune activité</td></tr>'}</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>`);
-      win.document.close();
-    };
-
-    window.exportDashboardCsv = () => {
-      const { baseDate, baseFiltered } = getDashboardRowsData();
-      const lines = ["Date,Heure,Collaboratrice,Client,Prestation,Statut,Prix (DT)"];
-      baseFiltered.forEach(a => { const d = new Date(a.start_at), srv = a.packLabel ? `Pack: ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || ""), st = a.status === "completed" ? "Payé" : "Réservé", cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; lines.push([baseDate, d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), a.staff?.name || "", cl, srv, st, Number(a.price || 0).toFixed(1)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")); });
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `maison-sorelle-${baseDate}.csv`; a.click(); URL.revokeObjectURL(url);
-    };
-
+    function renderDashboard() { const el = document.getElementById("view-dashboard"); if (!document.getElementById("dashPeriod")) { el.innerHTML = `<div class="filter-bar"><select id="dashPeriod" onchange="renderDashboardList()"><option value="day">Jour</option><option value="week">7 jours</option><option value="month">Mois</option></select><input type="date" id="dashDate" onchange="renderDashboardList()" /><select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();"></select><button type="button" class="btn btn-dark" onclick="exportDashboardCsv()">Export CSV</button><button type="button" class="btn btn-gold" onclick="printDashboardReport()">Imprimer N&amp;B</button></div><div id="dashKpis" class="kpi-grid"></div><div id="dashStaffSummary" class="staff-summary-grid"></div><div id="dashRows" class="clients-list"></div>`; document.getElementById("dashDate").value = datePicker.value; } const sel = document.getElementById("dashStaffSelect"); if (sel) sel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join(""); renderDashboardList(); }
+    function getDashboardRowsData() { const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`); const periodRows = allAppointmentsList.filter(a => { if (a.status === "cancelled") return false; const dStr = getLocalDateStr(new Date(a.start_at)); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === baseDate.slice(0, 7); }); const baseFiltered = dashStaffFilter === "all" ? periodRows : periodRows.filter(a => a.staff_id === dashStaffFilter); return { period, baseDate, periodRows, baseFiltered }; }
+    window.printDashboardReport = () => { const { baseDate, periodRows, baseFiltered } = getDashboardRowsData(), done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked"), rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0); const staffHtml = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<tr><td>${st.name}</td><td>${stDone.length}</td><td>${stRows.filter(a => a.status === "booked").length}</td><td>${stDone.reduce((sum, a) => sum + Number(a.price || 0), 0).toFixed(1)} DT</td></tr>`; }).join(""); const rowsHtml = baseFiltered.map(a => { const d = new Date(a.start_at), srv = a.packLabel ? `Pack: ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || ""), cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; return `<tr><td>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td><td>${a.staff?.name || ""}</td><td>${cl}</td><td>${srv}</td><td>${a.status === "completed" ? "Payé" : "Réservé"}</td><td>${Number(a.price || 0).toFixed(1)} DT</td></tr>`; }).join(""); const win = window.open("", "_blank"); if (!win) return alert("Autorisez les pop-ups pour imprimer."); win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport ${baseDate}</title><style>body{font-family:sans-serif;color:#000;background:#fff;padding:16px;}h1{font-size:18px;margin:0 0 4px;}p{margin:0 0 12px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;}th,td{border:1px solid #000;padding:6px;text-align:left;}.kpi{display:flex;gap:12px;margin-bottom:14px;}.kpi div{border:1px solid #000;padding:8px 12px;flex:1;}</style></head><body><h1>Maison Sorelle — Rapport Journalier</h1><p>Date : ${baseDate}</p><div class="kpi"><div><strong>Recette Payé:</strong> ${rev.toFixed(1)} DT</div><div><strong>Prévu:</strong> ${exp.toFixed(1)} DT</div><div><strong>Payés:</strong> ${done.length}</div><div><strong>Total RDV:</strong> ${baseFiltered.length}</div></div><h3>Performance Équipe</h3><table><thead><tr><th>Nom</th><th>Payés</th><th>Prévus</th><th>Recette</th></tr></thead><tbody>${staffHtml}</tbody></table><h3>Détail des rendez-vous</h3><table><thead><tr><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="6">Aucune activité</td></tr>'}</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>`); win.document.close(); };
+    window.exportDashboardCsv = () => { const { baseDate, baseFiltered } = getDashboardRowsData(), lines = ["Date,Heure,Collaboratrice,Client,Prestation,Statut,Prix (DT)"]; baseFiltered.forEach(a => { const d = new Date(a.start_at), srv = a.packLabel ? `Pack: ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || ""), st = a.status === "completed" ? "Payé" : "Réservé", cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; lines.push([baseDate, d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), a.staff?.name || "", cl, srv, st, Number(a.price || 0).toFixed(1)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")); }); const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `maison-sorelle-${baseDate}.csv`; a.click(); URL.revokeObjectURL(url); };
     window.setDashStatusFilter = (st) => { dashStatusFilter = dashStatusFilter === st ? "all" : st; renderDashboardList(); };
-    window.renderDashboardList = () => {
-      const { periodRows, baseFiltered } = getDashboardRowsData();
-      const done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked"), rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0);
-      const counts = {}; baseFiltered.forEach(a => (a.multiServices || [a.services]).filter(Boolean).forEach(s => counts[s.name] = (counts[s.name] || 0) + 1)); const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-      document.getElementById("dashKpis").innerHTML = `<button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')"><span class="kpi-label">Recette (Payé)</span><span class="kpi-value">${rev.toFixed(1)} DT</span><span class="kpi-sub">Prévu : ${exp.toFixed(1)} DT</span></button><button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')"><span class="kpi-label">Pas venue / RDV</span><span class="kpi-value">${booked.length} / ${baseFiltered.length}</span><span class="kpi-sub">${new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size} client(s)</span></button><button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')"><span class="kpi-label">Payés</span><span class="kpi-value">${done.length}</span><span class="kpi-sub">Tout voir</span></button><div class="kpi-card" style="cursor:default;"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:0.95rem;">${top ? `${top[0]} (${top[1]})` : "—"}</span></div>`;
-      document.getElementById("dashStaffSummary").innerHTML = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<div class="staff-sum-card ${dashStaffFilter === st.id ? "active" : ""}" onclick="dashStaffFilter = '${dashStaffFilter === st.id ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();"><div style="display:flex; justify-content:space-between;"><strong>${st.name}</strong><span class="tag">${stRows.filter(a => a.status === "booked").length} prévu</span></div><strong style="font-size:0.95rem; color:var(--brand);">${stDone.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(1)} DT</strong></div>`; }).join("");
-      const shown = dashStatusFilter === "all" ? baseFiltered : baseFiltered.filter(a => a.status === dashStatusFilter);
-      document.getElementById("dashRows").innerHTML = shown.map(a => { const d = new Date(a.start_at); return `<div class="dash-row" onclick="openApptDetail('${a.id}')"><div><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${a.packLabel ? `🎁 ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation")}</div><div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div><div class="dash-right"><strong>${Number(a.price || 0).toFixed(1)} DT</strong><span class="tag">${a.status === "completed" ? "Payé" : "Réservé"}</span></div></div>`; }).join("") || `<div class="card">Aucune activité.</div>`;
-    };
+    window.renderDashboardList = () => { const { periodRows, baseFiltered } = getDashboardRowsData(), done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked"), rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0), counts = {}; baseFiltered.forEach(a => (a.multiServices || [a.services]).filter(Boolean).forEach(s => counts[s.name] = (counts[s.name] || 0) + 1)); const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]; document.getElementById("dashKpis").innerHTML = `<button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')"><span class="kpi-label">Recette (Payé)</span><span class="kpi-value">${rev.toFixed(1)} DT</span><span class="kpi-sub">Prévu : ${exp.toFixed(1)} DT</span></button><button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')"><span class="kpi-label">Pas venue / RDV</span><span class="kpi-value">${booked.length} / ${baseFiltered.length}</span><span class="kpi-sub">${new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size} client(s)</span></button><button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')"><span class="kpi-label">Payés</span><span class="kpi-value">${done.length}</span><span class="kpi-sub">Tout voir</span></button><div class="kpi-card" style="cursor:default;"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:0.95rem;">${top ? `${top[0]} (${top[1]})` : "—"}</span></div>`; document.getElementById("dashStaffSummary").innerHTML = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<div class="staff-sum-card ${dashStaffFilter === st.id ? "active" : ""}" onclick="dashStaffFilter = '${dashStaffFilter === st.id ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();"><div style="display:flex; justify-content:space-between;"><strong>${st.name}</strong><span class="tag">${stRows.filter(a => a.status === "booked").length} prévu</span></div><strong style="font-size:0.95rem; color:var(--brand);">${stDone.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(1)} DT</strong></div>`; }).join(""); const shown = dashStatusFilter === "all" ? baseFiltered : baseFiltered.filter(a => a.status === dashStatusFilter); document.getElementById("dashRows").innerHTML = shown.map(a => { const d = new Date(a.start_at); return `<div class="dash-row" onclick="openApptDetail('${a.id}')"><div><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${a.packLabel ? `🎁 ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation")}</div><div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div><div class="dash-right"><strong>${Number(a.price || 0).toFixed(1)} DT</strong><span class="tag">${a.status === "completed" ? "Payé" : "Réservé"}</span></div></div>`; }).join("") || `<div class="card">Aucune activité.</div>`; };
 
     window.deleteSelectedClients = async () => { const ids = [...selectedClientIds]; if (!ids.length || !confirm(`Supprimer ${ids.length} cliente(s) ?`)) return; for (const id of ids) { await sb.from("appointments").delete().eq("client_id", id); await sb.from("clients").delete().eq("id", id); selectedClientIds.delete(id); } loadData(); };
     function renderTemplates() { document.getElementById("view-templates").innerHTML = `<div class="grid-cards">` + templates.map((t, i) => `<div class="card"><strong>${t.label}</strong><textarea rows="4" oninput="templates[${i}].text = this.value">${t.text}</textarea><button class="btn btn-save" onclick="saveTemplates()">Enregistrer</button></div>`).join("") + `</div>`; }
