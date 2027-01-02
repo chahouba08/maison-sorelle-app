@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maison Sorelle — Studio OS v1.3</title>
+  <title>Maison Sorelle — Studio OS v1.4</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -140,8 +140,7 @@
       position: absolute; border-radius: var(--radius-sm); padding: 0.38rem 0.5rem; color: #0F172A; font-size: 0.78rem; font-weight: 700; line-height: 1.28; cursor: pointer;
       box-shadow: 0 2px 8px rgba(17, 24, 39, 0.1); overflow: hidden; z-index: 2; display: flex; flex-direction: column; gap: 0.15rem;
       border: 1.5px solid rgba(15, 23, 42, 0.22); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-      touch-action: pan-x pan-y;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      touch-action: pan-x pan-y; transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     .appt.holding { outline: 2.5px dashed var(--gold); transform: scale(1.02); touch-action: none; }
     .appt.dragging { opacity: 0.35; pointer-events: none; touch-action: none; }
@@ -176,21 +175,43 @@
     .team-avatar { width: 2.75rem; aspect-ratio: 1; border-radius: 999px; background: var(--gold-soft); border: 1.5px solid var(--gold); color: #7A5810; font-weight: 700; font-size: 0.9rem; display: grid; place-items: center; flex-shrink: 0; }
     .team-stats { display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: var(--space-sm); margin-bottom: var(--space-sm); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--space-sm); margin-bottom: var(--space-sm); }
     .kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-md); display: grid; gap: 0.2rem; text-align: left; cursor: pointer; }
     .kpi-card.active { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
     .kpi-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: clamp(1.05rem, 2.2vw, 1.35rem); font-weight: 700; color: var(--ink); }
+    .kpi-value { font-size: clamp(1.08rem, 2.2vw, 1.4rem); font-weight: 800; color: var(--ink); }
     .kpi-sub { font-size: 0.72rem; color: var(--muted); }
 
-    .staff-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 0.5rem; margin-bottom: var(--space-sm); }
-    .staff-sum-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.65rem 0.75rem; display: grid; gap: 0.15rem; cursor: pointer; }
-    .staff-sum-card.active { border-color: var(--brand); background: #FFFBF9; }
+    .focus-summary-card {
+      background: var(--surface);
+      border: 1px solid rgba(198, 156, 59, 0.45);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.95rem;
+      margin-bottom: var(--space-sm);
+      display: none;
+      gap: 0.55rem;
+    }
+    .focus-summary-card.open { display: grid; }
+    .focus-metrics { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
+
+    .selection-bar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.85rem;
+      margin-bottom: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
 
     .clients-list { display: grid; gap: 0.45rem; }
     .client-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.7rem 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
     .dash-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 0.75rem 0.9rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.65rem; cursor: pointer; flex-wrap: wrap; }
     .dash-row:hover { border-color: var(--brand); }
+    .dash-row-left { display: flex; align-items: flex-start; gap: 0.65rem; flex: 1 1 14rem; min-width: 0; }
     .dash-staff { font-size: 0.75rem; font-weight: 700; color: var(--brand); }
     .dash-client { font-size: 0.92rem; font-weight: 700; color: var(--ink); }
     .dash-srv { font-size: 0.78rem; color: var(--muted); }
@@ -279,7 +300,7 @@
       <div class="login-brand">
         <div class="login-badge"><img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" /></div>
         <div>
-          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.3</span></h1>
+          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.4</span></h1>
           <p class="login-sub">Connexion par nom d'utilisateur · Studio OS</p>
         </div>
       </div>
@@ -322,7 +343,7 @@
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" id="mobileBtn">☰</button>
         <h1 class="page-title" id="pageTitle">Agenda</h1>
-        <span class="ver-pill">v1.3</span>
+        <span class="ver-pill">v1.4</span>
       </div>
       <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
@@ -343,7 +364,7 @@
     </main>
   </div>
 
-  <!-- Custom In-App Confirmation Modal (Single clean click) -->
+  <!-- Custom In-App Confirmation Modal -->
   <div id="appConfirmModal" class="backdrop" style="z-index:90;">
     <div class="modal confirm-modal">
       <div class="confirm-icon" id="confirmIcon">✓</div>
@@ -368,7 +389,7 @@
           </div>
           <div class="client-actions" style="justify-content:center;">
             <a id="detailCallBtn" class="btn" href="#">📞 Appeler</a>
-            <button type="button" class="btn btn-gold" id="detailMsgBtn">💬 Message</button>
+            <button type="button" class="btn btn-gold" id="detailMsgBtn">✉️ SMS</button>
           </div>
           <div class="client-actions" style="justify-content:center;">
             <button type="button" class="btn admin-only" id="detailProfileBtn">Historique</button>
@@ -431,18 +452,18 @@
     </div>
   </div>
 
-  <!-- Modal Message -->
+  <!-- Modal SMS -->
   <div id="messageModal" class="backdrop" style="z-index:85;">
     <div class="modal" style="width:min(100%, 29rem);">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="msgClientTitle" style="margin:0; font-size:0.98rem;">Message client</h3>
+        <h3 id="msgClientTitle" style="margin:0; font-size:0.98rem;">SMS client</h3>
         <button type="button" class="icon-btn" id="closeMsgModalBtn">✕</button>
       </div>
       <div style="display:flex; gap:0.4rem; flex-wrap:wrap;" id="msgTypeChips"></div>
       <textarea id="msgModalText" rows="4"></textarea>
       <div class="client-actions">
         <button type="button" class="btn" id="msgCopyBtn">Copier</button>
-        <a id="msgWaBtn" class="btn btn-save" target="_blank" rel="noopener">Envoyer WhatsApp</a>
+        <a id="msgSmsBtn" class="btn btn-save">Envoyer SMS</a>
       </div>
     </div>
   </div>
@@ -646,13 +667,21 @@
     let sessionUser = JSON.parse(sessionStorage.getItem("ms_session") || "null");
 
     let matchedClientId = null, selectedClientIds = new Set(), activePresetSubIds = new Set(), extraQuickOptions = [], activePackOverride = null;
-    let realtimeTimer = null, pendingRealtimeReload = false, isLoadingData = false, dashStatusFilter = "all", dashStaffFilter = "all";
+    let realtimeTimer = null, pendingRealtimeReload = false, isLoadingData = false;
+    let dashStatusFilter = "all", dashStaffFilter = "all", dashServiceFilter = "all", dashSelectedIds = new Set();
     let dragState = null, holdTimer = null, holdOrigin = null, suppressNextClick = false;
 
     const datePicker = document.getElementById("datePicker");
     datePicker.value = getLocalDateStr();
 
     function savePacks() { localStorage.setItem("ms_packs", JSON.stringify(packsList)); }
+
+    function buildSmsHref(phone, text) {
+      const clean = (phone || "").replace(/[^0-9+]/g, "");
+      if (!clean) return "#";
+      const sep = /iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) ? "&" : "?";
+      return `sms:${clean}${sep}body=${encodeURIComponent(text || "")}`;
+    }
 
     function showAppConfirm({ title, message, okLabel = "OK, confirmer", danger = false }) {
       return new Promise((resolve) => {
@@ -661,13 +690,8 @@
         icon.textContent = danger ? "!" : "✓"; icon.className = danger ? "confirm-icon warn" : "confirm-icon";
         okBtn.textContent = okLabel; okBtn.className = danger ? "btn btn-danger" : "btn btn-save";
         let settled = false;
-        const finish = (val) => {
-          if (settled) return; settled = true;
-          closeBackdrop(bd); okBtn.onclick = null; cancelBtn.onclick = null; resolve(val);
-        };
-        okBtn.onclick = () => finish(true);
-        cancelBtn.onclick = () => finish(false);
-        openBackdrop(bd);
+        const finish = (val) => { if (settled) return; settled = true; closeBackdrop(bd); okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
+        okBtn.onclick = () => finish(true); cancelBtn.onclick = () => finish(false); openBackdrop(bd);
       });
     }
 
@@ -743,6 +767,7 @@
       ["calendar","team","services","packs","clients","dashboard","templates"].forEach(v => { document.getElementById(`view-${v}`).style.display = currentView === v ? "block" : "none"; });
       if (currentView === "calendar") renderCalendar();
       if (currentView === "packs") renderPacks();
+      if (currentView === "dashboard") renderDashboard();
       closeMobileDrawer();
     });
 
@@ -792,34 +817,29 @@
     function buildPassagerChoiceHtml() { const srvOpts = servicesList.map(s => `<option value="srv:${s.id}">${s.name} (${s.price} DT)</option>`).join(""); const packOpts = packsList.map(p => `<option value="pack:${p.id}">🎁 Pack: ${p.name} (${p.price} DT)</option>`).join(""); return `<option value="" selected disabled>Choisir prestation ou pack</option>` + (packOpts ? `<optgroup label="Packs">${packOpts}</optgroup>` : "") + `<optgroup label="Prestations">${srvOpts}</optgroup>`; }
     function buildStaffOptionsHtml(selectedId = "") { const active = staffList.filter(s => s.is_active !== false); return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join(""); }
 
-    // 450ms hold on mobile/touch, direct drag on mouse hold after 120ms
+    // Drag & Drop (450ms touch hold, 900ms mouse hold)
     const dragGhost = document.getElementById("dragGhost");
     function cancelDrag() {
       clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
       document.querySelectorAll(".appt.holding, .appt.dragging").forEach(el => el.classList.remove("holding", "dragging"));
       document.querySelectorAll(".staff-col.drop-target").forEach(el => el.classList.remove("drop-target"));
       document.querySelectorAll(".drop-preview").forEach(el => { el.style.display = "none"; });
-      dragGhost.style.display = "none";
-      document.body.classList.remove("dragging-appt");
-      dragState = null;
+      dragGhost.style.display = "none"; document.body.classList.remove("dragging-appt"); dragState = null;
     }
     function activateDrag(apptId, clientX, clientY, cardEl) {
       const a = allAppointmentsList.find(x => x.id === apptId);
       if (!a || (!isAdmin() && a.status === "completed")) return;
       const srvs = a.multiServices || [], dur = srvs.reduce((acc, s) => acc + Number(s.duration_minutes || 0), 0) || a.services?.duration_minutes || 60;
       const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager";
-      cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging");
-      document.body.classList.add("dragging-appt");
+      cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging"); document.body.classList.add("dragging-appt");
       try { navigator.vibrate?.(30); } catch {}
       dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null };
-      dragGhost.style.display = "grid";
-      dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`;
+      dragGhost.style.display = "grid"; dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`;
       updateDragPosition(clientX, clientY);
     }
     function updateDragPosition(clientX, clientY) {
       if (!dragState) return;
-      dragGhost.style.left = `${Math.min(window.innerWidth - 170, Math.max(8, clientX + 12))}px`;
-      dragGhost.style.top = `${Math.max(8, clientY - 22)}px`;
+      dragGhost.style.left = `${Math.min(window.innerWidth - 170, Math.max(8, clientX + 12))}px`; dragGhost.style.top = `${Math.max(8, clientY - 22)}px`;
       const { pxPerMin } = getCalMetrics(), cols = [...document.querySelectorAll(".staff-col")];
       let matchedCol = null;
       for (const col of cols) { const r = col.getBoundingClientRect(); if (clientX >= r.left && clientX <= r.right) { matchedCol = col; break; } }
@@ -852,22 +872,12 @@
     }
     window.addEventListener("pointermove", (e) => {
       if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 10) {
-        if (holdOrigin.pointerType === "mouse") {
-          const id = holdOrigin.apptId, el = holdOrigin.cardEl;
-          clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
-          activateDrag(id, e.clientX, e.clientY, el);
-          return;
-        }
-        clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
-        document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
+        if (holdOrigin.pointerType === "mouse") { const id = holdOrigin.apptId, el = holdOrigin.cardEl; clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; activateDrag(id, e.clientX, e.clientY, el); return; }
+        clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
       }
       if (dragState) { e.preventDefault(); updateDragPosition(e.clientX, e.clientY); }
     }, { passive: false });
-    window.addEventListener("pointerup", () => {
-      clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
-      document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
-      if (dragState) commitDragDrop();
-    });
+    window.addEventListener("pointerup", () => { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); if (dragState) commitDragDrop(); });
     window.addEventListener("pointercancel", cancelDrag);
 
     // Packs CRUD
@@ -882,8 +892,25 @@
     document.getElementById("closePackPickerBtn").onclick = () => packPickerBar.classList.remove("open");
     document.getElementById("applyPackBtn").onclick = () => { const pack = packsList.find(x => x.id === packSelectDropdown.value); if (!pack) return; activePackOverride = { name: pack.name, price: Number(pack.price || 0), duration: Number(pack.duration || 60) }; setSoloServiceRows(pack.serviceIds?.length ? pack.serviceIds : [servicesList[0]?.id || ""]); document.getElementById("priceInput").value = Number(pack.price || 0).toFixed(1); packPickerBar.classList.remove("open"); };
 
+    // SMS Modal (no WhatsApp)
     const messageModal = document.getElementById("messageModal"); document.getElementById("closeMsgModalBtn").onclick = () => closeBackdrop(messageModal);
-    window.openMessageModal = ({ name, phone, service, date, time, staff }) => { const cleanPhone = (phone || "").replace(/[^0-9]/g, ""), waPhone = cleanPhone.startsWith("216") ? cleanPhone : (cleanPhone ? "216" + cleanPhone : ""); document.getElementById("msgClientTitle").textContent = `Message · ${name || "Client"}`; let activeIdx = 0; const chipsWrap = document.getElementById("msgTypeChips"), txtEl = document.getElementById("msgModalText"), waBtn = document.getElementById("msgWaBtn"); const renderMsg = () => { const msg = (templates[activeIdx]?.text || "").replaceAll("{name}", name || "").replaceAll("{service}", service || "votre soin").replaceAll("{date}", date || "").replaceAll("{time}", time || "").replaceAll("{staff}", staff || ""); txtEl.value = msg; waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : "#"; waBtn.style.opacity = waPhone ? "1" : ".45"; chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="opt-chip ${i === activeIdx ? "active" : ""}" onclick="window.__setMsgTpl(${i})">${t.label}</button>`).join(""); }; window.__setMsgTpl = (i) => { activeIdx = i; renderMsg(); }; txtEl.oninput = () => { waBtn.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(txtEl.value)}` : "#"; }; document.getElementById("msgCopyBtn").onclick = () => { navigator.clipboard?.writeText(txtEl.value); alert("Copié."); }; renderMsg(); openBackdrop(messageModal); };
+    window.openMessageModal = ({ name, phone, service, date, time, staff }) => {
+      document.getElementById("msgClientTitle").textContent = `SMS · ${name || "Client"}`;
+      let activeIdx = 0; const chipsWrap = document.getElementById("msgTypeChips"), txtEl = document.getElementById("msgModalText"), smsBtn = document.getElementById("msgSmsBtn");
+      const syncSms = () => {
+        smsBtn.href = buildSmsHref(phone, txtEl.value);
+        smsBtn.style.opacity = (phone || "").replace(/[^0-9]/g, "") ? "1" : ".45";
+      };
+      const renderMsg = () => {
+        const msg = (templates[activeIdx]?.text || "").replaceAll("{name}", name || "").replaceAll("{service}", service || "votre soin").replaceAll("{date}", date || "").replaceAll("{time}", time || "").replaceAll("{staff}", staff || "");
+        txtEl.value = msg; syncSms();
+        chipsWrap.innerHTML = templates.map((t, i) => `<button type="button" class="opt-chip ${i === activeIdx ? "active" : ""}" onclick="window.__setMsgTpl(${i})">${t.label}</button>`).join("");
+      };
+      window.__setMsgTpl = (i) => { activeIdx = i; renderMsg(); };
+      txtEl.oninput = syncSms;
+      document.getElementById("msgCopyBtn").onclick = () => { navigator.clipboard?.writeText(txtEl.value); alert("Copié."); };
+      renderMsg(); openBackdrop(messageModal);
+    };
 
     window.togglePassagerName = () => { const hasName = document.getElementById("passagerHasName").checked; document.getElementById("passagerNameWrap").style.display = hasName ? "grid" : "none"; if (hasName) document.getElementById("passagerNameInput").focus(); else document.getElementById("passagerNameInput").value = ""; };
     const passagerModal = document.getElementById("passagerModal"); document.getElementById("closePassagerBtn").onclick = () => closeBackdrop(passagerModal); document.getElementById("cancelPassagerBtn").onclick = () => closeBackdrop(passagerModal);
@@ -976,14 +1003,10 @@
         const apptId = cardEl.dataset.apptId;
         cardEl.addEventListener("pointerdown", (e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
-          clearTimeout(holdTimer);
-          holdOrigin = { x: e.clientX, y: e.clientY, pointerType: e.pointerType, apptId, cardEl };
+          clearTimeout(holdTimer); holdOrigin = { x: e.clientX, y: e.clientY, pointerType: e.pointerType, apptId, cardEl };
           cardEl.classList.add("holding");
           const delay = e.pointerType === "touch" ? 450 : 900;
-          holdTimer = setTimeout(() => {
-            if (!holdOrigin) return;
-            activateDrag(apptId, holdOrigin.x, holdOrigin.y, cardEl);
-          }, delay);
+          holdTimer = setTimeout(() => { if (!holdOrigin) return; activateDrag(apptId, holdOrigin.x, holdOrigin.y, cardEl); }, delay);
         });
       });
     }
@@ -1003,21 +1026,195 @@
     window.toggleClientSelection = (id, checked) => { if (checked) selectedClientIds.add(id); else selectedClientIds.delete(id); updateDeleteSelectedBtn(); };
     function updateDeleteSelectedBtn() { const b = document.getElementById("deleteSelectedClientsBtn"); if (b) b.textContent = `Supprimer (${selectedClientIds.size})`; }
     function getFilteredClients() { const q = (document.getElementById("clientSearch")?.value || "").toLowerCase().trim(), day = document.getElementById("clientDayFilter")?.value || "", att = document.getElementById("clientAttendanceFilter")?.value || "all", stats = {}; allAppointmentsList.forEach(a => { if (a.client_id && a.status !== "cancelled") stats[a.client_id] = (stats[a.client_id] || 0) + 1; }); return clientsList.filter(c => { if (!((c.full_name || "").toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q))) return false; if (!day || att === "all") return true; const has = allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && getLocalDateStr(new Date(a.start_at)) === day); return att === "visited" ? has : !has; }).sort((a, b) => (stats[b.id] || 0) - (stats[a.id] || 0)); }
-    window.renderClientsList = () => { const day = document.getElementById("clientDayFilter")?.value || ""; document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => { const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length, visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && getLocalDateStr(new Date(a.start_at)) === day) : false, phone = (c.phone || "").replace(/[^0-9]/g, ""), lastA = allAppointmentsList.find(a => a.client_id === c.id), ld = lastA ? new Date(lastA.start_at) : null, safeName = (c.full_name || "").replace(/'/g, "\\'"), safePhone = (c.phone || "").replace(/'/g, "\\'"), safeSrv = (lastA?.packLabel || lastA?.services?.name || "votre soin").replace(/'/g, "\\'"), safeDate = ld ? ld.toLocaleDateString("fr-FR") : "", safeTime = ld ? ld.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "", safeStaff = (lastA?.staff?.name || "").replace(/'/g, "\\'"); return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:0.78rem;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">📞 Appeler</a>` : ""}<button type="button" class="btn btn-gold" onclick="openMessageModal({ name: '${safeName}', phone: '${safePhone}', service: '${safeSrv}', date: '${safeDate}', time: '${safeTime}', staff: '${safeStaff}' })">💬 Message</button><button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`; }).join("") || `<div class="card">Aucune cliente.</div>`; updateDeleteSelectedBtn(); };
+    window.renderClientsList = () => { const day = document.getElementById("clientDayFilter")?.value || ""; document.getElementById("clientsList").innerHTML = getFilteredClients().map(c => { const visits = allAppointmentsList.filter(a => a.client_id === c.id && a.status !== "cancelled").length, visitedDay = day ? allAppointmentsList.some(a => a.client_id === c.id && a.status !== "cancelled" && getLocalDateStr(new Date(a.start_at)) === day) : false, phone = (c.phone || "").replace(/[^0-9]/g, ""), lastA = allAppointmentsList.find(a => a.client_id === c.id), ld = lastA ? new Date(lastA.start_at) : null, safeName = (c.full_name || "").replace(/'/g, "\\'"), safePhone = (c.phone || "").replace(/'/g, "\\'"), safeSrv = (lastA?.packLabel || lastA?.services?.name || "votre soin").replace(/'/g, "\\'"), safeDate = ld ? ld.toLocaleDateString("fr-FR") : "", safeTime = ld ? ld.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "", safeStaff = (lastA?.staff?.name || "").replace(/'/g, "\\'"); return `<div class="client-row"><div class="client-main"><input type="checkbox" ${selectedClientIds.has(c.id) ? "checked" : ""} onchange="toggleClientSelection('${c.id}', this.checked)" style="width:auto;" /><div class="client-meta" style="cursor:pointer;" onclick="openClientFiche('${c.id}')"><strong>${c.full_name}</strong><span style="color:var(--muted); font-size:0.78rem;">${c.phone || "Client passager"}</span></div></div><div class="client-actions"><span class="tag">${visits} visite(s)</span>${day ? `<span class="tag">${visitedDay ? "Venu" : "Non venu"}</span>` : ""}${phone ? `<a class="btn" href="tel:${phone}">📞 Appeler</a>` : ""}<button type="button" class="btn btn-gold" onclick="openMessageModal({ name: '${safeName}', phone: '${safePhone}', service: '${safeSrv}', date: '${safeDate}', time: '${safeTime}', staff: '${safeStaff}' })">✉️ SMS</button><button class="btn btn-dark" onclick="openClientFiche('${c.id}')">Historique</button></div></div>`; }).join("") || `<div class="card">Aucune cliente.</div>`; updateDeleteSelectedBtn(); };
 
-    function renderDashboard() { const el = document.getElementById("view-dashboard"); if (!document.getElementById("dashPeriod")) { el.innerHTML = `<div class="filter-bar"><select id="dashPeriod" onchange="renderDashboardList()"><option value="day">Jour</option><option value="week">7 jours</option><option value="month">Mois</option></select><input type="date" id="dashDate" onchange="renderDashboardList()" /><select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();"></select><button type="button" class="btn btn-dark" onclick="exportDashboardCsv()">Export CSV</button><button type="button" class="btn btn-gold" onclick="printDashboardReport()">Imprimer N&amp;B</button></div><div id="dashKpis" class="kpi-grid"></div><div id="dashStaffSummary" class="staff-summary-grid"></div><div id="dashRows" class="clients-list"></div>`; document.getElementById("dashDate").value = datePicker.value; } const sel = document.getElementById("dashStaffSelect"); if (sel) sel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join(""); renderDashboardList(); }
-    function getDashboardRowsData() { const period = document.getElementById("dashPeriod")?.value || "day", baseDate = document.getElementById("dashDate")?.value || datePicker.value, baseDt = new Date(`${baseDate}T00:00:00`); const periodRows = allAppointmentsList.filter(a => { if (a.status === "cancelled") return false; const dStr = getLocalDateStr(new Date(a.start_at)); if (period === "day") return dStr === baseDate; const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000; return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === baseDate.slice(0, 7); }); const baseFiltered = dashStaffFilter === "all" ? periodRows : periodRows.filter(a => a.staff_id === dashStaffFilter); return { period, baseDate, periodRows, baseFiltered }; }
-    window.printDashboardReport = () => { const { baseDate, periodRows, baseFiltered } = getDashboardRowsData(), done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked"), rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0); const staffHtml = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<tr><td>${st.name}</td><td>${stDone.length}</td><td>${stRows.filter(a => a.status === "booked").length}</td><td>${stDone.reduce((sum, a) => sum + Number(a.price || 0), 0).toFixed(1)} DT</td></tr>`; }).join(""); const rowsHtml = baseFiltered.map(a => { const d = new Date(a.start_at), srv = a.packLabel ? `Pack: ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || ""), cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; return `<tr><td>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td><td>${a.staff?.name || ""}</td><td>${cl}</td><td>${srv}</td><td>${a.status === "completed" ? "Payé" : "Réservé"}</td><td>${Number(a.price || 0).toFixed(1)} DT</td></tr>`; }).join(""); const win = window.open("", "_blank"); if (!win) return alert("Autorisez les pop-ups pour imprimer."); win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport ${baseDate}</title><style>body{font-family:sans-serif;color:#000;background:#fff;padding:16px;}h1{font-size:18px;margin:0 0 4px;}p{margin:0 0 12px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;}th,td{border:1px solid #000;padding:6px;text-align:left;}.kpi{display:flex;gap:12px;margin-bottom:14px;}.kpi div{border:1px solid #000;padding:8px 12px;flex:1;}</style></head><body><h1>Maison Sorelle — Rapport Journalier</h1><p>Date : ${baseDate}</p><div class="kpi"><div><strong>Recette Payé:</strong> ${rev.toFixed(1)} DT</div><div><strong>Prévu:</strong> ${exp.toFixed(1)} DT</div><div><strong>Payés:</strong> ${done.length}</div><div><strong>Total RDV:</strong> ${baseFiltered.length}</div></div><h3>Performance Équipe</h3><table><thead><tr><th>Nom</th><th>Payés</th><th>Prévus</th><th>Recette</th></tr></thead><tbody>${staffHtml}</tbody></table><h3>Détail des rendez-vous</h3><table><thead><tr><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="6">Aucune activité</td></tr>'}</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>`); win.document.close(); };
-    window.exportDashboardCsv = () => { const { baseDate, baseFiltered } = getDashboardRowsData(), lines = ["Date,Heure,Collaboratrice,Client,Prestation,Statut,Prix (DT)"]; baseFiltered.forEach(a => { const d = new Date(a.start_at), srv = a.packLabel ? `Pack: ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || ""), st = a.status === "completed" ? "Payé" : "Réservé", cl = a.memberDisplayName || a.clients?.full_name || "Client passager"; lines.push([baseDate, d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), a.staff?.name || "", cl, srv, st, Number(a.price || 0).toFixed(1)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")); }); const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `maison-sorelle-${baseDate}.csv`; a.click(); URL.revokeObjectURL(url); };
-    window.setDashStatusFilter = (st) => { dashStatusFilter = dashStatusFilter === st ? "all" : st; renderDashboardList(); };
-    window.renderDashboardList = () => { const { periodRows, baseFiltered } = getDashboardRowsData(), done = baseFiltered.filter(a => a.status === "completed"), booked = baseFiltered.filter(a => a.status === "booked"), rev = done.reduce((s, a) => s + Number(a.price || 0), 0), exp = booked.reduce((s, a) => s + Number(a.price || 0), 0), counts = {}; baseFiltered.forEach(a => (a.multiServices || [a.services]).filter(Boolean).forEach(s => counts[s.name] = (counts[s.name] || 0) + 1)); const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]; document.getElementById("dashKpis").innerHTML = `<button type="button" class="kpi-card ${dashStatusFilter === "completed" ? "active" : ""}" onclick="setDashStatusFilter('completed')"><span class="kpi-label">Recette (Payé)</span><span class="kpi-value">${rev.toFixed(1)} DT</span><span class="kpi-sub">Prévu : ${exp.toFixed(1)} DT</span></button><button type="button" class="kpi-card ${dashStatusFilter === "booked" ? "active" : ""}" onclick="setDashStatusFilter('booked')"><span class="kpi-label">Pas venue / RDV</span><span class="kpi-value">${booked.length} / ${baseFiltered.length}</span><span class="kpi-sub">${new Set(baseFiltered.map(a => a.client_id).filter(Boolean)).size} client(s)</span></button><button type="button" class="kpi-card ${dashStatusFilter === "all" ? "active" : ""}" onclick="setDashStatusFilter('all')"><span class="kpi-label">Payés</span><span class="kpi-value">${done.length}</span><span class="kpi-sub">Tout voir</span></button><div class="kpi-card" style="cursor:default;"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:0.95rem;">${top ? `${top[0]} (${top[1]})` : "—"}</span></div>`; document.getElementById("dashStaffSummary").innerHTML = staffList.filter(s => s.is_active !== false).map(st => { const stRows = periodRows.filter(a => a.staff_id === st.id), stDone = stRows.filter(a => a.status === "completed"); return `<div class="staff-sum-card ${dashStaffFilter === st.id ? "active" : ""}" onclick="dashStaffFilter = '${dashStaffFilter === st.id ? "all" : st.id}'; document.getElementById('dashStaffSelect').value = dashStaffFilter; renderDashboardList();"><div style="display:flex; justify-content:space-between;"><strong>${st.name}</strong><span class="tag">${stRows.filter(a => a.status === "booked").length} prévu</span></div><strong style="font-size:0.95rem; color:var(--brand);">${stDone.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(1)} DT</strong></div>`; }).join(""); const shown = dashStatusFilter === "all" ? baseFiltered : baseFiltered.filter(a => a.status === dashStatusFilter); document.getElementById("dashRows").innerHTML = shown.map(a => { const d = new Date(a.start_at); return `<div class="dash-row" onclick="openApptDetail('${a.id}')"><div><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${a.packLabel ? `🎁 ${a.packLabel}` : ((a.multiServices || []).map(s => s.name).join(" + ") || a.services?.name || "Prestation")}</div><div class="dash-time">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div><div class="dash-right"><strong>${Number(a.price || 0).toFixed(1)} DT</strong><span class="tag">${a.status === "completed" ? "Payé" : "Réservé"}</span></div></div>`; }).join("") || `<div class="card">Aucune activité.</div>`; };
+    // Dashboard v1.4
+    function getApptServiceLabel(a) {
+      if (a.packLabel) return `Pack: ${a.packLabel}`;
+      const names = (a.multiServices || []).map(s => s.name).filter(Boolean);
+      return names.length ? names.join(" + ") : (a.services?.name || "Prestation");
+    }
+
+    function renderDashboard() {
+      const el = document.getElementById("view-dashboard");
+      if (!document.getElementById("dashPeriod")) {
+        el.innerHTML = `
+          <div class="filter-bar">
+            <select id="dashPeriod" onchange="renderDashboardList()">
+              <option value="day">Jour</option>
+              <option value="week">Semaine (7j)</option>
+              <option value="month">Mois</option>
+            </select>
+            <input type="date" id="dashDate" onchange="renderDashboardList()" />
+            <select id="dashStaffSelect" onchange="dashStaffFilter = this.value; renderDashboardList();"></select>
+            <select id="dashServiceSelect" onchange="dashServiceFilter = this.value; renderDashboardList();"></select>
+            <select id="dashStatusSelect" onchange="dashStatusFilter = this.value; renderDashboardList();">
+              <option value="all">Tous statuts</option>
+              <option value="completed">Payé</option>
+              <option value="booked">Réservé</option>
+              <option value="cancelled">Pas venue</option>
+            </select>
+          </div>
+          <div id="dashKpis" class="kpi-grid"></div>
+          <div id="dashFocusSummary" class="focus-summary-card"></div>
+          <div class="selection-bar">
+            <div class="client-actions">
+              <button type="button" class="btn" id="dashSelectAllBtn" onclick="toggleSelectAllDash()">Tout sélectionner</button>
+              <span class="tag" id="dashSelectedSummary">0 sélectionné · 0.0 DT</span>
+            </div>
+            <div class="client-actions">
+              <button type="button" class="btn btn-dark" onclick="exportDashboardCsv()">Export CSV</button>
+              <button type="button" class="btn btn-gold" onclick="printDashboardReport()">Imprimer sélection (N&amp;B)</button>
+            </div>
+          </div>
+          <div id="dashRows" class="clients-list"></div>
+        `;
+        document.getElementById("dashDate").value = datePicker.value;
+      }
+
+      const staffSel = document.getElementById("dashStaffSelect");
+      if (staffSel) {
+        staffSel.innerHTML = `<option value="all">Toute l'équipe</option>` + staffList.filter(s => s.is_active !== false).map(s => `<option value="${s.id}" ${dashStaffFilter === s.id ? "selected" : ""}>${s.name}</option>`).join("");
+      }
+      const srvSel = document.getElementById("dashServiceSelect");
+      if (srvSel) {
+        const srvLabels = [...new Set(allAppointmentsList.map(getApptServiceLabel).filter(Boolean))];
+        srvSel.innerHTML = `<option value="all">Toutes prestations</option>` + srvLabels.map(lbl => `<option value="${lbl.replace(/"/g, "&quot;")}" ${dashServiceFilter === lbl ? "selected" : ""}>${lbl}</option>`).join("");
+      }
+      renderDashboardList();
+    }
+
+    function getDashboardData() {
+      const period = document.getElementById("dashPeriod")?.value || "day";
+      const baseDate = document.getElementById("dashDate")?.value || datePicker.value;
+      const baseDt = new Date(`${baseDate}T00:00:00`);
+      const monthKey = baseDate.slice(0, 7);
+
+      const dayRows = allAppointmentsList.filter(a => getLocalDateStr(new Date(a.start_at)) === baseDate);
+      const monthRows = allAppointmentsList.filter(a => getLocalDateStr(new Date(a.start_at)).slice(0, 7) === monthKey);
+
+      const periodRows = allAppointmentsList.filter(a => {
+        const dStr = getLocalDateStr(new Date(a.start_at));
+        if (period === "day") return dStr === baseDate;
+        const diff = (baseDt - new Date(`${dStr}T00:00:00`)) / 86400000;
+        return period === "week" ? (diff >= 0 && diff < 7) : dStr.slice(0, 7) === monthKey;
+      });
+
+      const filtered = periodRows.filter(a => {
+        if (dashStaffFilter !== "all" && a.staff_id !== dashStaffFilter) return false;
+        if (dashServiceFilter !== "all" && getApptServiceLabel(a) !== dashServiceFilter) return false;
+        if (dashStatusFilter !== "all" && a.status !== dashStatusFilter) return false;
+        return true;
+      });
+
+      return { period, baseDate, monthKey, dayRows, monthRows, periodRows, filtered };
+    }
+
+    window.toggleDashRowSelection = (id, checked) => {
+      if (checked) dashSelectedIds.add(id); else dashSelectedIds.delete(id);
+      updateDashSelectionSummary();
+    };
+    window.toggleSelectAllDash = () => {
+      const { filtered } = getDashboardData();
+      const allSelected = filtered.length && filtered.every(a => dashSelectedIds.has(a.id));
+      if (allSelected) filtered.forEach(a => dashSelectedIds.delete(a.id));
+      else filtered.forEach(a => dashSelectedIds.add(a.id));
+      renderDashboardList();
+    };
+    function updateDashSelectionSummary() {
+      const { filtered } = getDashboardData();
+      const chosen = filtered.filter(a => dashSelectedIds.has(a.id));
+      const sum = chosen.reduce((s, a) => s + Number(a.price || 0), 0);
+      const el = document.getElementById("dashSelectedSummary");
+      if (el) el.textContent = `${chosen.length} sélectionné · ${sum.toFixed(1)} DT`;
+    }
+
+    window.printDashboardReport = () => {
+      const { baseDate, period, filtered } = getDashboardData();
+      const chosen = filtered.filter(a => dashSelectedIds.has(a.id));
+      const rows = chosen.length ? chosen : filtered;
+      const total = rows.reduce((s, a) => s + Number(a.price || 0), 0);
+      const staffName = dashStaffFilter === "all" ? "Toute l'équipe" : (staffList.find(s => s.id === dashStaffFilter)?.name || "");
+      const rowsHtml = rows.map(a => {
+        const d = new Date(a.start_at);
+        const st = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé");
+        const cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
+        return `<tr><td>${getLocalDateStr(d)}</td><td>${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</td><td>${a.staff?.name || ""}</td><td>${cl}</td><td>${getApptServiceLabel(a)}</td><td>${st}</td><td>${Number(a.price || 0).toFixed(1)} DT</td></tr>`;
+      }).join("");
+      const win = window.open("", "_blank");
+      if (!win) return alert("Autorisez les pop-ups pour imprimer.");
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rapport ${baseDate}</title><style>body{font-family:sans-serif;color:#000;background:#fff;padding:16px;}h1{font-size:18px;margin:0 0 6px;}p{margin:0 0 12px;font-size:12px;}table{width:100%;border-collapse:collapse;font-size:12px;}th,td{border:1px solid #000;padding:6px;text-align:left;}</style></head><body><h1>Maison Sorelle — Rapport (${period})</h1><p>Date : ${baseDate} · Équipe : ${staffName} · Prestation : ${dashServiceFilter} · Total : ${total.toFixed(1)} DT (${rows.length})</p><table><thead><tr><th>Date</th><th>Heure</th><th>Équipe</th><th>Client</th><th>Prestation</th><th>Statut</th><th>Prix</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="7">Aucune ligne</td></tr>'}</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      win.document.close();
+    };
+
+    window.exportDashboardCsv = () => {
+      const { baseDate, filtered } = getDashboardData();
+      const chosen = filtered.filter(a => dashSelectedIds.has(a.id));
+      const rows = chosen.length ? chosen : filtered;
+      const lines = ["Date,Heure,Collaboratrice,Client,Prestation,Statut,Prix (DT)"];
+      rows.forEach(a => {
+        const d = new Date(a.start_at);
+        const st = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé");
+        const cl = a.memberDisplayName || a.clients?.full_name || "Client passager";
+        lines.push([getLocalDateStr(d), d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), a.staff?.name || "", cl, getApptServiceLabel(a), st, Number(a.price || 0).toFixed(1)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `maison-sorelle-${baseDate}.csv`; a.click(); URL.revokeObjectURL(url);
+    };
+
+    window.renderDashboardList = () => {
+      const { dayRows, monthRows, periodRows, filtered } = getDashboardData();
+      const dayPaid = dayRows.filter(a => a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0);
+      const dayBooked = dayRows.filter(a => a.status === "booked").reduce((s, a) => s + Number(a.price || 0), 0);
+      const monthPaid = monthRows.filter(a => a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0);
+
+      const counts = {};
+      periodRows.filter(a => a.status !== "cancelled").forEach(a => { const lbl = getApptServiceLabel(a); counts[lbl] = (counts[lbl] || 0) + 1; });
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById("dashKpis").innerHTML = `
+        <div class="kpi-card" style="cursor:default;"><span class="kpi-label">Recette du jour (Payé)</span><span class="kpi-value">${dayPaid.toFixed(1)} DT</span><span class="kpi-sub">Prévu : ${dayBooked.toFixed(1)} DT</span></div>
+        <div class="kpi-card" style="cursor:default;"><span class="kpi-label">Recette du mois (Payé)</span><span class="kpi-value">${monthPaid.toFixed(1)} DT</span><span class="kpi-sub">${monthRows.filter(a => a.status === "completed").length} payé(s)</span></div>
+        <div class="kpi-card" style="cursor:default;"><span class="kpi-label">Top prestation</span><span class="kpi-value" style="font-size:0.95rem;">${top ? `${top[0]} (${top[1]})` : "—"}</span><span class="kpi-sub">Période sélectionnée</span></div>
+      `;
+
+      const focusEl = document.getElementById("dashFocusSummary");
+      if (dashStaffFilter !== "all") {
+        const st = staffList.find(s => s.id === dashStaffFilter);
+        const stPeriodPaid = periodRows.filter(a => a.staff_id === dashStaffFilter && a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0);
+        const stMonthPaid = monthRows.filter(a => a.staff_id === dashStaffFilter && a.status === "completed").reduce((s, a) => s + Number(a.price || 0), 0);
+        const stClients = new Set(periodRows.filter(a => a.staff_id === dashStaffFilter && a.status !== "cancelled").map(a => a.client_id).filter(Boolean)).size;
+        const stCounts = {};
+        periodRows.filter(a => a.staff_id === dashStaffFilter && a.status !== "cancelled").forEach(a => { const lbl = getApptServiceLabel(a); stCounts[lbl] = (stCounts[lbl] || 0) + 1; });
+        const stTop = Object.entries(stCounts).sort((a, b) => b[1] - a[1])[0];
+        focusEl.className = "focus-summary-card open";
+        focusEl.innerHTML = `<strong>Résumé · ${st?.name || ""}</strong><div class="focus-metrics"><span class="tag">Période : ${stPeriodPaid.toFixed(1)} DT</span><span class="tag">Mois : ${stMonthPaid.toFixed(1)} DT</span><span class="tag">${stClients} client(s)</span><span class="tag">Top : ${stTop ? `${stTop[0]} (${stTop[1]})` : "—"}</span></div>`;
+      } else if (dashServiceFilter !== "all") {
+        const srvRows = periodRows.filter(a => a.status !== "cancelled" && getApptServiceLabel(a) === dashServiceFilter);
+        const byStaff = {};
+        srvRows.forEach(a => { const k = a.staff?.name || "Équipe"; byStaff[k] = (byStaff[k] || 0) + 1; });
+        const breakdown = Object.entries(byStaff).map(([k, v]) => `<span class="tag">${k} : ${v}</span>`).join("");
+        focusEl.className = "focus-summary-card open";
+        focusEl.innerHTML = `<strong>Répartition · ${dashServiceFilter}</strong><div class="focus-metrics">${breakdown || `<span class="tag">Aucune</span>`}</div>`;
+      } else {
+        focusEl.className = "focus-summary-card";
+        focusEl.innerHTML = "";
+      }
+
+      document.getElementById("dashRows").innerHTML = filtered.map(a => {
+        const d = new Date(a.start_at);
+        const stLabel = a.status === "completed" ? "Payé" : (a.status === "cancelled" ? "Pas venue" : "Réservé");
+        return `<div class="dash-row"><div class="dash-row-left"><input type="checkbox" ${dashSelectedIds.has(a.id) ? "checked" : ""} onchange="event.stopPropagation(); toggleDashRowSelection('${a.id}', this.checked)" style="width:auto; margin-top:0.2rem;" /><div style="flex:1; min-width:0; cursor:pointer;" onclick="openApptDetail('${a.id}')"><div class="dash-staff">${a.staff?.name || "Équipe"}</div><div class="dash-client">${a.memberDisplayName || a.clients?.full_name || "Client passager"}</div><div class="dash-srv">${getApptServiceLabel(a)}</div><div class="dash-time">${getLocalDateStr(d)} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</div></div></div><div class="dash-right"><strong>${Number(a.price || 0).toFixed(1)} DT</strong><span class="tag">${stLabel}</span></div></div>`;
+      }).join("") || `<div class="card">Aucune activité.</div>`;
+      updateDashSelectionSummary();
+    };
 
     window.deleteSelectedClients = async () => { const ids = [...selectedClientIds]; if (!ids.length || !confirm(`Supprimer ${ids.length} cliente(s) ?`)) return; for (const id of ids) { await sb.from("appointments").delete().eq("client_id", id); await sb.from("clients").delete().eq("id", id); selectedClientIds.delete(id); } loadData(); };
     function renderTemplates() { document.getElementById("view-templates").innerHTML = `<div class="grid-cards">` + templates.map((t, i) => `<div class="card"><strong>${t.label}</strong><textarea rows="4" oninput="templates[${i}].text = this.value">${t.text}</textarea><button class="btn btn-save" onclick="saveTemplates()">Enregistrer</button></div>`).join("") + `</div>`; }
     window.saveTemplates = () => { localStorage.setItem("ms_templates", JSON.stringify(templates)); alert("Enregistré."); };
 
     const clientModal = document.getElementById("clientModal"); document.getElementById("closeClientBtn").onclick = () => closeBackdrop(clientModal);
-    window.openClientFiche = (clientId) => { const client = clientsList.find(c => c.id === clientId); if (!client) return; document.getElementById("clientModalTitle").textContent = client.full_name; const phone = (client.phone || "").replace(/[^0-9]/g, ""); document.getElementById("clientContactBar").innerHTML = phone ? `<span class="tag">📞 ${client.phone}</span>` : `<span class="tag">Sans numéro</span>`; const hist = allAppointmentsList.filter(a => a.client_id === clientId); document.getElementById("clientHistoryList").innerHTML = hist.map(h => { const d = new Date(h.start_at), stLabel = h.status === "completed" ? "Payé" : (h.status === "cancelled" ? "Pas venue" : "Réservé"), srvLabel = h.packLabel ? `🎁 ${h.packLabel}` : ((h.multiServices || []).map(s => s.name).join(" + ") || h.services?.name || "Soin"); return `<div class="history-item"><div><strong>${srvLabel}</strong> · ${h.staff?.name || ""}<br/><span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div style="text-align:right;"><span class="tag">${stLabel}</span><br/><strong>${Number(h.price || 0).toFixed(1)} DT</strong></div></div>`; }).join("") || `<div class="tag">Aucun historique.</div>`; openBackdrop(clientModal); };
+    window.openClientFiche = (clientId) => { const client = clientsList.find(c => c.id === clientId); if (!client) return; document.getElementById("clientModalTitle").textContent = client.full_name; const phone = (client.phone || "").replace(/[^0-9]/g, ""); document.getElementById("clientContactBar").innerHTML = phone ? `<span class="tag">📞 ${client.phone}</span>` : `<span class="tag">Sans numéro</span>`; const hist = allAppointmentsList.filter(a => a.client_id === clientId); document.getElementById("clientHistoryList").innerHTML = hist.map(h => { const d = new Date(h.start_at), stLabel = h.status === "completed" ? "Payé" : (h.status === "cancelled" ? "Pas venue" : "Réservé"); return `<div class="history-item"><div><strong>${getApptServiceLabel(h)}</strong> · ${h.staff?.name || ""}<br/><span style="color:var(--muted);">${d.toLocaleDateString("fr-FR")} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div><div style="text-align:right;"><span class="tag">${stLabel}</span><br/><strong>${Number(h.price || 0).toFixed(1)} DT</strong></div></div>`; }).join("") || `<div class="tag">Aucun historique.</div>`; openBackdrop(clientModal); };
 
     const apptModal = document.getElementById("apptModal");
     function openNewAppt({ staffId = "", date = datePicker.value, time = "10:30" } = {}) { packPickerBar.classList.remove("open"); activePackOverride = null; document.getElementById("apptId").value = ""; document.getElementById("apptModalTitle").textContent = "Nouveau rendez-vous"; document.getElementById("apptForm").reset(); document.getElementById("apptDate").value = date; document.getElementById("startTime").value = time; matchedClientId = null; activePresetSubIds = new Set(); extraQuickOptions = []; document.getElementById("matchedClientBadge").style.display = "none"; document.getElementById("apptHistoryBtn").style.display = "none"; document.getElementById("deleteApptBtn").style.display = "none"; populateStaffSelect(true); if (staffId && staffId !== "all") document.getElementById("staffSelect").value = staffId; setSoloServiceRows([""]); onPhoneInput(); openBackdrop(apptModal); }
