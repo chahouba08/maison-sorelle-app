@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maison Sorelle — Studio OS v1.2</title>
+  <title>Maison Sorelle — Studio OS v1.3</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -139,11 +139,12 @@
     .appt {
       position: absolute; border-radius: var(--radius-sm); padding: 0.38rem 0.5rem; color: #0F172A; font-size: 0.78rem; font-weight: 700; line-height: 1.28; cursor: pointer;
       box-shadow: 0 2px 8px rgba(17, 24, 39, 0.1); overflow: hidden; z-index: 2; display: flex; flex-direction: column; gap: 0.15rem;
-      border: 1.5px solid rgba(15, 23, 42, 0.22); user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y;
+      border: 1.5px solid rgba(15, 23, 42, 0.22); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: pan-x pan-y;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .appt.holding { outline: 2.5px dashed var(--gold); transform: scale(1.015); }
-    .appt.dragging { opacity: 0.35; pointer-events: none; }
+    .appt.holding { outline: 2.5px dashed var(--gold); transform: scale(1.02); touch-action: none; }
+    .appt.dragging { opacity: 0.35; pointer-events: none; touch-action: none; }
     .appt.done { border-color: rgba(21, 128, 61, 0.65); }
     .appt.cancelled { opacity: 0.62; }
     .appt.cancelled .appt-title, .appt.cancelled .appt-sub { text-decoration: line-through; }
@@ -243,7 +244,6 @@
     .confirm-icon { width: 3rem; aspect-ratio: 1; border-radius: 999px; background: rgba(21, 128, 61, 0.12); color: var(--ok); display: grid; place-items: center; font-size: 1.35rem; margin: 0 auto; font-weight: 700; }
     .confirm-icon.warn { background: rgba(185, 28, 28, 0.12); color: var(--danger); }
     .confirm-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.25rem; }
-    .confirm-hint { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
     .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
     .row-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(6.5rem, 7.5rem); gap: 0.5rem; }
@@ -279,7 +279,7 @@
       <div class="login-brand">
         <div class="login-badge"><img src="417438435_289753890793033_7353333411573992843_n.jpg" alt="Maison Sorelle" class="brand-img" /></div>
         <div>
-          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.2</span></h1>
+          <h1 class="login-title">MAISON SORELLE <span class="ver-pill">v1.3</span></h1>
           <p class="login-sub">Connexion par nom d'utilisateur · Studio OS</p>
         </div>
       </div>
@@ -322,7 +322,7 @@
       <div class="topbar-left">
         <button class="icon-btn mobile-menu-btn" id="mobileBtn">☰</button>
         <h1 class="page-title" id="pageTitle">Agenda</h1>
-        <span class="ver-pill">v1.2</span>
+        <span class="ver-pill">v1.3</span>
       </div>
       <div class="topbar-right" id="agendaControls">
         <input type="date" id="datePicker" />
@@ -343,13 +343,12 @@
     </main>
   </div>
 
-  <!-- Custom In-App Confirmation Modal (Double-click / Double-tap) -->
+  <!-- Custom In-App Confirmation Modal (Single clean click) -->
   <div id="appConfirmModal" class="backdrop" style="z-index:90;">
     <div class="modal confirm-modal">
       <div class="confirm-icon" id="confirmIcon">✓</div>
       <h3 id="confirmTitle" style="margin:0; font-size:1.06rem;">Confirmer</h3>
       <p id="confirmMessage" style="margin:0; font-size:0.85rem; color:var(--muted); line-height:1.45;"></p>
-      <div class="confirm-hint">Double-clic / double appui pour valider</div>
       <div class="confirm-actions-row">
         <button type="button" class="btn" id="confirmCancelBtn">Annuler</button>
         <button type="button" class="btn btn-save" id="confirmOkBtn">OK, confirmer</button>
@@ -661,11 +660,13 @@
         document.getElementById("confirmTitle").textContent = title; document.getElementById("confirmMessage").textContent = message;
         icon.textContent = danger ? "!" : "✓"; icon.className = danger ? "confirm-icon warn" : "confirm-icon";
         okBtn.textContent = okLabel; okBtn.className = danger ? "btn btn-danger" : "btn btn-save";
-        let lastTapOk = 0, lastTapCancel = 0, settled = false;
-        const finish = (val) => { if (settled) return; settled = true; closeBackdrop(bd); okBtn.ondblclick = null; cancelBtn.ondblclick = null; okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
-        okBtn.ondblclick = () => finish(true); cancelBtn.ondblclick = () => finish(false);
-        okBtn.onclick = () => { const now = Date.now(); if (now - lastTapOk < 420) finish(true); lastTapOk = now; };
-        cancelBtn.onclick = () => { const now = Date.now(); if (now - lastTapCancel < 420) finish(false); lastTapCancel = now; };
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return; settled = true;
+          closeBackdrop(bd); okBtn.onclick = null; cancelBtn.onclick = null; resolve(val);
+        };
+        okBtn.onclick = () => finish(true);
+        cancelBtn.onclick = () => finish(false);
         openBackdrop(bd);
       });
     }
@@ -791,7 +792,7 @@
     function buildPassagerChoiceHtml() { const srvOpts = servicesList.map(s => `<option value="srv:${s.id}">${s.name} (${s.price} DT)</option>`).join(""); const packOpts = packsList.map(p => `<option value="pack:${p.id}">🎁 Pack: ${p.name} (${p.price} DT)</option>`).join(""); return `<option value="" selected disabled>Choisir prestation ou pack</option>` + (packOpts ? `<optgroup label="Packs">${packOpts}</optgroup>` : "") + `<optgroup label="Prestations">${srvOpts}</optgroup>`; }
     function buildStaffOptionsHtml(selectedId = "") { const active = staffList.filter(s => s.is_active !== false); return `<option value="" ${!selectedId ? "selected" : ""} disabled>Ajouter une collaboratrice</option>` + active.map(s => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${s.name}</option>`).join(""); }
 
-    // 3s hold on entire card (no handle)
+    // 450ms hold on mobile/touch, direct drag on mouse hold after 120ms
     const dragGhost = document.getElementById("dragGhost");
     function cancelDrag() {
       clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
@@ -809,7 +810,7 @@
       const displayName = a.memberDisplayName || a.clients?.full_name || "Client passager";
       cardEl?.classList.remove("holding"); cardEl?.classList.add("dragging");
       document.body.classList.add("dragging-appt");
-      try { navigator.vibrate?.(35); } catch {}
+      try { navigator.vibrate?.(30); } catch {}
       dragState = { appt: a, dur, displayName, targetStaffId: a.staff_id, targetMins: null };
       dragGhost.style.display = "grid";
       dragGhost.innerHTML = `<span>${displayName}</span><span style="font-size:0.72rem; color:#7A5810;">Déplacer...</span>`;
@@ -850,10 +851,23 @@
       pendingRealtimeReload = false; loadData();
     }
     window.addEventListener("pointermove", (e) => {
-      if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 12) { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); }
+      if (holdOrigin && Math.hypot(e.clientX - holdOrigin.x, e.clientY - holdOrigin.y) > 10) {
+        if (holdOrigin.pointerType === "mouse") {
+          const id = holdOrigin.apptId, el = holdOrigin.cardEl;
+          clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
+          activateDrag(id, e.clientX, e.clientY, el);
+          return;
+        }
+        clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
+        document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
+      }
       if (dragState) { e.preventDefault(); updateDragPosition(e.clientX, e.clientY); }
     }, { passive: false });
-    window.addEventListener("pointerup", () => { clearTimeout(holdTimer); holdTimer = null; holdOrigin = null; document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding")); if (dragState) commitDragDrop(); });
+    window.addEventListener("pointerup", () => {
+      clearTimeout(holdTimer); holdTimer = null; holdOrigin = null;
+      document.querySelectorAll(".appt.holding").forEach(el => el.classList.remove("holding"));
+      if (dragState) commitDragDrop();
+    });
     window.addEventListener("pointercancel", cancelDrag);
 
     // Packs CRUD
@@ -963,11 +977,13 @@
         cardEl.addEventListener("pointerdown", (e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           clearTimeout(holdTimer);
-          holdOrigin = { x: e.clientX, y: e.clientY };
+          holdOrigin = { x: e.clientX, y: e.clientY, pointerType: e.pointerType, apptId, cardEl };
           cardEl.classList.add("holding");
+          const delay = e.pointerType === "touch" ? 450 : 900;
           holdTimer = setTimeout(() => {
-            activateDrag(apptId, holdOrigin?.x ?? e.clientX, holdOrigin?.y ?? e.clientY, cardEl);
-          }, 3000);
+            if (!holdOrigin) return;
+            activateDrag(apptId, holdOrigin.x, holdOrigin.y, cardEl);
+          }, delay);
         });
       });
     }
